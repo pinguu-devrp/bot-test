@@ -130,7 +130,7 @@ function icono(nombre: string, clase = 'icono'): SVGSVGElement {
 // ---------------------------------------------------------------------------
 
 type App = 'portal' | 'guardia-civil' | 'samu' | 'bombers';
-type Pagina = 'inicio' | 'personas' | 'persona' | 'vehiculos' | 'requisitorias' | 'pacientes' | 'paciente' | 'locales' | 'informes' | 'informe' | 'nuevo';
+type Pagina = 'inicio' | 'personas' | 'persona' | 'vehiculos' | 'atestados' | 'denuncias' | 'agente' | 'pacientes' | 'paciente' | 'locales' | 'informes' | 'informe' | 'nuevo';
 type Servicio = 'sanitarios' | 'bomberos';
 
 interface ConfigApp {
@@ -164,11 +164,12 @@ const APPS: Record<App, ConfigApp> = {
       INICIO,
       { pagina: 'personas', texto: 'Personas', icono: 'persona' },
       { pagina: 'vehiculos', texto: 'Vehículos', icono: 'coche' },
-      { pagina: 'requisitorias', texto: 'Requisitorias', icono: 'orden' },
+      { pagina: 'atestados', texto: 'Atestados', icono: 'orden' },
+      { pagina: 'denuncias', texto: 'Denuncias', icono: 'escudo' },
       INFORMES,
     ],
     ambito: 'guardiaCivil',
-    tipos: ['denuncia', 'atestado'],
+    tipos: ['multa', 'arresto', 'denuncia', 'parte'],
     puede: (a) => a.guardiaCivil,
   },
   samu: {
@@ -231,7 +232,9 @@ let estadoActual: EstadoMdt = {
   nombre: null,
   apps: { cad: false, cadProximamente: false, guardiaCivil: false, samu: false, bombers: false },
   redactar: { guardiaCivil: false, samu: false, bombers: false },
-  requisitorias: { emitir: false, ejecutar: false },
+  ordenes: { emitir: false, ejecutar: false },
+  etiquetar: false,
+  validar: false,
   inspeccionar: false,
   staff: false,
 };
@@ -261,16 +264,17 @@ type Ruta =
   | { pagina: 'locales'; q: string; revisar: boolean }
   /** `q`: búsqueda de matrícula; `r` y `p`: filtro y página del registro del concesionario. */
   | { pagina: 'vehiculos'; q: string; r: string; p: number }
-  /** `todas`: también las ejecutadas y anuladas. */
-  | { pagina: 'requisitorias'; todas: boolean }
-  | { pagina: 'persona' | 'paciente' | 'informe'; id: string }
+  | { pagina: 'atestados'; v: 'multas' | 'arrestos' }
+  /** `todas`: también las órdenes ejecutadas y anuladas (o las validaciones ya resueltas). */
+  | { pagina: 'denuncias'; v: 'denuncias' | 'ordenes' | 'validacion'; todas: boolean }
+  | { pagina: 'persona' | 'paciente' | 'informe' | 'agente'; id: string }
   | { pagina: 'nuevo'; tipo: TipoInformeMdt; persona: string | null; aviso: number | null };
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** ¿Tiene esta aplicación esa página? (las fichas van con su búsqueda). */
 function tienePagina(p: Pagina): boolean {
-  if (p === 'persona') return APP === 'guardia-civil';
+  if (p === 'persona' || p === 'agente') return APP === 'guardia-civil';
   if (p === 'paciente') return APP === 'samu';
   return CONFIG.secciones.some((s) => s.pagina === p);
 }
@@ -286,7 +290,13 @@ function rutaActual(): Ruta {
   }
   if ((p0 === 'personas' || p0 === 'pacientes') && tienePagina(p0)) return { pagina: p0, q };
   if (p0 === 'locales' && tienePagina(p0)) return { pagina: p0, q, revisar: new URLSearchParams(consulta).get('f') === 'revisar' };
-  if (p0 === 'requisitorias' && tienePagina(p0)) return { pagina: p0, todas: new URLSearchParams(consulta).get('todas') === '1' };
+  if (p0 === 'atestados' && tienePagina(p0)) return { pagina: p0, v: new URLSearchParams(consulta).get('v') === 'arrestos' ? 'arrestos' : 'multas' };
+  if ((p0 === 'denuncias' || p0 === 'requisitorias') && APP === 'guardia-civil') {
+    const params = new URLSearchParams(consulta);
+    const v = p0 === 'requisitorias' ? 'ordenes' : params.get('v');
+    return { pagina: 'denuncias', v: v === 'ordenes' ? 'ordenes' : v === 'validacion' && estadoActual.validar ? 'validacion' : 'denuncias', todas: params.get('todas') === '1' };
+  }
+  if (p0 === 'agente' && tienePagina(p0) && p1 && UUID.test(p1)) return { pagina: p0, id: p1 };
   if ((p0 === 'persona' || p0 === 'paciente') && tienePagina(p0) && p1 && UUID.test(p1)) return { pagina: p0, id: p1 };
   if (p0 === 'informes' && tienePagina('informes')) return { pagina: 'informes' };
   if (p0 === 'informe' && CONFIG.ambito && p1 && UUID.test(p1)) return { pagina: 'informe', id: p1 };
@@ -340,6 +350,7 @@ function insignia(conectado: boolean): HTMLSpanElement {
 function insignias(p: PersonaMdt, conBuscado: boolean): HTMLElement {
   const caja = h('span', 'insignias');
   if (conBuscado && p.buscado) caja.append(h('span', 'insignia buscado', 'Buscado'));
+  if (conBuscado) for (const e of p.etiquetas) caja.append(chipEtiqueta(e));
   caja.append(insignia(p.conectado));
   return caja;
 }
@@ -510,14 +521,17 @@ function paginaInicio(): HTMLElement[] {
   const rapida = tarjeta();
   rapida.append(tituloTarjeta('Búsqueda rápida', 'buscar'), buscador('personas', '', 'Nombre y apellidos o DNI/NIE'));
   return [
-    encabezado(CONFIG.etiqueta, `Hola, ${nombre}`, 'Consulta fichas de personas y vehículos del servidor.'),
+    encabezado(CONFIG.etiqueta, `Hola, ${nombre}`, 'Consulta fichas de personas y vehículos del servidor y tramita atestados, denuncias e informes.'),
     rapida,
     accesos([
       { titulo: 'Personas', texto: 'Fichas por nombre y apellidos o DNI/NIE', icono: 'persona', hash: '#/personas' },
       { titulo: 'Vehículos', texto: 'Matrículas en directo y vistas', icono: 'coche', hash: '#/vehiculos' },
-      { titulo: 'Informes', texto: 'Denuncias y atestados de detención', icono: 'informe', hash: '#/informes' },
+      { titulo: 'Atestados', texto: 'Multas y arrestos', icono: 'orden', hash: '#/atestados' },
+      { titulo: 'Denuncias', texto: 'Denuncias ciudadanas y órdenes judiciales', icono: 'escudo', hash: '#/denuncias' },
+      { titulo: 'Informes', texto: 'Partes de servicio e incidencias', icono: 'informe', hash: '#/informes' },
+      { titulo: 'Órdenes judiciales', texto: 'En vigor, ejecutadas y anuladas', icono: 'orden', hash: '#/denuncias?v=ordenes' },
+      ...(estadoActual.validar ? [{ titulo: 'Validación judicial', texto: 'Arrestos y denuncias graves pendientes', icono: 'revision', hash: '#/denuncias?v=validacion' }] : []),
       { titulo: 'Código penal', texto: '', icono: 'libro', hash: null },
-      { titulo: 'Requisitorias', texto: 'Órdenes de busca y captura de jueces y fiscales', icono: 'orden', hash: '#/requisitorias' },
     ]),
     notaRegistro(),
   ];
@@ -719,7 +733,11 @@ function filaMulta(m: MultaMdt): HTMLLIElement {
   const cab = h('div', 'multa-cabecera');
   const reclusion = m.reclusion === 'ninguna' ? '' : ` · ${m.reclusion === 'prision' ? 'Prisión' : 'Calabozo'} ${m.minutos} min`;
   cab.append(h('span', 'multa-importe', `${euros(m.importe)}${reclusion}`), h('span', `estado ${m.estado}`, m.estado === 'pagada' ? 'Pagada' : 'Pendiente'));
-  li.append(cab, h('p', 'multa-motivo', m.motivo), h('p', 'fila-detalle', `${fecha(m.fecha)} · ${m.agente ? `Agente: ${m.agente}` : 'Agente sin DNI'}`));
+  const quien = h('p', 'fila-detalle');
+  quien.append(document.createTextNode(`${fecha(m.fecha)} · `));
+  if (m.agente) quien.append(document.createTextNode('Agente instructor: '), enlaceAgente(m.agente, m.agenteId));
+  else quien.append(document.createTextNode('Agente sin DNI'));
+  li.append(cab, h('p', 'multa-motivo', m.motivo), quien);
   // Pronto pago: lo que pagó si fue con descuento, o hasta cuándo puede pagarla así.
   if (m.estado === 'pagada' && m.pagado !== null && m.pagado < m.importe) li.append(h('p', 'fila-detalle', `Pagó ${euros(m.pagado)} con pronto pago`));
   if (m.estado === 'pendiente' && m.descuentoHasta !== null) li.append(h('p', 'fila-detalle', `Puede pagarla con descuento hasta ${hasta(m.descuentoHasta)}`));
@@ -836,132 +854,391 @@ async function paginaPersona(id: string): Promise<HTMLElement[]> {
     t.append(mensaje(`⚠️ Deudor: tiene ${ficha.multasPendientes} multas sin pagar (${euros(ficha.pendiente)}). No puede comprar coches hasta pagarlas.`));
     avisos.push(t);
   }
-  return [volver, tarjetaPerfil(ficha), ...tarjetasRequisitoriasDe(ficha), ...avisos, columnas];
+  return [volver, tarjetaPerfil(ficha), ...tarjetasOrdenesDe(ficha), ...avisos, tarjetaEtiquetas(ficha), columnas];
 }
 
 // ---------------------------------------------------------------------------
-// Guardia Civil: requisitorias
+// Guardia Civil: etiquetas, órdenes judiciales, validación judicial y agentes
 // ---------------------------------------------------------------------------
 
-const ESTADO_REQUISITORIA = { activa: 'En vigor', ejecutada: 'Ejecutada', anulada: 'Anulada' } as const;
+const GRAVEDAD: Record<string, string> = { leve: 'Leve', menos_grave: 'Menos grave', grave: 'Grave', muy_grave: 'Muy grave', sin_clasificar: 'Sin clasificar' };
+const ESTADO_ORDEN = { activa: 'En vigor', ejecutada: 'Ejecutada', anulada: 'Anulada' } as const;
+const ESTADO_VALIDACION: Record<EstadoValidacionMdt, string> = { pendiente: 'Pendiente de validación judicial', aprobada: 'Validada', rectificada: 'Rectificada' };
 
-/** Formulario para cerrar una requisitoria: nota opcional y confirmar. */
-function formCierre(r: RequisitoriaMdt, accion: 'ejecutar' | 'anular', alCerrar: () => void, cancelar: () => void): HTMLElement {
-  const caja = h('div', 'formulario-corto');
-  const { el, area } = areaTexto(300, accion === 'ejecutar' ? 'Dónde y cuándo se le detuvo, nº de atestado… (opcional)' : 'Por qué se anula (opcional)');
+/** Insignia de gravedad («Grave», «Muy grave»…). */
+function insigniaGravedad(g: string): HTMLSpanElement {
+  return h('span', `gravedad ${/^[a-z_]+$/.test(g) ? g : 'sin_clasificar'}`, GRAVEDAD[g] ?? 'Sin clasificar');
+}
+
+/** Pestañas de una página (Multas | Arrestos, Denuncias | Órdenes judiciales…): cada una es una ruta. */
+function segmentos(items: { texto: string; hash: string; activo: boolean }[]): HTMLElement {
+  const caja = h('nav', 'segmentos');
+  caja.setAttribute('aria-label', 'Vista');
+  for (const { texto, hash, activo } of items) {
+    const a = h('a', `segmento${activo ? ' activo' : ''}`, texto);
+    a.href = hash;
+    if (activo) a.setAttribute('aria-current', 'page');
+    caja.append(a);
+  }
+  return caja;
+}
+
+/** Nombre de un agente: un enlace a su ficha técnica si se sabe su id (`#/agente/:id`). */
+function enlaceAgente(nombre: string, id: string | null, clase = 'enlace'): HTMLElement {
+  if (!id || APP !== 'guardia-civil') return h('span', '', nombre);
+  const a = h('a', clase, nombre);
+  a.href = `#/agente/${id}`;
+  return a;
+}
+
+// --- Etiquetas de ciudadano ---
+
+function chipEtiqueta(e: EtiquetaCiudadanoMdt): HTMLSpanElement {
+  const c = h('span', `etiqueta-ciudadano ${e.tono}`, e.etiqueta);
+  c.title = `Puesta por ${e.por} · ${fecha(e.fecha)}`;
+  return c;
+}
+
+/**
+ * Etiquetas de la ficha (MULTIRREINCIDENTE, ARMADO Y PELIGROSO…). Las ve toda la Guardia Civil; ponerlas y
+ * quitarlas solo quien tiene permiso (`estadoActual.etiquetar`: mandos o empleo mínimo; el bot lo vuelve a mirar).
+ */
+function tarjetaEtiquetas(ficha: FichaMdt): HTMLElement {
+  const t = tarjeta('tarjeta-etiquetas');
+  const lista = h('div', 'etiquetas-ficha');
+  const control = h('div', 'etiquetas-control');
   const aviso = mensaje('', 'mensaje error');
-  const confirmar = botonAccion(accion === 'ejecutar' ? 'Confirmar: está detenido' : 'Confirmar anulación', 'primario', async () => {
+  aviso.hidden = true;
+
+  const cambiar = async (clave: string, accion: 'poner' | 'quitar') => {
+    aviso.hidden = true;
+    const res = await window.mdt.etiquetar(ficha.id, clave, accion);
+    if (!res.ok) {
+      aviso.textContent = res.error;
+      aviso.hidden = false;
+      return;
+    }
+    ficha.etiquetas = res.datos; // la ficha guardada es este mismo objeto: no hace falta volver a pedirla
+    const enLista = cachePersonas.lista?.find((p) => p.id === ficha.id);
+    if (enLista) enLista.etiquetas = res.datos;
+    pintar2();
+  };
+
+  const pintar2 = () => {
+    lista.replaceChildren();
+    if (ficha.etiquetas.length === 0) lista.append(mensaje('Sin etiquetas.', 'mensaje tenue'));
+    for (const e of ficha.etiquetas) {
+      const c = chipEtiqueta(e);
+      if (estadoActual.etiquetar) {
+        const quitar = h('button', 'etiqueta-quitar', '✕');
+        quitar.type = 'button';
+        quitar.title = 'Quitar etiqueta';
+        quitar.setAttribute('aria-label', `Quitar ${e.etiqueta}`);
+        quitar.addEventListener('click', () => void cambiar(e.clave, 'quitar'));
+        c.append(quitar);
+      }
+      lista.append(c);
+    }
+    control.replaceChildren();
+    const catalogo = cacheOpciones?.etiquetas.filter((c) => !ficha.etiquetas.some((e) => e.clave === c.clave)) ?? [];
+    if (estadoActual.etiquetar && catalogo.length > 0) {
+      const sel = selector(catalogo.map((c) => ({ value: c.clave, label: c.etiqueta })));
+      control.append(sel, botonAccion('Añadir etiqueta', '', () => void cambiar(sel.value, 'poner')));
+    }
+  };
+
+  t.append(tituloTarjeta('Etiquetas', 'orden'), lista, control, aviso);
+  pintar2();
+  // El catálogo llega con las opciones de los formularios (una vez por sesión).
+  if (estadoActual.etiquetar && !cacheOpciones) {
+    void asegurarOpciones().then((op) => {
+      if (op && t.isConnected) pintar2();
+    });
+  }
+  return t;
+}
+
+// --- Órdenes judiciales ---
+
+/** Imágenes de órdenes ya pedidas (como URL de objeto): verla dos veces no vuelve a descargarla. */
+const cacheImagenesOrden = new Map<string, string>();
+
+function urlDeImagen(img: ImagenOrdenMdt): string | null {
+  try {
+    const bytes = Uint8Array.from(atob(img.datos), (c) => c.charCodeAt(0));
+    return URL.createObjectURL(new Blob([bytes], { type: img.mime }));
+  } catch {
+    return null;
+  }
+}
+
+function base64De(blob: Blob): Promise<string> {
+  return new Promise((resolver, rechazar) => {
+    const lector = new FileReader();
+    lector.onload = () => {
+      const s = String(lector.result);
+      const i = s.indexOf(',');
+      if (i < 0) rechazar(new Error('lectura'));
+      else resolver(s.slice(i + 1));
+    };
+    lector.onerror = () => rechazar(lector.error ?? new Error('lectura'));
+    lector.readAsDataURL(blob);
+  });
+}
+
+/** Lo que pesa como mucho la imagen que se sube: algo por debajo de los 600 KB que acepta el bot. */
+const IMAGEN_MAX_BYTES = 560_000;
+const MIMES_IMAGEN: readonly ImagenOrdenMdt['mime'][] = ['image/png', 'image/jpeg', 'image/webp'];
+
+/**
+ * Prepara la imagen de una orden: si ya cabe se manda tal cual; si no, se reduce y se recomprime a JPEG
+ * (fondo blanco) hasta que quepa. El bot vuelve a comprobar el tipo y el tamaño.
+ *
+ * @returns La imagen, o el mensaje de error.
+ */
+async function prepararImagen(archivo: File): Promise<ImagenOrdenMdt | string> {
+  const mime = MIMES_IMAGEN.find((m) => m === archivo.type);
+  if (!mime) return 'La imagen tiene que ser PNG, JPEG o WebP.';
+  if (archivo.size > 25_000_000) return 'La imagen es demasiado grande (máximo 25 MB).';
+  try {
+    if (archivo.size <= IMAGEN_MAX_BYTES) return { mime, datos: await base64De(archivo) };
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image();
+      img.src = url;
+      await img.decode();
+      let escala = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight));
+      for (let intento = 0; intento < 6; intento++) {
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.naturalWidth * escala));
+        canvas.height = Math.max(1, Math.round(img.naturalHeight * escala));
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return 'Tu navegador no puede preparar la imagen.';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const blob = await new Promise<Blob | null>((resolver) => canvas.toBlob(resolver, 'image/jpeg', Math.max(0.4, 0.85 - intento * 0.09)));
+        if (blob && blob.size <= IMAGEN_MAX_BYTES) return { mime: 'image/jpeg', datos: await base64De(blob) };
+        escala *= 0.8;
+      }
+      return 'No se ha podido reducir la imagen lo bastante: prueba con una más pequeña.';
+    } finally {
+      URL.revokeObjectURL(url);
+    }
+  } catch {
+    return 'No se ha podido leer la imagen.';
+  }
+}
+
+/** Visor de la imagen de una orden: se pide al abrirlo (las listas no la llevan) y se guarda mientras dure la sesión. */
+function visorImagenOrden(o: OrdenJudicialMdt): HTMLElement {
+  const caja = h('div', 'orden-visor');
+  const boton = botonAccion('Ver documento', '', async () => {
+    boton.disabled = true;
+    let url = cacheImagenesOrden.get(o.id) ?? null;
+    if (!url) {
+      const res = await window.mdt.imagenOrden(o.id);
+      if (!res.ok) {
+        caja.append(mensaje(res.error, 'mensaje error'));
+        boton.disabled = false;
+        return;
+      }
+      url = urlDeImagen(res.datos);
+      if (!url) {
+        caja.append(mensaje('No se ha podido abrir la imagen.', 'mensaje error'));
+        boton.disabled = false;
+        return;
+      }
+      cacheImagenesOrden.set(o.id, url);
+    }
+    const img = h('img', 'orden-imagen');
+    img.alt = `Documento de la orden judicial nº ${o.numero}/${o.anio}`;
+    img.src = url;
+    const abrir = h('a', 'enlace', 'Abrir a tamaño completo');
+    abrir.href = url;
+    abrir.target = '_blank';
+    abrir.rel = 'noopener noreferrer';
+    caja.replaceChildren(img, abrir);
+  });
+  caja.append(boton);
+  return caja;
+}
+
+/** Formulario para cerrar una orden: nota opcional y confirmar. Al ejecutarla queda tu TIP y la hora. */
+function formCierre(o: OrdenJudicialMdt, accion: 'ejecutar' | 'anular', alCerrar: () => void, cancelar: () => void): HTMLElement {
+  const caja = h('div', 'formulario-corto');
+  const { el, area } = areaTexto(300, accion === 'ejecutar' ? 'Dónde y cuándo se ejecutó, nº de atestado… (opcional)' : 'Por qué se anula (opcional)');
+  const aviso = mensaje('', 'mensaje error');
+  const confirmar = botonAccion(accion === 'ejecutar' ? 'Confirmar: orden ejecutada' : 'Confirmar anulación', 'primario', async () => {
     confirmar.disabled = true;
     aviso.textContent = '';
-    const res = await window.mdt.cerrarRequisitoria(r.id, accion, area.value.trim());
+    const res = await window.mdt.cerrarOrden(o.id, accion, area.value.trim());
     if (!res.ok) {
       aviso.textContent = res.error;
       confirmar.disabled = false;
       return;
     }
-    cacheFichas.delete(r.persona.id);
+    cacheFichas.delete(o.persona.id);
     alCerrar();
   });
   const acciones = h('div', 'acciones');
   acciones.append(confirmar, botonAccion('Cancelar', '', cancelar));
-  caja.append(grupo(accion === 'ejecutar' ? 'Nota de la detención' : 'Motivo de la anulación', el), aviso, acciones);
+  const ayuda = accion === 'ejecutar' ? 'Debes estar en servicio. Quedan registrados tu TIP y la hora.' : '';
+  caja.append(grupo(accion === 'ejecutar' ? 'Nota de la ejecución' : 'Motivo de la anulación', el, ayuda), aviso, acciones);
   return caja;
 }
 
-/** Una requisitoria con sus botones (ejecutar o anular, según quién la mire). */
-function tarjetaRequisitoria(r: RequisitoriaMdt, conPersona: boolean, alCambiar: () => void): HTMLElement {
-  const t = tarjeta(`requisitoria ${r.estado}`);
-  const cab = h('div', 'requisitoria-cabecera');
-  cab.append(h('span', 'requisitoria-num', `${r.estado === 'activa' ? '🚨 ' : ''}Requisitoria nº ${r.numero}/${r.anio}`), h('span', `estado ${r.estado}`, ESTADO_REQUISITORIA[r.estado]));
+/** Una orden judicial con su documento y sus botones (ejecutar o anular, según quién la mire). */
+function tarjetaOrden(o: OrdenJudicialMdt, conPersona: boolean, alCambiar: () => void): HTMLElement {
+  const t = tarjeta(`orden-judicial ${o.estado}`);
+  const cab = h('div', 'orden-judicial-cabecera');
+  cab.append(h('span', 'orden-judicial-num', `${o.estado === 'activa' ? '🚨 ' : ''}Orden judicial nº ${o.numero}/${o.anio}`), h('span', `estado ${o.estado}`, ESTADO_ORDEN[o.estado]));
   t.append(cab);
   if (conPersona) {
-    const texto = `${r.persona.nombre} · ${r.persona.documento}${r.persona.existe ? '' : ' (ya no existe)'}`;
-    const persona = h(r.persona.existe ? 'a' : 'p', 'requisitoria-persona', texto);
-    if (persona instanceof HTMLAnchorElement) persona.href = `#/persona/${r.persona.id}`;
+    const texto = `${o.persona.nombre} · ${o.persona.documento}${o.persona.existe ? '' : ' (ya no existe)'}`;
+    const persona = h(o.persona.existe ? 'a' : 'p', 'orden-judicial-persona', texto);
+    if (persona instanceof HTMLAnchorElement) persona.href = `#/persona/${o.persona.id}`;
     t.append(persona);
   }
-  t.append(h('p', 'requisitoria-motivo', r.motivo), h('p', 'fila-detalle', `Emitida por ${r.emitidaPor} · ${fechaHora(r.emitida)}`));
-  if (r.estado !== 'activa' && r.cerradaPor && r.cerrada !== null) {
-    t.append(h('p', 'fila-detalle', `${r.estado === 'ejecutada' ? 'Ejecutada' : 'Anulada'} por ${r.cerradaPor} · ${fechaHora(r.cerrada)}${r.nota ? ` · «${r.nota}»` : ''}`));
+  t.append(h('p', 'orden-judicial-motivo', o.motivo), h('p', 'fila-detalle', `Emitida por ${o.emitidaPor} · ${fechaHora(o.emitida)}`));
+  if (o.estado !== 'activa' && o.cerradaPor && o.cerrada !== null) {
+    const quien = o.estado === 'ejecutada' && o.cerradaTip ? `${o.cerradaPor} (TIP ${o.cerradaTip})` : o.cerradaPor;
+    t.append(h('p', 'fila-detalle', `${o.estado === 'ejecutada' ? 'Ejecutada' : 'Anulada'} por ${quien} · ${fechaHora(o.cerrada)}${o.nota ? ` · «${o.nota}»` : ''}`));
   }
-  const p = estadoActual.requisitorias;
-  if (r.estado === 'activa' && (p.ejecutar || p.emitir)) {
+  if (o.tieneImagen) t.append(visorImagenOrden(o));
+  const p = estadoActual.ordenes;
+  if (o.estado === 'activa' && (p.ejecutar || p.emitir)) {
     const acciones = h('div', 'acciones');
     const botones = (): HTMLElement[] => [
       ...(p.ejecutar ? [botonAccion('Marcar como ejecutada', 'primario', () => abrir('ejecutar'))] : []),
       ...(p.emitir ? [botonAccion('Anular', '', () => abrir('anular'))] : []),
     ];
-    const abrir = (accion: 'ejecutar' | 'anular') => acciones.replaceChildren(formCierre(r, accion, alCambiar, () => acciones.replaceChildren(...botones())));
+    const abrir = (accion: 'ejecutar' | 'anular') => acciones.replaceChildren(formCierre(o, accion, alCambiar, () => acciones.replaceChildren(...botones())));
     acciones.append(...botones());
     t.append(acciones);
   }
   return t;
 }
 
-/** Formulario de un juez o fiscal para emitir una requisitoria contra esta persona. */
-function formEmitir(ficha: FichaMdt, alEmitir: () => void, cancelar: () => void): HTMLElement {
+/**
+ * Formulario de un juez o fiscal para emitir una orden judicial: la persona (fija si se abre desde su ficha),
+ * el motivo y la imagen del auto o de la orden de detención.
+ */
+function formOrden(fija: PersonaElegida | null, alEmitir: () => void, cancelar: (() => void) | null): HTMLElement {
   const id = uuid4(); // fijo: si el envío se repite, el bot no emite dos
   const caja = h('div', 'formulario-corto');
-  const { el, area } = areaTexto(500, 'Delitos por los que se la busca, hechos y juzgado que la emite…');
+  const sel = fija ? null : selectorPersona(null, false);
+  const { el, area } = areaTexto(500, 'Delitos por los que se emite, hechos y juzgado…');
+  const archivo = h('input', 'campo');
+  archivo.type = 'file';
+  archivo.accept = 'image/png,image/jpeg,image/webp';
+  const previa = h('div', 'previa-imagen');
+  let imagen: ImagenOrdenMdt | null = null;
   const aviso = mensaje('', 'mensaje error');
-  const enviar = botonAccion('Emitir requisitoria', 'primario', async () => {
+  archivo.addEventListener('change', async () => {
+    imagen = null;
+    previa.replaceChildren();
+    aviso.textContent = '';
+    const f = archivo.files?.[0];
+    if (!f) return;
+    previa.replaceChildren(mensaje('Preparando la imagen…', 'mensaje tenue'));
+    const res = await prepararImagen(f);
+    if (typeof res === 'string') {
+      aviso.textContent = res;
+      previa.replaceChildren();
+      return;
+    }
+    imagen = res;
+    const url = urlDeImagen(res);
+    const kb = Math.round((res.datos.length * 3) / 4 / 1000);
+    previa.replaceChildren(...(url ? [Object.assign(h('img', 'orden-imagen'), { src: url, alt: 'Vista previa del documento' })] : []), mensaje(`Documento listo (${kb} KB).`, 'mensaje nota'));
+  });
+  const enviar = botonAccion('Emitir orden judicial', 'primario', async () => {
+    const persona = fija ?? sel?.valor() ?? null;
+    if (!persona) {
+      aviso.textContent = 'Elige a la persona.';
+      return;
+    }
     const motivo = area.value.trim();
     if (motivo.length < 10) {
       aviso.textContent = 'Explica el motivo en al menos 10 caracteres.';
       return;
     }
+    if (!imagen) {
+      aviso.textContent = 'Adjunta la imagen del auto o de la orden de detención.';
+      return;
+    }
     enviar.disabled = true;
     aviso.textContent = '';
-    const res = await window.mdt.crearRequisitoria({ id, persona: ficha.id, motivo });
+    const res = await window.mdt.crearOrden({ id, persona: persona.id, motivo, imagen });
     if (!res.ok) {
       aviso.textContent = res.error;
       enviar.disabled = false;
       return;
     }
-    cacheFichas.delete(ficha.id);
+    cacheFichas.delete(persona.id);
     alEmitir();
   });
   const acciones = h('div', 'acciones');
-  acciones.append(enviar, botonAccion('Cancelar', '', cancelar));
-  caja.append(grupo('Motivo', el, 'La verá toda la Guardia Civil y se avisará en su canal. No se puede editar: solo anular.'), aviso, acciones);
+  acciones.append(enviar);
+  if (cancelar) acciones.append(botonAccion('Cancelar', '', cancelar));
+  if (fija) caja.append(grupo('Persona', h('p', 'persona-fija', `${fija.nombre} · ${fija.documento}`)));
+  else if (sel) caja.append(grupo('Persona', sel.el));
+  caja.append(
+    grupo('Motivo', el, 'La verá toda la Guardia Civil y se avisará en su canal. No se puede editar: solo anular.'),
+    grupo('Documento (imagen)', archivo, 'PNG, JPEG o WebP. Si pesa mucho, se reduce sola.'),
+    previa,
+    aviso,
+    acciones,
+  );
   return caja;
 }
 
-/** En la ficha: sus requisitorias en vigor (arriba y en rojo) y, para jueces y fiscales, el botón de emitir. */
-function tarjetasRequisitoriasDe(ficha: FichaMdt): HTMLElement[] {
-  // La ficha guardada ya no vale: se vuelve a pedir con la requisitoria nueva o cerrada.
+/** En la ficha: sus órdenes en vigor (arriba y en rojo) y, para jueces y fiscales, el botón de emitir. */
+function tarjetasOrdenesDe(ficha: FichaMdt): HTMLElement[] {
+  // La ficha guardada ya no vale: se vuelve a pedir con la orden nueva o cerrada.
   const recargar = () => {
     cacheFichas.delete(ficha.id);
     void pintar();
   };
-  const piezas = ficha.requisitorias.map((r) => tarjetaRequisitoria(r, false, recargar));
-  if (estadoActual.requisitorias.emitir && ficha.requisitorias.length === 0) {
+  const piezas = ficha.ordenes.map((o) => tarjetaOrden(o, false, recargar));
+  if (estadoActual.ordenes.emitir && ficha.ordenes.length === 0) {
     const t = tarjeta();
-    const titulo = tituloTarjeta('Requisitorias', 'orden', 'Ninguna en vigor');
+    const titulo = tituloTarjeta('Órdenes judiciales', 'orden', 'Ninguna en vigor');
     const acciones = h('div', 'acciones');
-    acciones.append(botonAccion('Emitir requisitoria', '', () => t.replaceChildren(titulo, formEmitir(ficha, recargar, recargar))));
+    const persona = { id: ficha.id, nombre: `${ficha.nombre} ${ficha.apellidos}`, documento: ficha.documento };
+    acciones.append(botonAccion('Emitir orden judicial', '', () => t.replaceChildren(titulo, formOrden(persona, recargar, recargar))));
     t.append(titulo, acciones);
     piezas.push(t);
   }
   return piezas;
 }
 
-async function paginaRequisitorias(todas: boolean): Promise<HTMLElement[]> {
-  const p = estadoActual.requisitorias;
-  const sub = p.emitir
-    ? 'Para emitir una, abre la ficha de la persona desde Personas.'
-    : 'Si ves a alguien con una requisitoria en vigor, detenlo y márcala como ejecutada.';
+/** Contenido de la vista «Órdenes judiciales» de la pestaña Denuncias. */
+async function seccionOrdenes(todas: boolean): Promise<HTMLElement[]> {
+  const p = estadoActual.ordenes;
+  const piezas: HTMLElement[] = [];
+  const sub = p.ejecutar
+    ? 'Si ves a alguien con una orden en vigor, intervén y márcala como ejecutada desde aquí (en servicio y con tu TIP).'
+    : 'Las órdenes las emiten los jueces y fiscales; los agentes en servicio las marcan como ejecutadas.';
   const filtro = h('div', 'acciones');
   for (const [texto, destino, activo] of [
-    ['En vigor', '#/requisitorias', !todas],
-    ['Todas', '#/requisitorias?todas=1', todas],
+    ['En vigor', '#/denuncias?v=ordenes', !todas],
+    ['Todas', '#/denuncias?v=ordenes&todas=1', todas],
   ] as const) {
     const a = h('a', `boton${activo ? ' primario' : ''}`, texto);
     a.href = destino;
     filtro.append(a);
   }
-  const piezas: HTMLElement[] = [encabezado('Órdenes de busca y captura', 'Requisitorias', sub), filtro];
-  const res = await window.mdt.requisitorias(todas ? 'todas' : 'activas');
+  const intro = tarjeta('tarjeta-aviso');
+  intro.append(mensaje(sub, 'mensaje tenue'));
+  piezas.push(intro, filtro);
+  if (p.emitir) {
+    const t = tarjeta();
+    t.append(tituloTarjeta('Emitir orden judicial', 'mas'), formOrden(null, () => void pintar(), null));
+    piezas.push(t);
+  }
+  const res = await window.mdt.ordenes(todas ? 'todas' : 'activas');
   if (!res.ok) {
     const t = tarjeta();
     t.append(mensaje(res.error, 'mensaje error'));
@@ -969,10 +1246,335 @@ async function paginaRequisitorias(todas: boolean): Promise<HTMLElement[]> {
   }
   if (res.datos.length === 0) {
     const t = tarjeta();
-    t.append(mensaje(todas ? 'Todavía no hay requisitorias.' : 'No hay ninguna requisitoria en vigor.', 'mensaje tenue'));
+    t.append(mensaje(todas ? 'Todavía no hay órdenes judiciales.' : 'No hay ninguna orden judicial en vigor.', 'mensaje tenue'));
     return [...piezas, t];
   }
-  return [...piezas, ...res.datos.map((r) => tarjetaRequisitoria(r, true, () => void pintar()))];
+  return [...piezas, ...res.datos.map((o) => tarjetaOrden(o, true, () => void pintar()))];
+}
+
+// --- Validación judicial ---
+
+/**
+ * Líneas de delitos del catálogo del bot (con su gravedad), de 1 a 10. Un delito que no está en el catálogo se
+ * escribe a mano y cuenta como «sin clasificar» (pasa por un juez). Avisa en directo de si la tipificación
+ * irá a validación judicial.
+ */
+function lineasDelitos(catalogo: DelitoMdt[], iniciales: DelitoMdt[] = []): { el: HTMLElement; leer(): { codigo: string; articulo: string; descripcion: string }[] | string } {
+  const OTRO = 'otro';
+  const el = h('div', 'lineas-delitos');
+  const nota = h('p', 'mensaje nota');
+  const filas: { sel: HTMLSelectElement; articulo: HTMLInputElement; descripcion: HTMLInputElement; libre: HTMLElement; linea: HTMLElement }[] = [];
+  const anadir = h('button', 'boton');
+  anadir.type = 'button';
+  anadir.append(icono('mas'), document.createTextNode('Añadir delito'));
+  const ORDEN_GRAVEDAD = ['leve', 'menos_grave', 'grave', 'muy_grave'];
+
+  const resumen = () => {
+    let max = 'leve';
+    for (const f of filas) {
+      const g = f.sel.value === OTRO ? 'sin_clasificar' : (catalogo.find((c) => c.codigo === f.sel.value)?.gravedad ?? 'sin_clasificar');
+      const rango = (x: string) => (x === 'sin_clasificar' ? 2 : ORDEN_GRAVEDAD.indexOf(x));
+      if (rango(g) > rango(max)) max = g;
+    }
+    const revisa = max === 'grave' || max === 'muy_grave' || max === 'sin_clasificar';
+    nota.textContent = `Gravedad máxima: ${GRAVEDAD[max] ?? max}.${revisa ? ' ⚖️ Un juez o fiscal revisará la tipificación (no cambia lo ya aplicado).' : ''}`;
+  };
+
+  const nueva = (inicial?: DelitoMdt) => {
+    if (filas.length >= 10) return;
+    const linea = h('div', 'linea-delito');
+    const sel = h('select', 'campo');
+    for (const d of catalogo) {
+      const o = h('option', '', `${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion} (${GRAVEDAD[d.gravedad] ?? d.gravedad})`);
+      o.value = d.codigo;
+      sel.append(o);
+    }
+    const otro = h('option', '', '— Otro delito (escribir) —');
+    otro.value = OTRO;
+    sel.append(otro);
+    const articulo = entrada(20, 'Art. 12');
+    const descripcion = entrada(80, 'Descripción del delito');
+    const libre = h('div', 'linea-delito-libre');
+    libre.append(articulo, descripcion);
+    libre.hidden = true;
+    const quitar = h('button', 'boton-icono quitar', '✕');
+    quitar.type = 'button';
+    quitar.title = 'Quitar este delito';
+    quitar.setAttribute('aria-label', 'Quitar este delito');
+    const f = { sel, articulo, descripcion, libre, linea };
+    sel.addEventListener('change', () => {
+      libre.hidden = sel.value !== OTRO;
+      resumen();
+    });
+    quitar.addEventListener('click', () => {
+      if (filas.length === 1) return;
+      filas.splice(filas.indexOf(f), 1);
+      linea.remove();
+      anadir.disabled = false;
+      resumen();
+    });
+    if (inicial) {
+      if (catalogo.some((c) => c.codigo === inicial.codigo)) sel.value = inicial.codigo;
+      else {
+        sel.value = OTRO;
+        libre.hidden = false;
+        articulo.value = inicial.articulo ?? '';
+        descripcion.value = inicial.descripcion;
+      }
+    }
+    const cabeza = h('div', 'linea-delito-cabeza');
+    cabeza.append(sel, quitar);
+    linea.append(cabeza, libre);
+    filas.push(f);
+    el.insertBefore(linea, anadir);
+    anadir.disabled = filas.length >= 10;
+  };
+  anadir.addEventListener('click', () => {
+    nueva();
+    resumen();
+  });
+  el.append(anadir);
+  if (iniciales.length > 0) for (const d of iniciales.slice(0, 10)) nueva(d);
+  else nueva();
+  el.append(nota);
+  resumen();
+
+  return {
+    el,
+    leer: () => {
+      const salida: { codigo: string; articulo: string; descripcion: string }[] = [];
+      for (const [n, f] of filas.entries()) {
+        if (f.sel.value !== OTRO) {
+          salida.push({ codigo: f.sel.value, articulo: '', descripcion: '' }); // el bot completa artículo y descripción del catálogo
+          continue;
+        }
+        const descripcion = f.descripcion.value.trim();
+        if (!descripcion) return `Describe el delito de la línea ${n + 1}.`;
+        salida.push({ codigo: OTRO, articulo: f.articulo.value.trim(), descripcion });
+      }
+      return salida;
+    },
+  };
+}
+
+/** Datos de un informe grave en la cola del juez, con sus botones de aprobar y rectificar. */
+function tarjetaValidacion(v: ValidacionPendienteMdt, op: OpcionesInformesMdt | null, alCambiar: () => void): HTMLElement {
+  const t = tarjeta(`validacion ${v.validacion.estado}`);
+  const cab = h('div', 'orden-judicial-cabecera');
+  const titulo = h('a', 'orden-judicial-num enlace', `${v.tipo === 'arresto' ? 'Arresto' : 'Denuncia'} nº ${v.numero}/${v.anio}`);
+  titulo.href = `#/informe/${v.id}`;
+  cab.append(titulo, h('span', `estado val-${v.validacion.estado}`, v.validacion.estado === 'pendiente' ? 'Pendiente' : ESTADO_VALIDACION[v.validacion.estado]));
+  t.append(cab);
+  if (v.personaId) {
+    const persona = h('a', 'orden-judicial-persona', v.titulo);
+    persona.href = `#/persona/${v.personaId}`;
+    t.append(persona);
+  } else {
+    t.append(h('p', 'orden-judicial-persona', v.titulo));
+  }
+  const ul = h('ul', 'lista-delitos');
+  for (const d of v.delitos) {
+    const li = h('li');
+    li.append(document.createTextNode(`${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion} `), insigniaGravedad(d.gravedad));
+    ul.append(li);
+  }
+  t.append(ul, h('p', 'orden-judicial-motivo', v.hechos), h('p', 'fila-detalle', `Firmado por ${v.autor} · ${fechaHora(v.fecha)}`));
+
+  const r = v.validacion;
+  if (r.estado !== 'pendiente') {
+    t.append(h('p', 'fila-detalle', `${r.estado === 'aprobada' ? 'Aprobada' : 'Rectificada'} por ${r.revisor ?? '—'}${r.fecha !== null ? ` · ${fechaHora(r.fecha)}` : ''}${r.nota ? ` · «${r.nota}»` : ''}`));
+    if (r.rectificado) {
+      const nuevo = h('ul', 'lista-delitos');
+      for (const d of r.rectificado) {
+        const li = h('li');
+        li.append(document.createTextNode(`${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion} `), insigniaGravedad(d.gravedad));
+        nuevo.append(li);
+      }
+      t.append(h('p', 'campo-etiqueta', 'Tipificación rectificada'), nuevo);
+    }
+    return t;
+  }
+
+  const acciones = h('div', 'acciones');
+  const botones = (): HTMLElement[] => [botonAccion('Aprobar tipificación', 'primario', () => abrir('aprobar')), botonAccion('Rectificar', '', () => abrir('rectificar'))];
+  const abrir = (decision: 'aprobar' | 'rectificar') => {
+    const caja = h('div', 'formulario-corto');
+    const aviso = mensaje('', 'mensaje error');
+    const { el, area } = areaTexto(600, decision === 'aprobar' ? 'Observaciones (opcional)' : 'Por qué se rectifica (mínimo 10 caracteres)');
+    const delitos = decision === 'rectificar' && op ? lineasDelitos(op.delitos, v.delitos) : null;
+    const confirmar = botonAccion(decision === 'aprobar' ? 'Confirmar aprobación' : 'Confirmar rectificación', 'primario', async () => {
+      aviso.textContent = '';
+      const nota = area.value.trim();
+      let lista: { codigo: string; articulo: string; descripcion: string }[] | undefined;
+      if (decision === 'rectificar') {
+        if (!delitos) {
+          aviso.textContent = 'No se ha podido cargar el catálogo de delitos: recarga la página.';
+          return;
+        }
+        if (nota.length < 10) {
+          aviso.textContent = 'Explica la rectificación en al menos 10 caracteres.';
+          return;
+        }
+        const leido = delitos.leer();
+        if (typeof leido === 'string') {
+          aviso.textContent = leido;
+          return;
+        }
+        lista = leido;
+      }
+      confirmar.disabled = true;
+      const res = await window.mdt.resolverValidacion({ id: v.id, decision, nota, ...(lista ? { delitos: lista } : {}) });
+      if (!res.ok) {
+        aviso.textContent = res.error;
+        confirmar.disabled = false;
+        return;
+      }
+      cacheModulos.clear();
+      alCambiar();
+    });
+    const fila2 = h('div', 'acciones');
+    fila2.append(confirmar, botonAccion('Cancelar', '', () => acciones.replaceChildren(...botones())));
+    caja.append(...(delitos ? [grupo('Tipificación correcta', delitos.el)] : []), grupo(decision === 'aprobar' ? 'Nota' : 'Motivo de la rectificación', el), aviso, fila2);
+    acciones.replaceChildren(caja);
+  };
+  acciones.append(...botones());
+  t.append(acciones, mensaje('Solo se revisa la tipificación: la condena ya aplicada al firmar no cambia.', 'mensaje nota'));
+  return t;
+}
+
+/** Vista «Validación judicial» (jueces y fiscales): arrestos y denuncias graves pendientes, o las ya resueltas. */
+async function seccionValidacion(resueltas: boolean): Promise<HTMLElement[]> {
+  const piezas: HTMLElement[] = [];
+  const filtro = h('div', 'acciones');
+  for (const [texto, destino, activo] of [
+    ['Pendientes', '#/denuncias?v=validacion', !resueltas],
+    ['Resueltas', '#/denuncias?v=validacion&todas=1', resueltas],
+  ] as const) {
+    const a = h('a', `boton${activo ? ' primario' : ''}`, texto);
+    a.href = destino;
+    filtro.append(a);
+  }
+  const intro = tarjeta('tarjeta-aviso');
+  intro.append(mensaje('Los arrestos y denuncias por delitos graves, muy graves o sin clasificar llegan aquí al firmarse. Revisa los hechos tipificados y aprueba o rectifica el encaje legal.', 'mensaje tenue'));
+  piezas.push(intro, filtro);
+  if (!estadoActual.validar) {
+    const t = tarjeta();
+    t.append(mensaje('Solo los jueces y fiscales validan informes.', 'mensaje error'));
+    return [...piezas, t];
+  }
+  const [res, op] = await Promise.all([window.mdt.validaciones(resueltas ? 'resueltas' : 'pendientes'), asegurarOpciones()]);
+  if (!res.ok) {
+    const t = tarjeta();
+    t.append(mensaje(res.error, 'mensaje error'));
+    return [...piezas, t];
+  }
+  if (res.datos.length === 0) {
+    const t = tarjeta();
+    t.append(mensaje(resueltas ? 'Aún no hay validaciones resueltas.' : 'No hay nada pendiente de validar.', 'mensaje tenue'));
+    return [...piezas, t];
+  }
+  return [...piezas, ...res.datos.map((v) => tarjetaValidacion(v, op, () => void pintar()))];
+}
+
+/** Estado de la validación judicial de un informe (ficha del informe). */
+function tarjetaValidacionInforme(v: ValidacionMdt): HTMLElement {
+  const t = tarjeta(`validacion ${v.estado}`);
+  t.append(tituloTarjeta('Validación judicial', 'orden', ESTADO_VALIDACION[v.estado]));
+  const rejilla = h('div', 'datos');
+  rejilla.append(dato('Gravedad al firmar', GRAVEDAD[v.gravedad] ?? v.gravedad));
+  if (v.revisor) rejilla.append(dato('Revisada por', v.revisor));
+  if (v.fecha !== null) rejilla.append(dato('Fecha', fechaHora(v.fecha)));
+  t.append(rejilla);
+  if (v.nota) t.append(h('p', 'orden-judicial-motivo', `«${v.nota}»`));
+  if (v.rectificado) {
+    const ul = h('ul', 'lista-delitos');
+    for (const d of v.rectificado) {
+      const li = h('li');
+      li.append(document.createTextNode(`${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion} `), insigniaGravedad(d.gravedad));
+      ul.append(li);
+    }
+    t.append(h('p', 'campo-etiqueta', 'Tipificación rectificada'), ul);
+  }
+  if (v.estado === 'pendiente') {
+    t.append(mensaje('Un juez o fiscal revisará la tipificación. La condena ya aplicada al firmar no cambia.', 'mensaje nota'));
+    if (estadoActual.validar) {
+      const a = h('a', 'boton primario', 'Abrir la cola de validación');
+      a.href = '#/denuncias?v=validacion';
+      const acciones = h('div', 'acciones');
+      acciones.append(a);
+      t.append(acciones);
+    }
+  }
+  return t;
+}
+
+// --- Ficha técnica de un agente ---
+
+async function paginaAgente(id: string): Promise<HTMLElement[]> {
+  const volver = h('a', 'volver');
+  volver.href = '#/';
+  volver.append(icono('atras'), document.createTextNode('Volver'));
+  volver.addEventListener('click', (e) => {
+    if (history.length > 1) {
+      e.preventDefault();
+      history.back();
+    }
+  });
+  const res = await window.mdt.agente(id);
+  if (!res.ok) {
+    const t = tarjeta();
+    t.append(mensaje(res.error, 'mensaje error'));
+    return [volver, encabezado('Ficha de agente', 'No disponible'), t];
+  }
+  const a = res.datos;
+  const perfil = tarjeta('perfil');
+  if (a.foto) {
+    const foto = h('img', 'foto');
+    foto.alt = '';
+    foto.referrerPolicy = 'no-referrer';
+    foto.src = a.foto;
+    foto.addEventListener('error', () => foto.replaceWith(h('div', 'foto sin-foto', a.nombre.charAt(0))));
+    perfil.append(foto);
+  } else {
+    perfil.append(h('div', 'foto sin-foto', a.nombre.charAt(0)));
+  }
+  const identidad = h('div', 'identidad');
+  const enServicio = a.servicio === 'en-servicio';
+  identidad.append(
+    h('p', 'identidad-doc', a.empleo ? a.empleo.etiqueta : 'Agente'),
+    h('h1', 'identidad-nombre', a.nombre),
+    h('span', `insignia${enServicio ? ' en-linea' : ''}`, enServicio ? 'En servicio' : 'Fuera de servicio'),
+  );
+  perfil.append(identidad);
+
+  const datos = tarjeta();
+  const rejilla = h('div', 'datos');
+  rejilla.append(dato('Empleo', a.empleo?.etiqueta ?? 'Sin registrar'), dato('TIP', a.tip ?? 'Sin registrar'), dato('Indicativo', a.indicativo ?? '—'), dato('Documento', a.documento));
+  datos.append(tituloTarjeta('Datos profesionales', 'escudo'), rejilla);
+  if (!a.registrado) datos.append(mensaje('Ningún mando lo ha registrado aún: sin empleo ni TIP (no puede ejecutar órdenes judiciales). Un mando lo registra con /agente registrar.', 'mensaje nota'));
+
+  const esp = tarjeta();
+  const chips = h('div', 'chips');
+  for (const e of a.especialidades) chips.append(h('span', 'chip', e.etiqueta));
+  esp.append(tituloTarjeta('Especialidades', 'libro'), a.especialidades.length > 0 ? chips : mensaje('Sin especialidades.', 'mensaje tenue'));
+
+  const perm = tarjeta();
+  const ulPerm = h('ul', 'lista-permisos');
+  for (const p of a.permisos) ulPerm.append(h('li', '', p));
+  perm.append(tituloTarjeta('Permisos en el MDT', 'orden', 'Según sus roles de hoy'), a.permisos.length > 0 ? ulPerm : mensaje('Sin permisos.', 'mensaje tenue'));
+
+  const ficha = h('a', 'boton', 'Ver su ficha de ciudadano');
+  ficha.href = `#/persona/${a.id}`;
+  const acciones = h('div', 'acciones');
+  acciones.append(ficha);
+
+  const columnas = h('div', 'columnas');
+  const izq = h('div', 'columna');
+  izq.append(datos, esp);
+  const der = h('div', 'columna');
+  der.append(perm);
+  columnas.append(izq, der);
+  return [volver, perfil, columnas, acciones];
 }
 
 /**
@@ -1353,15 +1955,21 @@ async function paginaLocales(q: string, revisar: boolean): Promise<HTMLElement[]
 }
 
 // ---------------------------------------------------------------------------
-// Informes (los tres MDT)
+// Informes (los tres MDT). En la Guardia Civil van en tres pestañas: Atestados (multas y arrestos),
+// Denuncias (con las órdenes judiciales y la validación) e Informes (partes de servicio e incidencias).
 // ---------------------------------------------------------------------------
 
-const TIPO_INFORME: Record<TipoInformeMdt, { nuevo: string; corto: string }> = {
-  denuncia: { nuevo: 'Nueva denuncia', corto: 'Denuncia' },
-  atestado: { nuevo: 'Nuevo atestado', corto: 'Atestado' },
-  asistencia: { nuevo: 'Nuevo informe de asistencia', corto: 'Asistencia' },
-  intervencion: { nuevo: 'Nuevo parte', corto: 'Parte' },
+const TIPO_INFORME: Record<TipoInformeMdt, { nuevo: string; corto: string; persona: string }> = {
+  multa: { nuevo: 'Nueva multa', corto: 'Multa', persona: 'Infractor' },
+  arresto: { nuevo: 'Nuevo arresto', corto: 'Arresto', persona: 'Detenido' },
+  denuncia: { nuevo: 'Nueva denuncia', corto: 'Denuncia', persona: 'Denunciante' },
+  parte: { nuevo: 'Nuevo parte', corto: 'Parte', persona: 'Persona' },
+  asistencia: { nuevo: 'Nuevo informe de asistencia', corto: 'Asistencia', persona: 'Paciente' },
+  intervencion: { nuevo: 'Nuevo parte de intervención', corto: 'Intervención', persona: 'Lugar' },
 };
+
+/** Pestaña de la Guardia Civil a la que pertenece cada plantilla. */
+const MODULO_DE_TIPO: Partial<Record<TipoInformeMdt, ModuloInformeMdt>> = { multa: 'atestados', arresto: 'atestados', denuncia: 'denuncias', parte: 'informes' };
 
 const QUIEN_FIRMA: Record<AmbitoInformeMdt, string> = {
   guardiaCivil: 'los agentes de la Guardia Civil',
@@ -1373,6 +1981,27 @@ const QUIEN_FIRMA: Record<AmbitoInformeMdt, string> = {
 let cacheOpciones: OpcionesInformesMdt | null = null;
 /** Informe recién firmado: su página lo anuncia una sola vez. */
 let recienCreado: InformeCreadoMdt | null = null;
+/** Listas de cada pestaña vistas hace poco (30 s): alternar Multas/Arrestos no vuelve a consultar. */
+const cacheModulos = new Map<ModuloInformeMdt, { lista: InformeResumenMdt[]; at: number }>();
+/** Pestaña a la que vuelve un informe abierto («‹ Atestados») y la que se marca en la barra. */
+let volverA: { hash: string; texto: string; seccion: Pagina } = { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
+
+/** Las opciones de los formularios, de la caché o del bot (una sola petición por sesión). */
+async function asegurarOpciones(): Promise<OpcionesInformesMdt | null> {
+  if (cacheOpciones) return cacheOpciones;
+  const res = await window.mdt.opciones();
+  if (res.ok) cacheOpciones = res.datos;
+  return cacheOpciones;
+}
+
+/** Dónde se ve cada plantilla (y qué se marca en la barra). */
+function destinoDeTipo(tipo: TipoInformeMdt): { hash: string; texto: string; seccion: Pagina } {
+  if (APP !== 'guardia-civil') return { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
+  if (tipo === 'multa') return { hash: '#/atestados?v=multas', texto: 'Atestados', seccion: 'atestados' };
+  if (tipo === 'arresto') return { hash: '#/atestados?v=arrestos', texto: 'Atestados', seccion: 'atestados' };
+  if (tipo === 'denuncia') return { hash: '#/denuncias', texto: 'Denuncias', seccion: 'denuncias' };
+  return { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
+}
 
 /** ¿Puede firmar informes en este MDT? (el bot lo vuelve a mirar al firmar). */
 function puedeRedactar(): boolean {
@@ -1389,16 +2018,14 @@ function botonNuevo(tipo: TipoInformeMdt, consulta = '', primario = true, texto 
 function filasInformes(lista: InformeResumenMdt[]): HTMLUListElement {
   const ul = h('ul', 'filas');
   for (const r of lista) {
-    ul.append(fila(r.numero, `${TIPO_INFORME[r.tipo].corto} nº ${r.numero}/${r.anio} · ${r.titulo}`, `${r.resumen} · ${r.autor} · ${cuando(r.fecha)}`, null, () => ir(`#/informe/${r.id}`)));
+    const marca = r.validacion ? h('span', `estado val-${r.validacion}`, r.validacion === 'pendiente' ? 'A validar' : r.validacion === 'aprobada' ? 'Validada' : 'Rectificada') : null;
+    ul.append(fila(r.numero, `${TIPO_INFORME[r.tipo].corto} nº ${r.numero}/${r.anio} · ${r.titulo}`, `${r.resumen} · ${r.autor} · ${cuando(r.fecha)}`, marca, () => ir(`#/informe/${r.id}`)));
   }
   return ul;
 }
 
-/** Pinta en `caja` los últimos informes de este MDT, o los de una persona. */
-async function cargarInformes(caja: HTMLElement, persona: string | null, titulo: string, vacio: string, extra: HTMLElement | null = null): Promise<void> {
-  if (!CONFIG.ambito) return;
-  const res = await window.mdt.informes(CONFIG.ambito, persona);
-  if (!caja.isConnected) return; // ya se ha cambiado de página
+/** Pinta en `caja` los informes (ya cargados o con su error). */
+function pintarInformes(caja: HTMLElement, res: RespuestaMdt<InformeResumenMdt[]>, titulo: string, vacio: string, extra: HTMLElement | null): void {
   const piezas: HTMLElement[] = [];
   if (!res.ok) {
     piezas.push(tituloTarjeta(titulo, 'informe'), mensaje(res.error, 'mensaje error'));
@@ -1410,50 +2037,114 @@ async function cargarInformes(caja: HTMLElement, persona: string | null, titulo:
   caja.replaceChildren(...piezas);
 }
 
+/** Pinta en `caja` los últimos informes de este MDT, o los de una persona. */
+async function cargarInformes(caja: HTMLElement, persona: string | null, titulo: string, vacio: string, extra: HTMLElement | null = null): Promise<void> {
+  if (!CONFIG.ambito) return;
+  const res = await window.mdt.informes(CONFIG.ambito, persona);
+  if (!caja.isConnected) return; // ya se ha cambiado de página
+  pintarInformes(caja, res, titulo, vacio, extra);
+}
+
+/** Informes de una pestaña de la Guardia Civil, filtrados por plantilla: UNA consulta por pestaña, no por cada selector. */
+async function cargarInformesDe(caja: HTMLElement, modulo: ModuloInformeMdt, tipos: TipoInformeMdt[], titulo: string, vacio: string): Promise<void> {
+  const guardada = cacheModulos.get(modulo);
+  let res: RespuestaMdt<InformeResumenMdt[]>;
+  if (guardada && Date.now() - guardada.at < 30_000) {
+    res = { ok: true, datos: guardada.lista };
+  } else {
+    res = await window.mdt.informes('guardiaCivil', null, modulo);
+    if (res.ok) cacheModulos.set(modulo, { lista: res.datos, at: Date.now() });
+  }
+  if (!caja.isConnected) return;
+  pintarInformes(caja, res.ok ? { ok: true, datos: res.datos.filter((r) => tipos.includes(r.tipo)) } : res, titulo, vacio, null);
+}
+
 /** Tarjeta de informes de una ficha (Guardia Civil) o historial clínico de un paciente (SAMU). */
 function tarjetaInformesDe(p: PacienteMdt): HTMLElement {
   const samu = APP === 'samu';
-  const titulo = samu ? 'Historial clínico' : 'Informes';
+  const titulo = samu ? 'Historial clínico' : 'Atestados y denuncias';
   const caja = tarjeta();
   let acciones: HTMLElement | null = null;
   if (puedeRedactar()) {
     acciones = h('div', 'acciones');
-    for (const tipo of CONFIG.tipos) acciones.append(botonNuevo(tipo, `?persona=${p.id}`, false, tipo === 'denuncia' ? 'Denunciar' : tipo === 'atestado' ? 'Atestado' : 'Nuevo informe'));
+    const etiqueta: Partial<Record<TipoInformeMdt, string>> = { multa: 'Multar', arresto: 'Arrestar', denuncia: 'Denunciar' };
+    for (const tipo of CONFIG.tipos) if (tipo !== 'parte') acciones.append(botonNuevo(tipo, `?persona=${p.id}`, false, etiqueta[tipo] ?? 'Nuevo informe'));
   }
   caja.append(tituloTarjeta(titulo, 'informe'), mensaje('Cargando…', 'mensaje tenue'));
-  void cargarInformes(caja, p.id, titulo, samu ? 'El SAMU aún no le ha atendido.' : 'Sin denuncias ni atestados.', acciones);
+  void cargarInformes(caja, p.id, titulo, samu ? 'El SAMU aún no le ha atendido.' : 'Sin multas, arrestos ni denuncias.', acciones);
   return caja;
 }
 
-function paginaInformes(): HTMLElement[] {
-  const ambito = CONFIG.ambito;
-  const texto =
-    APP === 'guardia-civil'
-      ? 'Boletines de denuncia y atestados de detención.'
-      : APP === 'samu'
-        ? 'Informes de asistencia sanitaria. Son secreto médico: solo los ve el SAMU.'
-        : 'Partes de intervención: incendios, rescates y accidentes.';
-  const piezas: HTMLElement[] = [encabezado(CONFIG.etiqueta, 'Informes', texto)];
-  if (puedeRedactar()) {
-    const t = tarjeta();
-    const acciones = h('div', 'acciones');
-    for (const tipo of CONFIG.tipos) acciones.append(botonNuevo(tipo));
-    const pista =
-      APP === 'guardia-civil'
-        ? 'También puedes denunciar o hacer un atestado desde la ficha de la persona.'
-        : APP === 'samu'
-          ? 'También desde la ficha del paciente o desde un aviso del inicio.'
-          : 'También desde un aviso del inicio.';
-    t.append(tituloTarjeta('Redactar', 'mas'), acciones, mensaje(pista, 'mensaje nota'));
-    piezas.push(t);
-  } else if (ambito) {
+/** Cabecera de «Redactar»: botones de nueva plantilla y una pista. */
+function tarjetaRedactar(tipos: TipoInformeMdt[], pista: string, aviso: string): HTMLElement {
+  if (!puedeRedactar()) {
     const t = tarjeta('tarjeta-aviso');
-    t.append(mensaje(`Puedes consultarlos, pero solo ${QUIEN_FIRMA[ambito]} pueden firmarlos.`, 'mensaje tenue'));
-    piezas.push(t);
+    t.append(mensaje(aviso, 'mensaje tenue'));
+    return t;
   }
+  const t = tarjeta();
+  const acciones = h('div', 'acciones');
+  for (const tipo of tipos) acciones.append(botonNuevo(tipo));
+  t.append(tituloTarjeta('Redactar', 'mas'), acciones, mensaje(pista, 'mensaje nota'));
+  return t;
+}
+
+const soloFirman = () => (CONFIG.ambito ? `Puedes consultarlos, pero solo ${QUIEN_FIRMA[CONFIG.ambito]} pueden firmarlos.` : '');
+
+/** Atestados policiales: multas y arrestos, con un selector para elegir cuál ver. */
+function paginaAtestados(v: 'multas' | 'arrestos'): HTMLElement[] {
+  volverA = destinoDeTipo(v === 'multas' ? 'multa' : 'arresto');
+  const tipo: TipoInformeMdt = v === 'multas' ? 'multa' : 'arresto';
+  const piezas: HTMLElement[] = [
+    encabezado(CONFIG.etiqueta, 'Atestados policiales', 'Multas (sanciones administrativas) y arrestos (detención de un infractor penal).'),
+    segmentos([
+      { texto: 'Multas', hash: '#/atestados?v=multas', activo: v === 'multas' },
+      { texto: 'Arrestos', hash: '#/atestados?v=arrestos', activo: v === 'arrestos' },
+    ]),
+    tarjetaRedactar([tipo], 'También puedes multar o arrestar desde la ficha de la persona.', soloFirman()),
+  ];
+  const lista = tarjeta();
+  const titulo = v === 'multas' ? 'Últimas multas' : 'Últimos arrestos';
+  lista.append(tituloTarjeta(titulo, 'informe'), mensaje('Cargando…', 'mensaje tenue'));
+  void cargarInformesDe(lista, 'atestados', [tipo], titulo, v === 'multas' ? 'Aún no hay multas.' : 'Aún no hay arrestos.');
+  piezas.push(lista);
+  return piezas;
+}
+
+/** Denuncias: las denuncias ciudadanas, las órdenes judiciales y (jueces y fiscales) la validación. */
+async function paginaDenuncias(v: 'denuncias' | 'ordenes' | 'validacion', todas: boolean): Promise<HTMLElement[]> {
+  volverA = destinoDeTipo('denuncia');
+  const items = [
+    { texto: 'Denuncias', hash: '#/denuncias', activo: v === 'denuncias' },
+    { texto: 'Órdenes judiciales', hash: '#/denuncias?v=ordenes', activo: v === 'ordenes' },
+    ...(estadoActual.validar ? [{ texto: 'Validación judicial', hash: '#/denuncias?v=validacion', activo: v === 'validacion' }] : []),
+  ];
+  const piezas: HTMLElement[] = [encabezado(CONFIG.etiqueta, 'Denuncias', 'Denuncias ciudadanas y tramitaciones judiciales.'), segmentos(items)];
+  if (v === 'ordenes') return [...piezas, ...(await seccionOrdenes(todas))];
+  if (v === 'validacion') return [...piezas, ...(await seccionValidacion(todas))];
+  piezas.push(tarjetaRedactar(['denuncia'], 'También puedes denunciar desde la ficha de la persona.', soloFirman()));
+  const lista = tarjeta();
+  lista.append(tituloTarjeta('Últimas denuncias', 'informe'), mensaje('Cargando…', 'mensaje tenue'));
+  void cargarInformesDe(lista, 'denuncias', ['denuncia'], 'Últimas denuncias', 'Aún no hay denuncias.');
+  piezas.push(lista);
+  return piezas;
+}
+
+function paginaInformes(): HTMLElement[] {
+  const gc = APP === 'guardia-civil';
+  if (gc) volverA = destinoDeTipo('parte');
+  const texto = gc
+    ? 'Documentación interna: partes de servicio e incidencias.'
+    : APP === 'samu'
+      ? 'Informes de asistencia sanitaria. Son secreto médico: solo los ve el SAMU.'
+      : 'Partes de intervención: incendios, rescates y accidentes.';
+  const pista = gc ? 'Partes de servicio e incidencias de la Guardia Civil.' : APP === 'samu' ? 'También desde la ficha del paciente o desde un aviso del inicio.' : 'También desde un aviso del inicio.';
+  const tipos: TipoInformeMdt[] = gc ? ['parte'] : CONFIG.tipos;
+  const piezas: HTMLElement[] = [encabezado(CONFIG.etiqueta, 'Informes', texto), tarjetaRedactar(tipos, pista, soloFirman())];
   const lista = tarjeta();
   lista.append(tituloTarjeta('Últimos informes', 'informe'), mensaje('Cargando…', 'mensaje tenue'));
-  void cargarInformes(lista, null, 'Últimos informes', 'Aún no hay informes.');
+  if (gc) void cargarInformesDe(lista, 'informes', ['parte'], 'Últimos informes', 'Aún no hay informes.');
+  else void cargarInformes(lista, null, 'Últimos informes', 'Aún no hay informes.');
   piezas.push(lista);
   return piezas;
 }
@@ -1462,8 +2153,8 @@ const fechaHora = (ts: number) => `${fecha(ts)} · ${new Date(ts).toLocaleTimeSt
 
 function volverInformes(): HTMLAnchorElement {
   const volver = h('a', 'volver');
-  volver.href = '#/informes';
-  volver.append(icono('atras'), document.createTextNode('Informes'));
+  volver.href = volverA.hash;
+  volver.append(icono('atras'), document.createTextNode(volverA.texto));
   return volver;
 }
 
@@ -1481,6 +2172,17 @@ function datoSujeto(r: InformeMdt): HTMLElement {
   } else {
     d.append(h('span', 'dato-valor', valor));
   }
+  return d;
+}
+
+/** Autor del informe: enlace a su ficha técnica de agente si se sabe quién es. */
+function datoAutor(r: InformeMdt): HTMLElement {
+  const d = h('div', 'dato');
+  d.append(h('span', 'dato-etiqueta', r.etiquetaAutor));
+  const valor = h('span', 'dato-valor');
+  valor.append(enlaceAgente(r.autor, r.autorId));
+  if (r.indicativo) valor.append(document.createTextNode(` (${r.indicativo})`));
+  d.append(valor);
   return d;
 }
 
@@ -1523,6 +2225,9 @@ async function paginaInforme(id: string): Promise<HTMLElement[]> {
     return [volverInformes(), encabezado('Informe', 'No disponible'), t];
   }
   const r = res.datos;
+  // Vuelve a la pestaña de su plantilla y esa es la que se marca en la barra.
+  volverA = destinoDeTipo(r.tipo);
+  marcarSeccion(volverA.seccion);
   const piezas: HTMLElement[] = [volverInformes()];
   if (recienCreado?.id === r.id) {
     const c = recienCreado;
@@ -1548,13 +2253,15 @@ async function paginaInforme(id: string): Promise<HTMLElement[]> {
   cab.append(titulos);
   const rejilla = h('div', 'datos');
   if (r.sujeto) rejilla.append(datoSujeto(r));
-  rejilla.append(dato(r.etiquetaAutor, r.indicativo ? `${r.autor} (${r.indicativo})` : r.autor), dato('Fecha y hora', fechaHora(r.fecha)));
-  if (r.lugar) rejilla.append(dato('Lugar', r.lugar));
+  rejilla.append(datoAutor(r), dato('Firmado', fechaHora(r.fecha)));
+  if (r.fechaHechos !== null) rejilla.append(dato('Fecha de los hechos', fechaHora(r.fechaHechos)));
+  if (r.lugar) rejilla.append(dato('Lugar de los hechos', r.lugar));
   if (r.aviso !== null) rejilla.append(dato('Aviso del CAD', `nº ${r.aviso}`));
   const lineas = h('div', 'lineas-informe');
   for (const l of r.lineas) lineas.append(lineaInforme(l));
   doc.append(cab, rejilla, lineas, h('p', 'documento-pie', 'Registrado en el MDT · no se puede modificar ni borrar'));
   piezas.push(doc);
+  if (r.validacion) piezas.push(tarjetaValidacionInforme(r.validacion));
   if (r.multa) piezas.push(tarjetaMultaInforme(r.multa));
   return piezas;
 }
@@ -1602,13 +2309,20 @@ function campoNumero(min: number, max: number, placeholder = '', valor: number |
 }
 
 /** Área de texto con contador de caracteres. */
-function areaTexto(max: number, placeholder = ''): { el: HTMLElement; area: HTMLTextAreaElement } {
+function areaTexto(max: number, placeholder = '', crece = false): { el: HTMLElement; area: HTMLTextAreaElement } {
   const area = h('textarea', 'campo');
   area.maxLength = max;
   area.placeholder = placeholder;
-  area.rows = 4;
+  area.rows = crece ? 6 : 4;
   const contador = h('span', 'contador', `0/${max}`);
-  area.addEventListener('input', () => (contador.textContent = `${area.value.length}/${max}`));
+  area.addEventListener('input', () => {
+    contador.textContent = `${area.value.length}/${max}`;
+    // Las diligencias crecen con el texto (hasta 24 rem): se asigna la altura por CSSOM, que la CSP sí permite.
+    if (crece) {
+      area.style.height = 'auto';
+      area.style.height = `${Math.min(area.scrollHeight + 2, 384)}px`;
+    }
+  });
   const el = h('div', 'area-con-contador');
   el.append(area, contador);
   return { el, area };
@@ -1659,7 +2373,7 @@ async function personaConocida(id: string): Promise<PersonaElegida | null> {
  * Elegir a la persona del informe: buscador (por nombre y apellidos o DNI/NIE) y la elegida con
  * «Cambiar». En el SAMU se puede marcar «paciente sin identificar».
  */
-function selectorPersona(inicial: PersonaElegida | null, samu: boolean): { el: HTMLElement; valor(): PersonaElegida | null; desconocido(): boolean } {
+function selectorPersona(inicial: PersonaElegida | null, samu: boolean, alElegir: (p: PersonaElegida | null) => void = () => {}): { el: HTMLElement; valor(): PersonaElegida | null; desconocido(): boolean } {
   let elegida = inicial;
   const el = h('div', 'selector-persona');
   const cuerpo = h('div', 'selector-cuerpo');
@@ -1673,6 +2387,7 @@ function selectorPersona(inicial: PersonaElegida | null, samu: boolean): { el: H
     cambiar.textContent = 'Cambiar';
     cambiar.addEventListener('click', () => {
       elegida = null;
+      alElegir(null);
       pintarBuscador();
     });
     caja.append(cambiar);
@@ -1709,6 +2424,7 @@ function selectorPersona(inicial: PersonaElegida | null, samu: boolean): { el: H
           fila(i + 1, p.nombre, `${p.documento} · ${p.edad} años`, insignia(p.conectado), () => {
             elegida = { id: p.id, nombre: p.nombre, documento: p.documento };
             pintarElegida(elegida);
+            alElegir(elegida);
           }),
         ),
       );
@@ -1796,25 +2512,105 @@ function leerArticulos(filas: FilaArticulo[], que: string): { articulo: string; 
   return salida;
 }
 
+/** Fecha y hora local en el formato de `<input type="datetime-local">`. */
+function aDatetimeLocal(ts: number): string {
+  const d = new Date(ts);
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(d.getHours())}:${p(d.getMinutes())}`;
+}
+
+/** Coches registrados a nombre de una persona: los de su ficha si ya está abierta; si no, una consulta ligera (1 min de caché). */
+const cacheVehiculosPersona = new Map<string, { lista: VehiculoPersonaMdt[]; at: number }>();
+async function vehiculosDe(id: string): Promise<VehiculoPersonaMdt[] | string> {
+  const ficha = cacheFichas.get(id)?.ficha;
+  if (ficha) return ficha.coches.map((c) => ({ modelo: c.modelo, matricula: c.matricula }));
+  const guardada = cacheVehiculosPersona.get(id);
+  if (guardada && Date.now() - guardada.at < 60_000) return guardada.lista;
+  const res = await window.mdt.vehiculosPersona(id);
+  if (!res.ok) return res.error;
+  cacheVehiculosPersona.set(id, { lista: res.datos, at: Date.now() });
+  return res.datos;
+}
+
+/**
+ * Vehículo / matrícula de una multa: un desplegable con los coches registrados a nombre del infractor y, como
+ * alternativa, escribir a mano una matrícula (coches no registrados). Se actualiza al elegir a la persona.
+ */
+function campoVehiculo(): { el: HTMLElement; valor(): string; alElegirPersona(p: PersonaElegida | null): void } {
+  const MANUAL = '__manual';
+  const el = h('div', 'vehiculo-campo');
+  const sel = h('select', 'campo');
+  const manual = entrada(16, 'ABC-123');
+  manual.hidden = true;
+  const ayuda = h('span', 'campo-ayuda', 'Elige antes a la persona para ver sus coches registrados.');
+  let turno = 0;
+
+  const opciones = (coches: VehiculoPersonaMdt[]) => {
+    const anterior = sel.value;
+    sel.replaceChildren();
+    const ninguno = h('option', '', '— Sin vehículo —');
+    ninguno.value = '';
+    sel.append(ninguno);
+    for (const c of coches) {
+      const o = h('option', '', `${c.matricula} · ${c.modelo}`);
+      o.value = c.matricula;
+      sel.append(o);
+    }
+    const otra = h('option', '', '— Otra matrícula (escribir) —');
+    otra.value = MANUAL;
+    sel.append(otra);
+    if ([...sel.options].some((o) => o.value === anterior)) sel.value = anterior;
+    manual.hidden = sel.value !== MANUAL;
+  };
+  opciones([]);
+  sel.addEventListener('change', () => {
+    manual.hidden = sel.value !== MANUAL;
+    if (!manual.hidden) manual.focus();
+  });
+  el.append(sel, manual, ayuda);
+
+  return {
+    el,
+    valor: () => (sel.value === MANUAL ? manual.value : sel.value),
+    alElegirPersona: (p) => {
+      const mio = ++turno;
+      if (!p) {
+        opciones([]);
+        ayuda.textContent = 'Elige antes a la persona para ver sus coches registrados.';
+        return;
+      }
+      ayuda.textContent = 'Buscando sus coches…';
+      void vehiculosDe(p.id).then((res) => {
+        if (mio !== turno) return; // eligió a otra persona mientras tanto
+        if (typeof res === 'string') {
+          opciones([]);
+          ayuda.textContent = `${res} Puedes escribir la matrícula a mano.`;
+          return;
+        }
+        opciones(res);
+        ayuda.textContent = res.length > 0 ? 'Coches registrados a su nombre. Si el coche no está registrado, elige «Otra matrícula».' : 'No tiene coches registrados: escribe la matrícula a mano si hace falta.';
+      });
+    },
+  };
+}
+
 async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso: number | null): Promise<HTMLElement[]> {
   const cabecera = encabezado(CONFIG.etiqueta, TIPO_INFORME[tipo].nuevo, 'Al firmarlo queda registrado con tu nombre y ya no se puede modificar ni borrar.');
   const ambito = CONFIG.ambito;
+  volverA = destinoDeTipo(tipo);
   if (!ambito || !puedeRedactar()) {
     const t = tarjeta();
     t.append(mensaje(`Solo ${ambito ? QUIEN_FIRMA[ambito] : 'su servicio'} pueden firmar este informe.`, 'mensaje error'));
     return [volverInformes(), cabecera, t];
   }
-  if (!cacheOpciones) {
-    const res = await window.mdt.opciones();
-    if (!res.ok) {
-      const t = tarjeta();
-      t.append(mensaje(res.error, 'mensaje error'));
-      return [volverInformes(), cabecera, t];
-    }
-    cacheOpciones = res.datos;
+  const op = await asegurarOpciones();
+  if (!op) {
+    const t = tarjeta();
+    t.append(mensaje('No se han podido cargar las opciones del formulario. Recarga la página.', 'mensaje error'));
+    return [volverInformes(), cabecera, t];
   }
-  const op = cacheOpciones;
   const inicial = personaId ? await personaConocida(personaId) : null;
+  const gc = APP === 'guardia-civil';
 
   // El mismo id para todos los intentos de este formulario: reenviarlo no duplica el informe.
   const id = uuid4();
@@ -1827,11 +2623,46 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
   const avisoCampo = campoNumero(1, 1_000_000_000, 'Opcional', aviso);
   const companeros = entrada(120, tipo === 'intervencion' ? 'B-01, B-03' : tipo === 'asistencia' ? 'SAMU-02, SAMU-05' : 'GC-04, GC-07');
   const comunes = h('div', 'rejilla-campos');
-  comunes.append(grupo('Lugar', lugar), grupo('Aviso del CAD nº', avisoCampo, 'Si viene de un aviso'));
+  const estadoAviso = mensaje('', 'mensaje nota');
+  estadoAviso.hidden = true;
+  let fechaCampo: HTMLInputElement | null = null;
+  comunes.append(grupo(gc ? 'Lugar de los hechos' : 'Lugar', lugar), grupo('Aviso del CAD nº', avisoCampo, gc ? 'Rellena el lugar y la fecha solo' : 'Si viene de un aviso'));
+  if (gc) {
+    fechaCampo = h('input', 'campo');
+    fechaCampo.type = 'datetime-local';
+    fechaCampo.max = aDatetimeLocal(Date.now());
+    comunes.append(grupo('Fecha y hora de los hechos', fechaCampo, 'Opcional'));
+  }
 
+  // Autocompletado con el aviso del CAD: lugar y fecha. Solo si el número cambia y sigue siendo el escrito al responder.
+  let ultimoAviso: number | null = null;
+  const rellenarDesdeAviso = async () => {
+    if (!gc || !fechaCampo) return;
+    const n = enteroDe(avisoCampo);
+    if (n === null || n < 1 || n === ultimoAviso) return;
+    ultimoAviso = n;
+    estadoAviso.hidden = false;
+    estadoAviso.textContent = 'Buscando el aviso…';
+    const res = await window.mdt.aviso(n);
+    if (n !== enteroDe(avisoCampo)) return; // cambió el número mientras tanto
+    if (!res.ok) {
+      ultimoAviso = null;
+      estadoAviso.textContent = res.error;
+      return;
+    }
+    if (res.datos.lugar) lugar.value = res.datos.lugar;
+    fechaCampo.value = aDatetimeLocal(Math.min(res.datos.fecha, Date.now()));
+    estadoAviso.textContent = `${res.datos.emoji} ${res.datos.tipo}: lugar y fecha rellenados desde el aviso nº ${res.datos.numero}. Puedes corregirlos.`;
+  };
+  avisoCampo.addEventListener('change', () => void rellenarDesdeAviso());
+  avisoCampo.addEventListener('blur', () => void rellenarDesdeAviso());
+  if (aviso !== null) void rellenarDesdeAviso();
+
+  const vehiculo = tipo === 'multa' ? campoVehiculo() : null;
   const tarjetaPersona = tarjeta();
-  const personaSel = tipo === 'intervencion' ? null : selectorPersona(inicial, tipo === 'asistencia');
-  if (personaSel) tarjetaPersona.append(tituloTarjeta(tipo === 'asistencia' ? 'Paciente' : tipo === 'atestado' ? 'Detenido' : 'Denunciado', 'persona'), personaSel.el);
+  const personaSel = tipo === 'intervencion' || tipo === 'parte' ? null : selectorPersona(inicial, tipo === 'asistencia', (p) => vehiculo?.alElegirPersona(p));
+  if (personaSel) tarjetaPersona.append(tituloTarjeta(TIPO_INFORME[tipo].persona, 'persona'), personaSel.el);
+  if (inicial) vehiculo?.alElegirPersona(inicial);
 
   const cuerpo = tarjeta();
   const errorEl = mensaje('', 'mensaje error');
@@ -1849,54 +2680,68 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     if (avisoCampo.value.trim() !== '' && (v === null || v < 1)) return new Error('El número de aviso no es válido.');
     return v;
   };
-  const base = () => ({ id, lugar: lugar.value, companeros: companeros.value });
+  /** Fecha de los hechos (ms), `null` si se deja vacía, o el error si no vale (no futura ni de hace más de 30 días). */
+  const fechaValor = (): number | null | Error => {
+    if (!fechaCampo || fechaCampo.value === '') return null;
+    const ms = new Date(fechaCampo.value).getTime();
+    if (Number.isNaN(ms)) return new Error('La fecha de los hechos no es válida.');
+    if (ms > Date.now() + 10 * 60_000 || ms < Date.now() - 30 * 86_400_000) return new Error('La fecha de los hechos no puede ser futura ni de hace más de 30 días.');
+    return ms;
+  };
+  /** Campos comunes del informe, o el mensaje de error. */
+  const base = (): { id: string; lugar: string; companeros: string; fecha?: number | null } | string => {
+    const f = fechaValor();
+    if (f instanceof Error) return f.message;
+    return { id, lugar: lugar.value, companeros: companeros.value, ...(gc ? { fecha: f } : {}) };
+  };
 
-  if (tipo === 'denuncia') {
+  if (tipo === 'multa') {
     const total = h('p', 'total', 'Total: 0 €');
     const lineas = lineasArticulos(true, () => {
       const suma = lineas.filas.reduce((s, f) => s + (f.importe ? (enteroDe(f.importe, 0) ?? 0) : 0), 0);
       total.textContent = `Total: ${euros(suma)}`;
     });
-    const matricula = entrada(16, 'ABC-123');
-    const hechos = areaTexto(500, 'Qué ha pasado, en pocas líneas');
+    const diligencias = areaTexto(500, 'Diligencias practicadas: medición, identificación, comprobaciones, declaración del infractor…', true);
     cuerpo.append(
       tituloTarjeta('Infracciones', 'libro'),
       mensaje('Artículo, infracción e importe, una por línea. El total se suma solo.', 'mensaje nota'),
       lineas.el,
       total,
       h('div', 'separador'),
-      grupo('Vehículo (matrícula)', matricula, 'Opcional'),
-      grupo('Hechos', hechos.el),
+      grupo('Vehículo / matrícula', vehiculo!.el, 'Opcional'),
+      grupo('Diligencias practicadas', diligencias.el),
       grupo('Agentes que intervienen', companeros, 'Opcional'),
     );
     recoger = () => {
-      const p = persona('Elige a la persona denunciada.');
+      const p = persona('Elige a la persona multada.');
       if (p instanceof Error) return p.message;
       const a = avisoValor();
       if (a instanceof Error) return a.message;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
       const infracciones = leerArticulos(lineas.filas, 'la infracción');
       if (typeof infracciones === 'string') return infracciones;
-      if (infracciones.reduce((s, i) => s + (i.importe ?? 0), 0) <= 0) return 'La denuncia necesita al menos una infracción con importe.';
-      if (!hechos.area.value.trim()) return 'Escribe los hechos.';
+      if (infracciones.reduce((s, i) => s + (i.importe ?? 0), 0) <= 0) return 'La multa necesita al menos una infracción con importe.';
+      if (!diligencias.area.value.trim()) return 'Escribe las diligencias practicadas.';
       return {
-        tipo: 'denuncia',
-        ...base(),
+        tipo: 'multa',
+        ...comun,
         aviso: a,
         persona: p,
         infracciones: infracciones.map((i) => ({ articulo: i.articulo, descripcion: i.descripcion, importe: i.importe ?? 0 })),
-        matricula: matricula.value,
-        hechos: hechos.area.value,
+        matricula: vehiculo!.valor(),
+        diligencias: diligencias.area.value,
       };
     };
-  } else if (tipo === 'atestado') {
-    const lineas = lineasArticulos(false, () => undefined);
+  } else if (tipo === 'arresto') {
+    const delitos = lineasDelitos(op.delitos);
     const multa = campoNumero(0, 1_000_000_000, '0');
     const minutos = campoNumero(0, 1440, '0');
     const reclusion = selector(op.reclusiones);
     const derechos = casilla('Se le han leído sus derechos');
     const abogado = casilla('Ha pedido abogado');
     const intervenido = areaTexto(300, 'Armas, dinero, sustancias… (opcional)');
-    const hechos = areaTexto(1000, 'Relato de los hechos');
+    const diligencias = areaTexto(1000, 'Diligencias practicadas: relato de la intervención, identificación, registro, traslado…', true);
     const pruebas = Array.from({ length: 5 }, () => entrada(300, 'https://…'));
     const cajaPruebas = h('div', 'pruebas');
     cajaPruebas.append(...pruebas);
@@ -1904,16 +2749,16 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     condena.append(grupo('Multa (€)', multa, '0 si no hay'), grupo('Minutos de cárcel', minutos, '0 si no hay (máx. 1440)'), grupo('Dónde cumple', reclusion));
     cuerpo.append(
       tituloTarjeta('Delitos', 'libro'),
-      lineas.el,
+      delitos.el,
       h('div', 'separador'),
       tituloTarjeta('Condena', 'orden'),
       condena,
-      mensaje('Sin multa ni cárcel queda detenido a disposición judicial, sin condena.', 'mensaje nota'),
+      mensaje('La condena se aplica al firmar. Sin multa ni cárcel queda detenido a disposición judicial, sin condena.', 'mensaje nota'),
       h('div', 'separador'),
       derechos.el,
       abogado.el,
       grupo('Objetos intervenidos', intervenido.el),
-      grupo('Relato de los hechos', hechos.el),
+      grupo('Diligencias practicadas', diligencias.el),
       grupo('Agentes que intervienen', companeros, 'Opcional'),
       grupo('Pruebas (enlaces)', cajaPruebas, `Opcional. Solo https de: ${op.webs.join(', ')}`),
     );
@@ -1922,14 +2767,16 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       if (p instanceof Error) return p.message;
       const a = avisoValor();
       if (a instanceof Error) return a.message;
-      const delitos = leerArticulos(lineas.filas, 'el delito');
-      if (typeof delitos === 'string') return delitos;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
+      const lista = delitos.leer();
+      if (typeof lista === 'string') return lista;
       const m = enteroDe(multa, 0);
       const min = enteroDe(minutos, 0);
       if (m === null) return 'La multa tiene que ser un número entero de euros.';
       if (min === null || min > 1440) return 'Los minutos de cárcel van de 0 a 1440.';
-      if (!derechos.input.checked) return 'Marca que se le han leído sus derechos: sin eso no hay atestado.';
-      if (!hechos.area.value.trim()) return 'Escribe el relato de los hechos.';
+      if (!derechos.input.checked) return 'Marca que se le han leído sus derechos: sin eso no hay arresto.';
+      if (!diligencias.area.value.trim()) return 'Escribe las diligencias practicadas.';
       const enlaces = pruebas.map((i) => i.value.trim()).filter(Boolean);
       for (const [n, url] of enlaces.entries()) {
         let host = '';
@@ -1942,20 +2789,65 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
         if (!op.webs.includes(host)) return `La prueba ${n + 1} no es un enlace https de una web permitida.`;
       }
       return {
-        tipo: 'atestado',
-        ...base(),
+        tipo: 'arresto',
+        ...comun,
         aviso: a,
         persona: p,
-        delitos: delitos.map((d) => ({ articulo: d.articulo, descripcion: d.descripcion })),
+        delitos: lista,
         multa: m,
         minutos: min,
         reclusion: reclusion.value,
         derechos: true,
         abogado: abogado.input.checked,
         intervenido: intervenido.area.value,
-        hechos: hechos.area.value,
+        diligencias: diligencias.area.value,
         pruebas: enlaces,
       };
+    };
+  } else if (tipo === 'denuncia') {
+    const denunciado = entrada(120, 'Quién o qué se denuncia (puede ser desconocido)');
+    const delitos = lineasDelitos(op.delitos);
+    const hechos = areaTexto(1000, 'Hechos denunciados, tal y como los cuenta el denunciante');
+    cuerpo.append(
+      grupo('Denunciado', denunciado, 'Opcional'),
+      tituloTarjeta('Delitos denunciados', 'libro'),
+      delitos.el,
+      h('div', 'separador'),
+      grupo('Hechos denunciados', hechos.el),
+      grupo('Agentes que intervienen', companeros, 'Opcional'),
+    );
+    recoger = () => {
+      const p = persona('Elige a la persona que denuncia.');
+      if (p instanceof Error) return p.message;
+      const a = avisoValor();
+      if (a instanceof Error) return a.message;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
+      const lista = delitos.leer();
+      if (typeof lista === 'string') return lista;
+      if (!hechos.area.value.trim()) return 'Escribe los hechos denunciados.';
+      return { tipo: 'denuncia', ...comun, aviso: a, persona: p, denunciado: denunciado.value, delitos: lista, hechos: hechos.area.value };
+    };
+  } else if (tipo === 'parte') {
+    const clase = selector(op.clasesParte);
+    const asunto = entrada(80, 'Resumen en una línea');
+    const descripcion = areaTexto(1000, 'Qué ha ocurrido y qué se ha hecho', true);
+    cuerpo.append(
+      tituloTarjeta('Parte', 'informe'),
+      grupo('Clase', clase),
+      grupo('Asunto', asunto),
+      grupo('Descripción', descripcion.el),
+      grupo('Agentes que intervienen', companeros, 'Opcional'),
+      mensaje('Documentación interna: no genera multa ni condena.', 'mensaje nota'),
+    );
+    recoger = () => {
+      const a = avisoValor();
+      if (a instanceof Error) return a.message;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
+      if (!asunto.value.trim()) return 'Escribe el asunto.';
+      if (!descripcion.area.value.trim()) return 'Escribe la descripción.';
+      return { tipo: 'parte', ...comun, aviso: a, clase: clase.value, asunto: asunto.value, descripcion: descripcion.area.value };
     };
   } else if (tipo === 'asistencia') {
     const motivo = selector(op.motivos);
@@ -1986,10 +2878,12 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       if (p instanceof Error) return p.message;
       const a = avisoValor();
       if (a instanceof Error) return a.message;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
       if (!lesiones.area.value.trim()) return 'Escribe las lesiones y el diagnóstico.';
       return {
         tipo: 'asistencia',
-        ...base(),
+        ...comun,
         aviso: a,
         persona: p,
         motivo: motivo.value,
@@ -2036,12 +2930,14 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     recoger = () => {
       const a = avisoValor();
       if (a instanceof Error) return a.message;
+      const comun = base();
+      if (typeof comun === 'string') return comun;
       const n = enteroDe(heridos, 0);
       if (n === null || n > 99) return 'Los heridos van de 0 a 99.';
       if (!actuacion.area.value.trim()) return 'Escribe la actuación.';
       return {
         tipo: 'intervencion',
-        ...base(),
+        ...comun,
         aviso: a,
         clase: clase.value,
         local: local.value || null,
@@ -2055,7 +2951,12 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
   }
 
   const tarjetaLugar = tarjeta();
-  tarjetaLugar.append(tituloTarjeta('Dónde y cuándo', 'ubicacion'), comunes, mensaje('La fecha y la hora las pone el bot al firmar.', 'mensaje nota'));
+  tarjetaLugar.append(
+    tituloTarjeta(gc ? 'Dónde y cuándo ocurrió' : 'Dónde y cuándo', 'ubicacion'),
+    comunes,
+    estadoAviso,
+    mensaje(gc ? 'La fecha de la firma la pone el bot; la de los hechos es la que indiques (o la del aviso del CAD).' : 'La fecha y la hora las pone el bot al firmar.', 'mensaje nota'),
+  );
 
   // Firma en dos pulsaciones: la primera pide confirmación (un informe firmado no se puede deshacer).
   const firmar = h('button', 'boton primario boton-ancho');
@@ -2096,6 +2997,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       return;
     }
     recienCreado = res.datos;
+    cacheModulos.clear(); // las listas de las pestañas ya no valen
     // La ficha de la persona cambia (multa nueva, historial): que no se vea la de antes.
     const p = personaSel?.valor();
     if (p) {
@@ -2116,18 +3018,32 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
 
 let pintando = 0;
 
-async function pintar(): Promise<void> {
-  if (!dentro()) return;
-  const ruta = rutaActual();
-  const turno = ++pintando;
-  avisosVivos = null;
-  const seccion = ruta.pagina === 'persona' ? 'personas' : ruta.pagina === 'paciente' ? 'pacientes' : ruta.pagina === 'informe' || ruta.pagina === 'nuevo' ? 'informes' : ruta.pagina;
+/** Marca en la barra la sección en la que se está. */
+function marcarSeccion(seccion: string): void {
   for (const a of ui.navegacion.querySelectorAll<HTMLAnchorElement>('a[data-ruta]')) {
     const activa = a.dataset.ruta === seccion;
     a.classList.toggle('activa', activa);
     if (activa) a.setAttribute('aria-current', 'page');
     else a.removeAttribute('aria-current');
   }
+}
+
+async function pintar(): Promise<void> {
+  if (!dentro()) return;
+  const ruta = rutaActual();
+  const turno = ++pintando;
+  avisosVivos = null;
+  marcarSeccion(
+    ruta.pagina === 'persona' || ruta.pagina === 'agente'
+      ? 'personas'
+      : ruta.pagina === 'paciente'
+        ? 'pacientes'
+        : ruta.pagina === 'informe'
+          ? volverA.seccion
+          : ruta.pagina === 'nuevo'
+            ? destinoDeTipo(ruta.tipo).seccion
+            : ruta.pagina,
+  );
   const apps = estadoActual.apps;
   let piezas: HTMLElement[];
   if (APP === 'portal') piezas = paginaPortal();
@@ -2135,7 +3051,9 @@ async function pintar(): Promise<void> {
   else if (!CONFIG.puede(apps)) piezas = paginaSinAcceso();
   else if (ruta.pagina === 'personas' || ruta.pagina === 'pacientes') piezas = await paginaPersonas(ruta.q);
   else if (ruta.pagina === 'vehiculos') piezas = await paginaVehiculos(ruta.q, ruta.r, ruta.p);
-  else if (ruta.pagina === 'requisitorias') piezas = await paginaRequisitorias(ruta.todas);
+  else if (ruta.pagina === 'atestados') piezas = paginaAtestados(ruta.v);
+  else if (ruta.pagina === 'denuncias') piezas = await paginaDenuncias(ruta.v, ruta.todas);
+  else if (ruta.pagina === 'agente') piezas = await paginaAgente(ruta.id);
   else if (ruta.pagina === 'persona') piezas = await paginaPersona(ruta.id);
   else if (ruta.pagina === 'paciente') piezas = await paginaPaciente(ruta.id);
   else if (ruta.pagina === 'locales') piezas = await paginaLocales(ruta.q, ruta.revisar);
@@ -2161,8 +3079,8 @@ function aplicarEstado(estado: EstadoMdt): void {
   const antes = dentro();
   // Al llegar la bienvenida (nombre y aplicaciones) se vuelve a pintar; un cambio de conexión, no.
   const cambia =
-    JSON.stringify([estado.nombre, estado.apps, estado.redactar, estado.requisitorias, estado.inspeccionar]) !==
-    JSON.stringify([estadoActual.nombre, estadoActual.apps, estadoActual.redactar, estadoActual.requisitorias, estadoActual.inspeccionar]);
+    JSON.stringify([estado.nombre, estado.apps, estado.redactar, estado.ordenes, estado.etiquetar, estado.validar, estado.inspeccionar]) !==
+    JSON.stringify([estadoActual.nombre, estadoActual.apps, estadoActual.redactar, estadoActual.ordenes, estadoActual.etiquetar, estadoActual.validar, estadoActual.inspeccionar]);
   estadoActual = estado;
   const ahora = dentro();
   const sinAcceso = APP !== 'portal' && conocidas(estado.apps) && !CONFIG.puede(estado.apps);
@@ -2200,6 +3118,10 @@ ui.btnSalir.addEventListener('click', async () => {
   cachePacientes.clear();
   cacheOpciones = null;
   recienCreado = null;
+  cacheModulos.clear();
+  cacheVehiculosPersona.clear();
+  for (const url of cacheImagenesOrden.values()) URL.revokeObjectURL(url);
+  cacheImagenesOrden.clear();
   ui.contenido.replaceChildren();
   location.hash = '#/';
 });

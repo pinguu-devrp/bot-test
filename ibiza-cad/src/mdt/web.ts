@@ -1,23 +1,30 @@
 import { io, type Socket } from 'socket.io-client';
 import {
+  agenteLimpio,
+  avisoMultaLimpio,
   avisosLimpios,
   creadoLimpio,
   esUuid,
+  etiquetasRespuesta,
   fichaLimpia,
   informeLimpio,
   informesLimpios,
   inspeccionesLimpias,
   localesLimpios,
+  imagenOrdenLimpia,
   matriculasLimpias,
   normalizarCodigo,
   opcionesLimpias,
+  ordenesLimpias,
   pacienteSamuLimpio,
   personasLimpias,
   registroLimpio,
-  requisitoriasLimpias,
+  resolucionLimpia,
   texto,
   unaInspeccion,
-  unaRequisitoria,
+  unaOrden,
+  validacionesLimpias,
+  vehiculosPersonaLimpios,
 } from '../validar';
 
 /**
@@ -94,10 +101,12 @@ let conexion: EstadoConexionCad = 'desconectado';
 let nombre: string | null = null;
 const SIN_APPS: AppsEmergencias = { cad: false, cadProximamente: false, guardiaCivil: false, samu: false, bombers: false };
 const SIN_REDACTAR: EstadoMdt['redactar'] = { guardiaCivil: false, samu: false, bombers: false };
-const SIN_REQUISITORIAS: EstadoMdt['requisitorias'] = { emitir: false, ejecutar: false };
+const SIN_ORDENES: EstadoMdt['ordenes'] = { emitir: false, ejecutar: false };
 let apps: AppsEmergencias = SIN_APPS;
 let redactar = SIN_REDACTAR;
-let requisitorias = SIN_REQUISITORIAS;
+let ordenes = SIN_ORDENES;
+let etiquetar = false;
+let validar = false;
 let inspeccionar = false;
 let staff = false;
 
@@ -109,7 +118,7 @@ function emitir(evento: EventoMdt): void {
 }
 
 function estado(): EstadoMdt {
-  return { conexion, conSesion: !!sesion, nombre, apps, redactar, requisitorias, inspeccionar, staff };
+  return { conexion, conSesion: !!sesion, nombre, apps, redactar, ordenes, etiquetar, validar, inspeccionar, staff };
 }
 
 function setConexion(nueva: EstadoConexionCad): void {
@@ -148,7 +157,9 @@ function conectar(auth: { code: string } | { session: string }): void {
     nombre?: unknown;
     apps?: Record<string, unknown>;
     redactar?: Record<string, unknown>;
-    requisitorias?: Record<string, unknown>;
+    ordenes?: Record<string, unknown>;
+    etiquetar?: unknown;
+    validar?: unknown;
     inspeccionar?: unknown;
     staff?: unknown;
     sesion?: { token?: unknown; expiresAt?: unknown };
@@ -158,8 +169,10 @@ function conectar(auth: { code: string } | { session: string }): void {
     apps = { cad: a.cad === true, cadProximamente: a.cadProximamente === true, guardiaCivil: a.guardiaCivil === true, samu: a.samu === true, bombers: a.bombers === true };
     const r = typeof datos?.redactar === 'object' && datos.redactar !== null ? datos.redactar : {};
     redactar = { guardiaCivil: r.guardiaCivil === true, samu: r.samu === true, bombers: r.bombers === true };
-    const q = typeof datos?.requisitorias === 'object' && datos.requisitorias !== null ? datos.requisitorias : {};
-    requisitorias = { emitir: q.emitir === true, ejecutar: q.ejecutar === true };
+    const q = typeof datos?.ordenes === 'object' && datos.ordenes !== null ? datos.ordenes : {};
+    ordenes = { emitir: q.emitir === true, ejecutar: q.ejecutar === true };
+    etiquetar = datos?.etiquetar === true;
+    validar = datos?.validar === true;
     inspeccionar = datos?.inspeccionar === true;
     staff = datos?.staff === true;
     const nueva = datos?.sesion;
@@ -204,6 +217,11 @@ async function pedir<T>(
 
 const busqueda = (v: unknown): string | null => (typeof v === 'string' && v.trim().length > 0 && v.length <= 40 ? v.trim() : null);
 const AMBITOS: readonly AmbitoInformeMdt[] = ['guardiaCivil', 'samu', 'bombers'];
+const MODULOS: readonly ModuloInformeMdt[] = ['atestados', 'denuncias', 'informes'];
+const MIMES_ORDEN: readonly ImagenOrdenMdt['mime'][] = ['image/png', 'image/jpeg', 'image/webp'];
+/** Tope de la imagen en base64 (600 KB de imagen): lo mismo que acepta el bot. */
+const IMAGEN_MAX = Math.ceil((600_000 * 4) / 3) + 8;
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
 const RESULTADOS: readonly ResultadoInspeccionMdt[] = ['apto', 'deficiencias', 'no-apto'];
 const ERRORES_FIRMA: Record<string, string> = { 'payload-invalido': 'Revisa el formulario: hay algún campo que no es válido.' };
 
@@ -231,14 +249,34 @@ const api: MdtApi = {
     return q ? pedir('mdt:pacientes', { texto: q }, personasLimpias) : { ok: false, error: 'Escribe qué buscar (como mucho 40 caracteres).' };
   },
   paciente: async (id) => (esUuid(id) ? pedir('mdt:paciente', { id }, pacienteSamuLimpio) : { ok: false, error: 'Ficha no válida.' }),
-  requisitorias: async (e) => pedir('mdt:requisitorias', { estado: e === 'todas' ? 'todas' : 'activas' }, requisitoriasLimpias),
-  crearRequisitoria: async (d) =>
-    esUuid(d?.id) && esUuid(d.persona) && texto(d.motivo, 500)
-      ? pedir('mdt:requisitoria:crear', { id: d.id, persona: d.persona, motivo: d.motivo }, unaRequisitoria, false, ERRORES_FIRMA)
+  ordenes: async (e) => pedir('mdt:ordenes', { estado: e === 'todas' ? 'todas' : 'activas' }, ordenesLimpias),
+  crearOrden: async (d) =>
+    esUuid(d?.id) &&
+    esUuid(d.persona) &&
+    texto(d.motivo, 1000) &&
+    d.imagen &&
+    MIMES_ORDEN.includes(d.imagen.mime) &&
+    texto(d.imagen.datos, IMAGEN_MAX) &&
+    BASE64.test(d.imagen.datos)
+      ? pedir('mdt:orden:crear', { id: d.id, persona: d.persona, motivo: d.motivo, imagen: { mime: d.imagen.mime, datos: d.imagen.datos } }, unaOrden, false, ERRORES_FIRMA)
       : { ok: false, error: 'Formulario no válido.' },
-  cerrarRequisitoria: async (id, accion, nota) =>
-    esUuid(id) && (accion === 'ejecutar' || accion === 'anular') && texto(nota, 300)
-      ? pedir('mdt:requisitoria:cerrar', { id, accion, nota }, unaRequisitoria, false, ERRORES_FIRMA)
+  cerrarOrden: async (id, accion, nota) =>
+    esUuid(id) && (accion === 'ejecutar' || accion === 'anular') && texto(nota, 600)
+      ? pedir('mdt:orden:cerrar', { id, accion, nota }, unaOrden, false, ERRORES_FIRMA)
+      : { ok: false, error: 'Formulario no válido.' },
+  imagenOrden: async (id) => (esUuid(id) ? pedir('mdt:orden:imagen', { id }, imagenOrdenLimpia, false, { 'no-existe': 'Esta orden no tiene imagen.' }) : { ok: false, error: 'Orden no válida.' }),
+  agente: async (id) => (esUuid(id) ? pedir('mdt:agente', { id }, agenteLimpio, false, { 'no-existe': 'Ese agente ya no tiene DNI.' }) : { ok: false, error: 'Agente no válido.' }),
+  etiquetar: async (persona, etiqueta, accion) =>
+    esUuid(persona) && texto(etiqueta, 40) && etiqueta.length > 0 && (accion === 'poner' || accion === 'quitar')
+      ? pedir('mdt:etiqueta', { persona, etiqueta, accion }, etiquetasRespuesta)
+      : { ok: false, error: 'Etiqueta no válida.' },
+  aviso: async (numero) =>
+    Number.isInteger(numero) && numero >= 1 && numero <= 999_999 ? pedir('mdt:aviso', { numero }, avisoMultaLimpio, false, { 'no-existe': 'Ese aviso del CAD no existe.' }) : { ok: false, error: 'Escribe el número del aviso.' },
+  vehiculosPersona: async (persona) => (esUuid(persona) ? pedir('mdt:vehiculos-persona', { id: persona }, vehiculosPersonaLimpios) : { ok: false, error: 'Persona no válida.' }),
+  validaciones: async (e) => pedir('mdt:validaciones', { estado: e === 'resueltas' ? 'resueltas' : 'pendientes' }, validacionesLimpias),
+  resolverValidacion: async (d) =>
+    esUuid(d?.id) && (d.decision === 'aprobar' || d.decision === 'rectificar') && texto(d.nota, 600) && (d.delitos === undefined || (Array.isArray(d.delitos) && d.delitos.length >= 1 && d.delitos.length <= 10))
+      ? pedir('mdt:validacion:resolver', { id: d.id, decision: d.decision, nota: d.nota, ...(d.delitos ? { delitos: d.delitos } : {}) }, resolucionLimpia, false, ERRORES_FIRMA)
       : { ok: false, error: 'Formulario no válido.' },
   avisos: async (servicio) => pedir('mdt:avisos', { servicio: servicio === 'bomberos' ? 'bomberos' : 'sanitarios' }, avisosLimpios),
   locales: async (t) => {
@@ -258,8 +296,10 @@ const api: MdtApi = {
       ? pedir('mdt:inspeccion:crear', { id: d.id, local: d.local, resultado: d.resultado, dias: d.dias, notas: d.notas }, unaInspeccion, false, ERRORES_FIRMA)
       : { ok: false, error: 'Formulario no válido.' },
   opciones: async () => pedir('mdt:opciones', {}, opcionesLimpias),
-  informes: async (ambito, persona) =>
-    AMBITOS.includes(ambito) && (persona === null || esUuid(persona)) ? pedir('mdt:informes', { ambito, persona }, informesLimpios) : { ok: false, error: 'Consulta no válida.' },
+  informes: async (ambito, persona, modulo) =>
+    AMBITOS.includes(ambito) && (persona === null || esUuid(persona)) && (modulo === undefined || MODULOS.includes(modulo))
+      ? pedir('mdt:informes', { ambito, persona, ...(modulo ? { modulo } : {}) }, informesLimpios)
+      : { ok: false, error: 'Consulta no válida.' },
   informe: async (id) => (esUuid(id) ? pedir('mdt:informe', { id }, informeLimpio) : { ok: false, error: 'Informe no válido.' }),
   crearInforme: async (datos) => (esUuid(datos?.id) ? pedir('mdt:informe:crear', datos, creadoLimpio, false, ERRORES_FIRMA) : { ok: false, error: 'Formulario no válido.' }),
   cerrarSesion: async () => {
@@ -269,7 +309,9 @@ const api: MdtApi = {
     nombre = null;
     apps = SIN_APPS;
     redactar = SIN_REDACTAR;
-    requisitorias = SIN_REQUISITORIAS;
+    ordenes = SIN_ORDENES;
+    etiquetar = false;
+    validar = false;
     inspeccionar = false;
     staff = false;
     emitir({ tipo: 'estado', estado: estado() });

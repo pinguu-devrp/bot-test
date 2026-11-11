@@ -105,8 +105,20 @@ interface PersonaMdt {
   edad: number;
   roblox: string | null;
   conectado: boolean;
-  /** Tiene una requisitoria en vigor. */
+  /** Tiene una orden judicial en vigor. */
   buscado: boolean;
+  /** Etiquetas de su ficha (MULTIRREINCIDENTE…). */
+  etiquetas: EtiquetaCiudadanoMdt[];
+}
+
+/** Etiqueta puesta en la ficha de un ciudadano por un mando o un agente con empleo suficiente. */
+interface EtiquetaCiudadanoMdt {
+  clave: string;
+  etiqueta: string;
+  tono: 'peligro' | 'aviso' | 'info';
+  /** Nombre del personaje que la puso. */
+  por: string;
+  fecha: number;
 }
 
 interface MultaMdt {
@@ -121,6 +133,8 @@ interface MultaMdt {
   reclusion: 'ninguna' | 'calabozo' | 'prision';
   minutos: number;
   agente: string | null;
+  /** Id del DNI del agente: abre su ficha técnica (`#/agente/:id`). */
+  agenteId: string | null;
 }
 
 /** Documentación de un coche visto en ER:LC: en regla si su dueño lo compró en el concesionario. */
@@ -172,12 +186,13 @@ interface FichaMdt extends PacienteMdt {
   deudor: boolean;
   vehiculos: VehiculoMdt[];
   coches: CocheMdt[];
-  /** Requisitorias en vigor. */
-  requisitorias: RequisitoriaMdt[];
+  /** Órdenes judiciales en vigor. */
+  ordenes: OrdenJudicialMdt[];
+  etiquetas: EtiquetaCiudadanoMdt[];
 }
 
-/** Requisitoria (orden de busca y captura) de un juez o fiscal. */
-interface RequisitoriaMdt {
+/** Orden judicial (imagen del auto o de la orden de detención) subida por un juez o fiscal. */
+interface OrdenJudicialMdt {
   id: string;
   numero: number;
   anio: number;
@@ -188,8 +203,12 @@ interface RequisitoriaMdt {
   emitida: number;
   estado: 'activa' | 'ejecutada' | 'anulada';
   cerradaPor: string | null;
+  /** TIP del agente que la ejecutó. */
+  cerradaTip: string | null;
   cerrada: number | null;
   nota: string | null;
+  /** La imagen se pide aparte (`window.mdt.imagenOrden`). */
+  tieneImagen: boolean;
 }
 
 /** Datos clínicos fijos del paciente (SAMU). */

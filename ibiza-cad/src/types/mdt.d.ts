@@ -34,7 +34,11 @@ interface RegistroVehiculosMdt {
 
 /** MDT al que pertenece cada plantilla de informe. */
 type AmbitoInformeMdt = 'guardiaCivil' | 'samu' | 'bombers';
-type TipoInformeMdt = 'denuncia' | 'atestado' | 'asistencia' | 'intervencion';
+type TipoInformeMdt = 'multa' | 'arresto' | 'denuncia' | 'parte' | 'asistencia' | 'intervencion';
+/** Pestañas de la Guardia Civil: atestados (multas y arrestos), denuncias (con las órdenes judiciales) e informes (partes). */
+type ModuloInformeMdt = 'atestados' | 'denuncias' | 'informes';
+/** Validación judicial de un arresto o una denuncia graves. */
+type EstadoValidacionMdt = 'pendiente' | 'aprobada' | 'rectificada';
 
 interface EstadoMdt {
   conexion: EstadoConexionCad;
@@ -44,8 +48,12 @@ interface EstadoMdt {
   apps: AppsEmergencias;
   /** En qué MDT puede FIRMAR informes (solo su servicio). */
   redactar: Record<AmbitoInformeMdt, boolean>;
-  /** Requisitorias: emitirlas y anularlas (jueces y fiscales) y marcarlas como ejecutadas (agentes). */
-  requisitorias: { emitir: boolean; ejecutar: boolean };
+  /** Órdenes judiciales: emitirlas y anularlas (jueces y fiscales) y marcarlas como ejecutadas (agentes en servicio). */
+  ordenes: { emitir: boolean; ejecutar: boolean };
+  /** Puede poner y quitar etiquetas a los ciudadanos (mandos, o empleo mínimo). */
+  etiquetar: boolean;
+  /** Es juez o fiscal: ve la cola de validación. */
+  validar: boolean;
   /** Puede firmar inspecciones de locales (bomberos). */
   inspeccionar: boolean;
   /** Es staff. */
@@ -62,6 +70,82 @@ interface InformeResumenMdt {
   titulo: string;
   autor: string;
   resumen: string;
+  /** Estado de la validación judicial, si el informe la necesita. */
+  validacion: EstadoValidacionMdt | null;
+}
+
+/** Delito de un arresto o una denuncia: la gravedad sale del catálogo del bot. */
+interface DelitoMdt {
+  codigo: string;
+  gravedad: string;
+  articulo: string | null;
+  descripcion: string;
+}
+
+/** Validación judicial de un informe grave. */
+interface ValidacionMdt {
+  estado: EstadoValidacionMdt;
+  /** Gravedad máxima al firmar. */
+  gravedad: string;
+  revisor: string | null;
+  fecha: number | null;
+  nota: string | null;
+  /** Tipificación corregida por el juez, si la rectificó. */
+  rectificado: DelitoMdt[] | null;
+}
+
+/** Fila de la cola del juez. */
+interface ValidacionPendienteMdt {
+  /** Id del informe. */
+  id: string;
+  tipo: 'arresto' | 'denuncia';
+  numero: number;
+  anio: number;
+  fecha: number;
+  titulo: string;
+  /** Id del DNI de la persona, si aún existe. */
+  personaId: string | null;
+  autor: string;
+  delitos: DelitoMdt[];
+  hechos: string;
+  validacion: ValidacionMdt;
+}
+
+/** Ficha técnica de un agente de la Guardia Civil (`#/agente/:id`). */
+interface AgenteMdt {
+  /** Id del DNI del agente. */
+  id: string;
+  nombre: string;
+  documento: string;
+  foto: string | null;
+  empleo: { clave: string; etiqueta: string } | null;
+  tip: string | null;
+  especialidades: { clave: string; etiqueta: string }[];
+  registrado: boolean;
+  servicio: 'en-servicio' | 'fuera-de-servicio';
+  indicativo: string | null;
+  permisos: string[];
+}
+
+/** Datos de un aviso del CAD que rellenan la multa. */
+interface AvisoMultaMdt {
+  numero: number;
+  tipo: string;
+  emoji: string;
+  lugar: string | null;
+  fecha: number;
+}
+
+/** Coche registrado a nombre de la persona (selector de la multa). */
+interface VehiculoPersonaMdt {
+  modelo: string;
+  matricula: string;
+}
+
+/** Imagen de una orden judicial (base64). */
+interface ImagenOrdenMdt {
+  mime: 'image/png' | 'image/jpeg' | 'image/webp';
+  datos: string;
 }
 
 /** Informe completo, ya en texto plano (lo compone el bot). */
@@ -74,8 +158,12 @@ interface InformeMdt {
   documento: string;
   emoji: string;
   cabecera: string;
+  /** Cuándo ocurrieron los hechos, si se sabe. */
+  fechaHechos: number | null;
   etiquetaAutor: string;
   autor: string;
+  /** Id del DNI del autor, si aún existe: abre su ficha técnica (`#/agente/:id`). */
+  autorId: string | null;
   indicativo: string | null;
   etiquetaSujeto: string;
   /** `id` es el de su DNI (para abrir su ficha), si aún existe. */
@@ -84,6 +172,8 @@ interface InformeMdt {
   lugar: string | null;
   lineas: { etiqueta: string; valor: string; enlaces: boolean }[];
   multa: { importe: number; estado: 'pendiente' | 'pagada'; pagado: number | null; descuentoHasta: number | null } | null;
+  /** Validación judicial (arrestos y denuncias graves), o `null` si no la necesita. */
+  validacion: ValidacionMdt | null;
 }
 
 interface OpcionInformeMdt {
@@ -101,10 +191,16 @@ interface OpcionesInformesMdt {
   pulsos: OpcionInformeMdt[];
   traslados: OpcionInformeMdt[];
   clases: OpcionInformeMdt[];
+  /** Clases de parte de la Guardia Civil (servicio, incidencia). */
+  clasesParte: OpcionInformeMdt[];
   causas: OpcionInformeMdt[];
   danos: OpcionInformeMdt[];
-  /** Webs aceptadas como pruebas de un atestado. */
+  /** Webs aceptadas como pruebas de un arresto. */
   webs: string[];
+  /** Catálogo de delitos con su gravedad. */
+  delitos: DelitoMdt[];
+  /** Etiquetas de ciudadano disponibles. */
+  etiquetas: { clave: string; etiqueta: string; tono: 'peligro' | 'aviso' | 'info' }[];
   /** Días que se pueden dar en una inspección: lo que vale un «apto» y el plazo para corregir deficiencias. */
   plazosInspeccion: { apto: number[]; deficiencias: number[] };
 }
@@ -133,10 +229,23 @@ interface MdtApi {
   /** Guardia Civil: registro de todos los coches comprados (filtro por modelo, matrícula o titular; por páginas). */
   registroVehiculos(texto: string, pagina: number): Promise<RespuestaMdt<RegistroVehiculosMdt>>;
   ficha(id: string): Promise<RespuestaMdt<FichaMdt>>;
-  /** Guardia Civil: requisitorias en vigor (o las últimas de todas), emitir una y cerrarla. */
-  requisitorias(estado: 'activas' | 'todas'): Promise<RespuestaMdt<RequisitoriaMdt[]>>;
-  crearRequisitoria(datos: { id: string; persona: string; motivo: string }): Promise<RespuestaMdt<RequisitoriaMdt>>;
-  cerrarRequisitoria(id: string, accion: 'ejecutar' | 'anular', nota: string): Promise<RespuestaMdt<RequisitoriaMdt>>;
+  /** Guardia Civil: órdenes judiciales en vigor (o las últimas de todas), emitir una (juez) y cerrarla. */
+  ordenes(estado: 'activas' | 'todas'): Promise<RespuestaMdt<OrdenJudicialMdt[]>>;
+  crearOrden(datos: { id: string; persona: string; motivo: string; imagen: ImagenOrdenMdt }): Promise<RespuestaMdt<OrdenJudicialMdt>>;
+  cerrarOrden(id: string, accion: 'ejecutar' | 'anular', nota: string): Promise<RespuestaMdt<OrdenJudicialMdt>>;
+  /** La imagen de una orden, a demanda. */
+  imagenOrden(id: string): Promise<RespuestaMdt<ImagenOrdenMdt>>;
+  /** Ficha técnica de un agente (por el id de su DNI). */
+  agente(id: string): Promise<RespuestaMdt<AgenteMdt>>;
+  /** Pone o quita una etiqueta de la ficha de un ciudadano; devuelve las que tiene ahora. */
+  etiquetar(persona: string, etiqueta: string, accion: 'poner' | 'quitar'): Promise<RespuestaMdt<EtiquetaCiudadanoMdt[]>>;
+  /** Datos de un aviso del CAD (lugar y fecha) para rellenar la multa. */
+  aviso(numero: number): Promise<RespuestaMdt<AvisoMultaMdt>>;
+  /** Coches registrados a nombre de una persona. */
+  vehiculosPersona(persona: string): Promise<RespuestaMdt<VehiculoPersonaMdt[]>>;
+  /** Jueces y fiscales: cola de validación judicial y su decisión. */
+  validaciones(estado: 'pendientes' | 'resueltas'): Promise<RespuestaMdt<ValidacionPendienteMdt[]>>;
+  resolverValidacion(datos: { id: string; decision: 'aprobar' | 'rectificar'; nota: string; delitos?: { codigo: string; articulo: string; descripcion: string }[] }): Promise<RespuestaMdt<{ estado: 'aprobada' | 'rectificada' }>>;
   /** SAMU: buscar pacientes y abrir su ficha (identidad y datos clínicos). */
   pacientes(texto: string): Promise<RespuestaMdt<PersonaMdt[]>>;
   paciente(id: string): Promise<RespuestaMdt<PacienteSamuMdt>>;
@@ -148,7 +257,7 @@ interface MdtApi {
   crearInspeccion(datos: { id: string; local: string; resultado: ResultadoInspeccionMdt; dias: number; notas: string }): Promise<RespuestaMdt<InspeccionMdt>>;
   /** Informes: opciones de los formularios, listas, un informe y firmar uno nuevo. */
   opciones(): Promise<RespuestaMdt<OpcionesInformesMdt>>;
-  informes(ambito: AmbitoInformeMdt, persona: string | null): Promise<RespuestaMdt<InformeResumenMdt[]>>;
+  informes(ambito: AmbitoInformeMdt, persona: string | null, modulo?: ModuloInformeMdt): Promise<RespuestaMdt<InformeResumenMdt[]>>;
   informe(id: string): Promise<RespuestaMdt<InformeMdt>>;
   crearInforme(datos: NuevoInformeMdt): Promise<RespuestaMdt<InformeCreadoMdt>>;
   cerrarSesion(): Promise<void>;

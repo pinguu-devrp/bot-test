@@ -1627,11 +1627,11 @@ select.campo {
 /* Requisitorias y datos clínicos                                            */
 /* ------------------------------------------------------------------------- */
 
-.requisitoria.activa {
+.orden-judicial.activa {
   border-color: color-mix(in srgb, var(--rojo) 60%, transparent);
   background: color-mix(in srgb, var(--rojo) 8%, var(--panel));
 }
-.requisitoria-cabecera {
+.orden-judicial-cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1639,25 +1639,25 @@ select.campo {
   gap: 0.5rem;
   margin-bottom: 0.5rem;
 }
-.requisitoria-num {
+.orden-judicial-num {
   font-weight: 700;
 }
-.requisitoria-persona {
+.orden-judicial-persona {
   display: block;
   margin-bottom: 0.3571rem;
   font-weight: 600;
   overflow-wrap: anywhere;
 }
-a.requisitoria-persona {
+a.orden-judicial-persona {
   color: var(--azul-claro);
   text-decoration: underline;
 }
-.requisitoria-motivo {
+.orden-judicial-motivo {
   margin-bottom: 0.3571rem;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.requisitoria .acciones {
+.orden-judicial .acciones {
   margin-top: 0.7143rem;
 }
 .formulario-corto {
@@ -1693,6 +1693,228 @@ a.requisitoria-persona {
 }
 .clinico-alergias.hay {
   color: var(--ambar);
+}
+
+/* ------------------------------------------------------------------------- */
+/* Pestañas, etiquetas, órdenes con imagen, validación judicial y agentes    */
+/* ------------------------------------------------------------------------- */
+
+.segmentos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2857rem;
+  padding: 0.2857rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.7143rem;
+  background: rgba(17, 24, 33, 0.7);
+}
+.segmento {
+  flex: 1;
+  min-width: max-content;
+  padding: 0.5714rem 0.8571rem;
+  border-radius: 0.5rem;
+  color: var(--muy-tenue);
+  font-size: 0.85em;
+  font-weight: 700;
+  text-align: center;
+  text-decoration: none;
+  transition:
+    color 0.16s ease,
+    background-color 0.16s ease;
+}
+.segmento:hover {
+  color: var(--texto);
+}
+.segmento.activo {
+  background: rgba(59, 130, 246, 0.16);
+  color: var(--texto);
+  box-shadow: inset 0 -2px 0 var(--azul);
+}
+
+/* Etiquetas de ciudadano. */
+.etiqueta-ciudadano {
+  --c: var(--azul-claro);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3571rem;
+  padding: 0 0.5714rem;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: 0.2857rem;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font-size: 0.66em;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.9;
+  text-transform: uppercase;
+}
+.etiqueta-ciudadano.peligro {
+  --c: var(--rojo);
+}
+.etiqueta-ciudadano.aviso {
+  --c: var(--ambar);
+}
+.etiqueta-quitar {
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  line-height: 1;
+  cursor: pointer;
+}
+.etiquetas-ficha,
+.etiquetas-control {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+.etiquetas-control {
+  margin-top: 0.7143rem;
+}
+
+/* Órdenes judiciales: imagen del documento. */
+.orden-visor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5714rem;
+  margin-top: 0.5714rem;
+}
+.orden-imagen,
+.previa-imagen img {
+  display: block;
+  max-width: 100%;
+  max-height: 28rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 0.5714rem;
+  background: var(--fondo);
+  object-fit: contain;
+}
+.previa-imagen {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4286rem;
+}
+.persona-fija {
+  margin: 0;
+  padding: 0.7143rem 0.8571rem;
+  border: 1px solid var(--borde-fuerte);
+  border-radius: 0.5714rem;
+  background: var(--panel-2);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* Gravedad de los delitos y validación judicial. */
+.gravedad {
+  --c: var(--muy-tenue);
+  display: inline-block;
+  padding: 0 0.5rem;
+  border: 1px solid color-mix(in srgb, var(--c) 55%, transparent);
+  border-radius: 0.2857rem;
+  color: var(--c);
+  font-size: 0.66em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  line-height: 1.8;
+  text-transform: uppercase;
+}
+.gravedad.leve {
+  --c: var(--verde);
+}
+.gravedad.menos_grave {
+  --c: var(--ambar);
+}
+.gravedad.grave {
+  --c: var(--naranja);
+}
+.gravedad.muy_grave,
+.gravedad.sin_clasificar {
+  --c: var(--rojo);
+}
+.estado.val-pendiente {
+  --c: var(--ambar);
+}
+.estado.val-aprobada {
+  --c: var(--verde);
+}
+.estado.val-rectificada {
+  --c: var(--naranja);
+}
+.validacion {
+  border-left: 3px solid var(--borde-fuerte);
+}
+.validacion.pendiente {
+  border-left-color: var(--ambar);
+}
+.validacion.aprobada {
+  border-left-color: var(--verde);
+}
+.validacion.rectificada {
+  border-left-color: var(--naranja);
+}
+.lista-delitos,
+.lista-permisos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3571rem;
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+.lista-delitos li,
+.lista-permisos li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  overflow-wrap: anywhere;
+}
+.lista-permisos li::before {
+  content: '✓';
+  color: var(--verde);
+  font-weight: 800;
+}
+.lineas-delitos {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7143rem;
+}
+.linea-delito {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.7143rem;
+  border: 1px solid var(--borde);
+  border-radius: 0.5714rem;
+  background: rgba(22, 31, 42, 0.55);
+}
+.linea-delito-cabeza {
+  display: flex;
+  align-items: center;
+  gap: 0.5714rem;
+}
+.linea-delito-cabeza .campo {
+  flex: 1;
+}
+.linea-delito-libre {
+  display: grid;
+  grid-template-columns: 8rem 1fr;
+  gap: 0.5rem;
+}
+
+/* Multas: vehículo de la lista o matrícula a mano. */
+.vehiculo-campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4286rem;
+}
+.vehiculo-campo .campo {
+  flex: none;
+}
+textarea.campo {
+  resize: vertical;
 }
 
 @media (prefers-reduced-motion: reduce) {

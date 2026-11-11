@@ -144,10 +144,26 @@ export function personasLimpias(d: unknown): PersonaMdt[] | null {
   if (!Array.isArray(d)) return null;
   return lista(d, 20, (p) =>
     esUuid(p.id) && texto(p.nombre, 80) && texto(p.documento, 12) && numero(p.edad, 0, 200) && textoONulo(p.roblox, 32) && booleano(p.conectado)
-      ? // `buscado` es opcional: un bot sin requisitorias no lo manda.
-        { id: p.id, nombre: p.nombre, documento: p.documento, edad: p.edad, roblox: p.roblox, conectado: p.conectado, buscado: p.buscado === true }
+      ? // `buscado` es opcional: un bot sin órdenes judiciales no lo manda.
+        { id: p.id, nombre: p.nombre, documento: p.documento, edad: p.edad, roblox: p.roblox, conectado: p.conectado, buscado: p.buscado === true, etiquetas: etiquetasLimpias(p.etiquetas) }
       : null,
   );
+}
+
+const TONOS: readonly EtiquetaCiudadanoMdt['tono'][] = ['peligro', 'aviso', 'info'];
+
+/** Etiquetas de una ficha (hasta 10); un bot que aún no las manda da una lista vacía. */
+export function etiquetasLimpias(d: unknown): EtiquetaCiudadanoMdt[] {
+  return lista(d, 10, (e) =>
+    texto(e.clave, 40) && texto(e.etiqueta, 40) && TONOS.includes(e.tono as EtiquetaCiudadanoMdt['tono']) && texto(e.por, 120) && numero(e.fecha, 0, 1e15)
+      ? { clave: e.clave, etiqueta: e.etiqueta, tono: e.tono as EtiquetaCiudadanoMdt['tono'], por: e.por, fecha: e.fecha }
+      : null,
+  );
+}
+
+/** Respuesta de `mdt:etiqueta`: las etiquetas que tiene ahora la persona. */
+export function etiquetasRespuesta(d: unknown): EtiquetaCiudadanoMdt[] | null {
+  return Array.isArray(d) ? etiquetasLimpias(d) : null;
 }
 
 function multaLimpia(m: Record<string, unknown>): MultaMdt | null {
@@ -173,6 +189,8 @@ function multaLimpia(m: Record<string, unknown>): MultaMdt | null {
     reclusion: m.reclusion,
     minutos: m.minutos,
     agente: m.agente,
+    // Opcional: sin él, el nombre del agente no es un enlace.
+    agenteId: esUuid(m.agenteId) ? m.agenteId : null,
   };
 }
 
@@ -238,7 +256,8 @@ export function fichaLimpia(d: unknown): FichaMdt | null {
     pendiente: x.pendiente,
     multasPendientes: numero(x.multasPendientes, 0, 1e6) ? x.multasPendientes : 0,
     deudor: x.deudor === true,
-    requisitorias: lista(x.requisitorias, 10, requisitoriaLimpia),
+    ordenes: lista(x.ordenes, 10, ordenLimpia),
+    etiquetas: etiquetasLimpias(x.etiquetas),
     vehiculos: lista(x.vehiculos, 20, vehiculoLimpio),
     coches: lista(x.coches, 50, (c) =>
       texto(c.modelo, 80) && texto(c.matricula, 8) && MATRICULA_ES.test(c.matricula) && numero(c.comprado, 0, 1e15) ? { modelo: c.modelo, matricula: c.matricula, comprado: c.comprado } : null,
@@ -246,9 +265,9 @@ export function fichaLimpia(d: unknown): FichaMdt | null {
   };
 }
 
-const ESTADOS_REQUISITORIA: readonly RequisitoriaMdt['estado'][] = ['activa', 'ejecutada', 'anulada'];
+const ESTADOS_ORDEN: readonly OrdenJudicialMdt['estado'][] = ['activa', 'ejecutada', 'anulada'];
 
-function requisitoriaLimpia(r: Record<string, unknown>): RequisitoriaMdt | null {
+function ordenLimpia(r: Record<string, unknown>): OrdenJudicialMdt | null {
   const p = typeof r.persona === 'object' && r.persona !== null ? (r.persona as Record<string, unknown>) : null;
   if (
     !esUuid(r.id) ||
@@ -262,10 +281,12 @@ function requisitoriaLimpia(r: Record<string, unknown>): RequisitoriaMdt | null 
     !texto(r.motivo, 500) ||
     !texto(r.emitidaPor, 120) ||
     !numero(r.emitida, 0, 1e15) ||
-    !ESTADOS_REQUISITORIA.includes(r.estado as RequisitoriaMdt['estado']) ||
+    !ESTADOS_ORDEN.includes(r.estado as OrdenJudicialMdt['estado']) ||
     !textoONulo(r.cerradaPor, 120) ||
+    !textoONulo(r.cerradaTip, 12) ||
     !numeroONulo(r.cerrada, 0, 1e15) ||
-    !textoONulo(r.nota, 300)
+    !textoONulo(r.nota, 300) ||
+    !booleano(r.tieneImagen)
   ) {
     return null;
   }
@@ -277,20 +298,130 @@ function requisitoriaLimpia(r: Record<string, unknown>): RequisitoriaMdt | null 
     motivo: r.motivo,
     emitidaPor: r.emitidaPor,
     emitida: r.emitida,
-    estado: r.estado as RequisitoriaMdt['estado'],
+    estado: r.estado as OrdenJudicialMdt['estado'],
     cerradaPor: r.cerradaPor,
+    cerradaTip: r.cerradaTip,
     cerrada: r.cerrada,
     nota: r.nota,
+    tieneImagen: r.tieneImagen,
   };
 }
 
-export function requisitoriasLimpias(d: unknown): RequisitoriaMdt[] | null {
-  return Array.isArray(d) ? lista(d, 50, requisitoriaLimpia) : null;
+export function ordenesLimpias(d: unknown): OrdenJudicialMdt[] | null {
+  return Array.isArray(d) ? lista(d, 50, ordenLimpia) : null;
 }
 
-/** Una requisitoria recién emitida o cerrada. */
-export function unaRequisitoria(d: unknown): RequisitoriaMdt | null {
-  return typeof d === 'object' && d !== null ? requisitoriaLimpia(d as Record<string, unknown>) : null;
+/** Una orden judicial recién emitida o cerrada. */
+export function unaOrden(d: unknown): OrdenJudicialMdt | null {
+  return typeof d === 'object' && d !== null ? ordenLimpia(d as Record<string, unknown>) : null;
+}
+
+const MIMES_ORDEN: readonly ImagenOrdenMdt['mime'][] = ['image/png', 'image/jpeg', 'image/webp'];
+const BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+
+/** Imagen de una orden: solo PNG, JPEG o WebP en base64 (nunca SVG) y de un tamaño razonable. */
+export function imagenOrdenLimpia(d: unknown): ImagenOrdenMdt | null {
+  if (typeof d !== 'object' || d === null) return null;
+  const x = d as Record<string, unknown>;
+  if (!MIMES_ORDEN.includes(x.mime as ImagenOrdenMdt['mime']) || !texto(x.datos, 1_000_000) || x.datos.length < 8 || !BASE64.test(x.datos)) return null;
+  return { mime: x.mime as ImagenOrdenMdt['mime'], datos: x.datos };
+}
+
+const delitoLimpio = (l: Record<string, unknown>): DelitoMdt | null =>
+  texto(l.codigo, 40) && texto(l.gravedad, 20) && textoONulo(l.articulo, 20) && texto(l.descripcion, 80) ? { codigo: l.codigo, gravedad: l.gravedad, articulo: l.articulo, descripcion: l.descripcion } : null;
+
+const ESTADOS_VALIDACION: readonly EstadoValidacionMdt[] = ['pendiente', 'aprobada', 'rectificada'];
+
+function validacionLimpia(v: unknown): ValidacionMdt | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const x = v as Record<string, unknown>;
+  if (!ESTADOS_VALIDACION.includes(x.estado as EstadoValidacionMdt) || !texto(x.gravedad, 20) || !textoONulo(x.revisor, 120) || !numeroONulo(x.fecha, 0, 1e15) || !textoONulo(x.nota, 600)) return null;
+  return {
+    estado: x.estado as EstadoValidacionMdt,
+    gravedad: x.gravedad,
+    revisor: x.revisor,
+    fecha: x.fecha,
+    nota: x.nota,
+    rectificado: Array.isArray(x.rectificado) ? lista(x.rectificado, 10, delitoLimpio) : null,
+  };
+}
+
+/** Cola de validación judicial. */
+export function validacionesLimpias(d: unknown): ValidacionPendienteMdt[] | null {
+  if (!Array.isArray(d)) return null;
+  return lista(d, 50, (r) => {
+    const validacion = validacionLimpia(r.validacion);
+    if (
+      !esUuid(r.id) ||
+      (r.tipo !== 'arresto' && r.tipo !== 'denuncia') ||
+      !numero(r.numero, 1, 1e9) ||
+      !numero(r.anio, 2000, 9999) ||
+      !numero(r.fecha, 0, 1e15) ||
+      !texto(r.titulo, 120) ||
+      !(r.personaId === null || esUuid(r.personaId)) ||
+      !texto(r.autor, 120) ||
+      !Array.isArray(r.delitos) ||
+      !texto(r.hechos, 1000) ||
+      !validacion
+    ) {
+      return null;
+    }
+    return { id: r.id, tipo: r.tipo, numero: r.numero, anio: r.anio, fecha: r.fecha, titulo: r.titulo, personaId: r.personaId, autor: r.autor, delitos: lista(r.delitos, 10, delitoLimpio), hechos: r.hechos, validacion };
+  });
+}
+
+/** Resultado de validar un informe. */
+export function resolucionLimpia(d: unknown): { estado: 'aprobada' | 'rectificada' } | null {
+  if (typeof d !== 'object' || d === null) return null;
+  const e = (d as Record<string, unknown>).estado;
+  return e === 'aprobada' || e === 'rectificada' ? { estado: e } : null;
+}
+
+/** Ficha técnica de un agente. */
+export function agenteLimpio(d: unknown): AgenteMdt | null {
+  if (typeof d !== 'object' || d === null) return null;
+  const x = d as Record<string, unknown>;
+  const clave = (l: Record<string, unknown>) => (texto(l.clave, 40) && texto(l.etiqueta, 60) ? { clave: l.clave, etiqueta: l.etiqueta } : null);
+  const empleo = typeof x.empleo === 'object' && x.empleo !== null ? clave(x.empleo as Record<string, unknown>) : null;
+  if (
+    !esUuid(x.id) ||
+    !texto(x.nombre, 120) ||
+    !texto(x.documento, 12) ||
+    !textoONulo(x.tip, 12) ||
+    !booleano(x.registrado) ||
+    (x.servicio !== 'en-servicio' && x.servicio !== 'fuera-de-servicio') ||
+    !textoONulo(x.indicativo, 32) ||
+    !Array.isArray(x.permisos)
+  ) {
+    return null;
+  }
+  return {
+    id: x.id,
+    nombre: x.nombre,
+    documento: x.documento,
+    foto: texto(x.foto, 400) && x.foto.startsWith(FOTO_ROBLOX) ? x.foto : null,
+    empleo,
+    tip: x.tip,
+    especialidades: lista(x.especialidades, 10, clave),
+    registrado: x.registrado,
+    servicio: x.servicio,
+    indicativo: x.indicativo,
+    permisos: x.permisos.slice(0, 10).filter((p): p is string => texto(p, 80)),
+  };
+}
+
+/** Datos de un aviso del CAD para la multa. */
+export function avisoMultaLimpio(d: unknown): AvisoMultaMdt | null {
+  if (typeof d !== 'object' || d === null) return null;
+  const x = d as Record<string, unknown>;
+  if (!numero(x.numero, 1, 1e9) || !texto(x.tipo, 60) || !texto(x.emoji, 8) || !textoONulo(x.lugar, 120) || !numero(x.fecha, 0, 1e15)) return null;
+  return { numero: x.numero, tipo: x.tipo, emoji: x.emoji, lugar: x.lugar, fecha: x.fecha };
+}
+
+/** Coches registrados a nombre de una persona. */
+export function vehiculosPersonaLimpios(d: unknown): VehiculoPersonaMdt[] | null {
+  if (!Array.isArray(d)) return null;
+  return lista(d, 20, (v) => (texto(v.modelo, 80) && texto(v.matricula, 8) && MATRICULA_ES.test(v.matricula) ? { modelo: v.modelo, matricula: v.matricula } : null));
 }
 
 const GRUPOS_SANGUINEOS = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', '0+', '0-'];
@@ -422,7 +553,7 @@ export function unaInspeccion(d: unknown): InspeccionMdt | null {
 
 // --- Informes ---
 
-const TIPOS_INFORME: readonly TipoInformeMdt[] = ['denuncia', 'atestado', 'asistencia', 'intervencion'];
+const TIPOS_INFORME: readonly TipoInformeMdt[] = ['multa', 'arresto', 'denuncia', 'parte', 'asistencia', 'intervencion'];
 const esTipoInforme = (v: unknown): v is TipoInformeMdt => TIPOS_INFORME.includes(v as TipoInformeMdt);
 
 /** Enlace de una prueba: solo `https` (el bot ya lo filtró por web; aquí no se fía). */
@@ -439,7 +570,17 @@ export function informesLimpios(d: unknown): InformeResumenMdt[] | null {
   if (!Array.isArray(d)) return null;
   return lista(d, 50, (r) =>
     esUuid(r.id) && esTipoInforme(r.tipo) && numero(r.numero, 1, 1e9) && numero(r.anio, 2000, 9999) && numero(r.fecha, 0, 1e15) && texto(r.titulo, 120) && texto(r.autor, 120) && texto(r.resumen, 200)
-      ? { id: r.id, tipo: r.tipo, numero: r.numero, anio: r.anio, fecha: r.fecha, titulo: r.titulo, autor: r.autor, resumen: r.resumen }
+      ? {
+          id: r.id,
+          tipo: r.tipo,
+          numero: r.numero,
+          anio: r.anio,
+          fecha: r.fecha,
+          titulo: r.titulo,
+          autor: r.autor,
+          resumen: r.resumen,
+          validacion: ESTADOS_VALIDACION.includes(r.validacion as EstadoValidacionMdt) ? (r.validacion as EstadoValidacionMdt) : null,
+        }
       : null,
   );
 }
@@ -456,8 +597,10 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     !texto(x.documento, 60) ||
     !texto(x.emoji, 8) ||
     !texto(x.cabecera, 80) ||
+    !numeroONulo(x.fechaHechos ?? null, 0, 1e15) ||
     !texto(x.etiquetaAutor, 30) ||
     !texto(x.autor, 80) ||
+    !(x.autorId === null || x.autorId === undefined || esUuid(x.autorId)) ||
     !textoONulo(x.indicativo, 32) ||
     !texto(x.etiquetaSujeto, 30) ||
     !numeroONulo(x.aviso, 1, 1e9) ||
@@ -478,6 +621,11 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     if (!m || !numero(m.importe, 0, 1e12) || (m.estado !== 'pendiente' && m.estado !== 'pagada') || !numeroONulo(m.pagado, 0, 1e12) || !numeroONulo(m.descuentoHasta, 0, 1e15)) return null;
     multa = { importe: m.importe, estado: m.estado, pagado: m.pagado, descuentoHasta: m.descuentoHasta };
   }
+  let validacion: ValidacionMdt | null = null;
+  if (x.validacion !== null && x.validacion !== undefined) {
+    validacion = validacionLimpia(x.validacion);
+    if (!validacion) return null;
+  }
   const lineas = lista(x.lineas, 30, (l) => {
     if (!texto(l.etiqueta, 40) || !texto(l.valor, 2000) || !booleano(l.enlaces)) return null;
     // Un enlace que no sea https no se pinta como enlace (ni se pinta).
@@ -493,8 +641,10 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     documento: x.documento,
     emoji: x.emoji,
     cabecera: x.cabecera,
+    fechaHechos: typeof x.fechaHechos === 'number' ? x.fechaHechos : null,
     etiquetaAutor: x.etiquetaAutor,
     autor: x.autor,
+    autorId: typeof x.autorId === 'string' ? x.autorId : null,
     indicativo: x.indicativo,
     etiquetaSujeto: x.etiquetaSujeto,
     sujeto,
@@ -502,6 +652,7 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     lugar: x.lugar,
     lineas,
     multa,
+    validacion,
   };
 }
 
@@ -509,14 +660,18 @@ export function opcionesLimpias(d: unknown): OpcionesInformesMdt | null {
   if (typeof d !== 'object' || d === null) return null;
   const x = d as Record<string, unknown>;
   const opciones = (v: unknown) => lista(v, 30, (o) => (texto(o.value, 40) && texto(o.label, 60) ? { value: o.value, label: o.label } : null));
-  const claves = ['reclusiones', 'motivos', 'gravedades', 'consciencias', 'respiraciones', 'pulsos', 'traslados', 'clases', 'causas', 'danos'] as const;
-  const salida = Object.fromEntries(claves.map((k) => [k, opciones(x[k])])) as Omit<OpcionesInformesMdt, 'webs' | 'plazosInspeccion'>;
+  const claves = ['reclusiones', 'clasesParte', 'motivos', 'gravedades', 'consciencias', 'respiraciones', 'pulsos', 'traslados', 'clases', 'causas', 'danos'] as const;
+  const salida = Object.fromEntries(claves.map((k) => [k, opciones(x[k])])) as Pick<OpcionesInformesMdt, (typeof claves)[number]>;
   if (claves.some((k) => salida[k].length === 0)) return null;
   const webs = Array.isArray(x.webs) ? x.webs.slice(0, 50).filter((w): w is string => texto(w, 80)) : [];
   // Plazos de las inspecciones (días enteros de 1 a 90); un bot antiguo no los manda.
   const p = typeof x.plazosInspeccion === 'object' && x.plazosInspeccion !== null ? (x.plazosInspeccion as Record<string, unknown>) : {};
   const dias = (v: unknown) => (Array.isArray(v) ? v.slice(0, 10).filter((n): n is number => Number.isInteger(n) && numero(n, 1, 90)) : []);
-  return { ...salida, webs, plazosInspeccion: { apto: dias(p.apto), deficiencias: dias(p.deficiencias) } };
+  const delitos = lista(x.delitos, 60, delitoLimpio);
+  const etiquetas = lista(x.etiquetas, 20, (e) =>
+    texto(e.clave, 40) && texto(e.etiqueta, 40) && TONOS.includes(e.tono as EtiquetaCiudadanoMdt['tono']) ? { clave: e.clave, etiqueta: e.etiqueta, tono: e.tono as EtiquetaCiudadanoMdt['tono'] } : null,
+  );
+  return { ...salida, webs, delitos, etiquetas, plazosInspeccion: { apto: dias(p.apto), deficiencias: dias(p.deficiencias) } };
 }
 
 export function creadoLimpio(d: unknown): InformeCreadoMdt | null {
