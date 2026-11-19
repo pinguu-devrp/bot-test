@@ -816,20 +816,6 @@ async function paginaPersona(id: string): Promise<HTMLElement[]> {
   ulAnt.append(...antecedentes.map(filaMulta));
   tAntecedentes.append(tituloTarjeta('Antecedentes', 'orden', 'Calabozo y prisión'), antecedentes.length > 0 ? ulAnt : mensaje('Sin antecedentes.', 'mensaje tenue'));
 
-  const tVehiculos = tarjeta();
-  const ulVeh = h('ul', 'filas');
-  for (const v of ficha.vehiculos) {
-    const li = h('li', 'vehiculo');
-    const cab = h('div', 'vehiculo-cabecera');
-    cab.append(h('span', 'matricula', v.matricula ?? '—'), h('span', 'vehiculo-modelo', v.modelo));
-    if (v.enDirecto) cab.append(h('span', 'insignia en-linea', 'En el servidor'));
-    const detalle = h('p', 'fila-detalle');
-    detalle.append(muestraColor(v.colorHex), document.createTextNode(`${v.color ?? 'Color desconocido'} · ${v.enDirecto ? 'visto ahora' : `visto ${cuando(v.visto)}`}`));
-    li.append(cab, detalle, lineaDocumentacion(v));
-    ulVeh.append(li);
-  }
-  tVehiculos.append(tituloTarjeta('Vehículos vistos', 'coche'), ficha.vehiculos.length > 0 ? ulVeh : mensaje('No se le ha visto ningún vehículo.', 'mensaje tenue'));
-
   // Coches comprados en el concesionario (a su nombre, con matrícula registrada).
   const tCoches = tarjeta();
   const ulCoches = h('ul', 'filas');
@@ -844,7 +830,7 @@ async function paginaPersona(id: string): Promise<HTMLElement[]> {
 
   const columnas = h('div', 'columnas');
   const izquierda = h('div', 'columna');
-  izquierda.append(tarjetaDatos(ficha), licencias, tCoches, tVehiculos);
+  izquierda.append(tarjetaDatos(ficha), licencias, tCoches);
   const derecha = h('div', 'columna');
   derecha.append(tarjetaInformesDe(ficha), tMultas, tAntecedentes);
   columnas.append(izquierda, derecha);

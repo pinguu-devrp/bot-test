@@ -194,7 +194,8 @@ function multaLimpia(m: Record<string, unknown>): MultaMdt | null {
   };
 }
 
-const MATRICULA_ES = /^[0-9]{4} [BCDFGHJKLMNPRSTVWXYZ]{3}$/;
+// Matrícula registrada tal y como la enseña el bot: la nueva (`JXK-912`) o la antigua española (`1234 BCD`).
+const MATRICULA_ES = /^(?:[A-Z]{3}-[0-9]{3}|[0-9]{4} [BCDFGHJKLMNPRSTVWXYZ]{3})$/;
 
 function vehiculoLimpio(v: Record<string, unknown>): VehiculoMdt | null {
   if (!texto(v.modelo, 80) || !textoONulo(v.matricula, 16) || !textoONulo(v.color, 40) || !numero(v.visto, 0, 1e15) || !booleano(v.enDirecto)) return null;
