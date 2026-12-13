@@ -172,20 +172,33 @@
   /* Fondo en movimiento: si la página trae clips (data-clips, rutas de la propia web), un vídeo en bucle y sin sonido. */
   Array.prototype.forEach.call(document.querySelectorAll('.fondo-vivo'), function (fondo) {
     var clips = (fondo.getAttribute('data-clips') || '').split(',').map(function (c) { return c.trim(); }).filter(function (c) { return /^[\w\/.-]+\.(mp4|webm)$/.test(c); });
-    if (clips.length && !quieto) {
-      var v = document.createElement('video');
-      v.muted = true; v.loop = clips.length === 1; v.autoplay = true; v.playsInline = true;
-      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+    /* Con «ahorro de datos» no se descargan los clips: se quedan las fotos. */
+    var ahorro = navigator.connection && navigator.connection.saveData;
+    var pausadoAMano = false;
+    var v = null;
+    function reproducir() { if (v && !pausadoAMano) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+    if (clips.length && !quieto && !ahorro) {
+      v = document.createElement('video');
+      v.muted = true; v.loop = clips.length === 1; v.playsInline = true; v.preload = 'auto';
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true'); v.setAttribute('tabindex', '-1');
       var n = 0;
       v.src = clips[0];
-      v.addEventListener('ended', function () { n = (n + 1) % clips.length; v.src = clips[n]; v.play(); });
-      v.addEventListener('error', function () { v.remove(); fondo.classList.remove('con-video'); });
+      v.addEventListener('playing', function () { fondo.classList.add('con-video'); });
+      v.addEventListener('ended', function () { n = (n + 1) % clips.length; v.src = clips[n]; reproducir(); });
+      v.addEventListener('error', function () { fondo.classList.remove('con-video'); if (v) { v.remove(); v = null; } });
       fondo.appendChild(v);
-      fondo.classList.add('con-video');
+      reproducir();
+      /* Fuera de pantalla no gasta batería: se para y vuelve al verlo. */
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) {
+          if (!v) return;
+          if (e[0].isIntersecting) reproducir(); else v.pause();
+        }).observe(fondo);
+      }
     }
     botonPausa(fondo, function (p) {
-      var video = fondo.querySelector('video');
-      if (video) { if (p) video.pause(); else video.play(); }
+      pausadoAMano = p;
+      if (v) { if (p) v.pause(); else reproducir(); }
     });
   });
 

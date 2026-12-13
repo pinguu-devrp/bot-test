@@ -509,7 +509,10 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 .cab-viva { position: relative; overflow: hidden; isolation: isolate; min-height: min(82vh, 46rem); display: grid; align-items: end; padding: 7rem 0 3.5rem; border-bottom: 1px solid var(--borde); }
 .fondo-vivo { position: absolute; z-index: -2; inset: 0; background: var(--sup-1); }
 .fondo-vivo img, .fondo-vivo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
-.fondo-vivo img:first-child, .fondo-vivo video { opacity: 1; }
+.fondo-vivo img:first-child { opacity: 1; }
+/* El clip solo se ve cuando ya se reproduce: hasta entonces siguen las fotos, nunca un hueco negro. */
+.fondo-vivo video { opacity: 0; transition: opacity 1s ease; }
+.fondo-vivo.con-video video { opacity: 1; }
 .cab-viva::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(11, 16, 23, .35) 0%, rgba(11, 16, 23, .55) 45%, var(--fondo) 100%); }
 .cab-viva h1 { font-size: clamp(3rem, 12vw, 6.5rem); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
 .cab-viva h1 span { color: var(--coral); }
@@ -568,3 +571,38 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 .isla-datos strong { font-family: var(--titulo); font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--coral); font-variant-numeric: tabular-nums; }
 .isla-datos span { color: var(--texto-2); }
 @media (min-width: 62rem) { .isla-datos { grid-template-columns: repeat(4, 1fr); } }
+
+/* ---------- Ideas de web de producto (portfolio de referencia, 13-dic-2026) ---------- */
+/* Aviso de novedad, fino y centrado, como el de una tienda. */
+.novedad { margin: 0; padding: .7rem 1.25rem; border-bottom: 1px solid var(--borde); background: var(--sup-1); color: var(--texto-2); font-size: .9rem; text-align: center; }
+.novedad a { color: var(--turquesa); font-weight: 600; text-decoration: none; white-space: nowrap; }
+.novedad a:hover { text-decoration: underline; text-underline-offset: 3px; }
+
+/* Franja de iconos para moverse por la web. */
+.franja { border-bottom: 1px solid var(--borde); }
+.franja ul { display: flex; gap: .25rem; margin: 0; padding: 1rem 0; list-style: none; overflow-x: auto; scrollbar-width: none; }
+.franja ul::-webkit-scrollbar { display: none; }
+.franja li { flex: 1 0 auto; }
+.franja a { display: flex; flex-direction: column; align-items: center; gap: .5rem; min-width: 5.5rem; min-height: 44px; padding: .6rem .5rem; border-radius: var(--radio-s); color: var(--texto-2); font-size: .82rem; text-decoration: none; transition: color .2s, background-color .2s; }
+.franja a .ico { width: 1.9rem; height: 1.9rem; stroke-width: 1.4; color: var(--texto); transition: transform .25s cubic-bezier(.2, .7, .2, 1), color .2s; }
+.franja a:hover, .franja a:focus-visible { color: var(--texto); background: var(--sup-1); }
+.franja a:hover .ico { color: var(--coral); transform: translateY(-2px); }
+@media (prefers-reduced-motion: reduce) { .franja a:hover .ico { transform: none; } }
+
+/* Mosaico: bloques grandes con foto, titular centrado y enlaces en píldora. */
+.mosaico { display: grid; gap: 1rem; }
+@media (min-width: 52rem) { .mosaico { grid-template-columns: 1fr 1fr; gap: 1.25rem; } .mosaico-ancha { grid-column: 1 / -1; } }
+.mosaico-pieza { position: relative; display: grid; align-items: end; min-height: 26rem; overflow: hidden; border: 1px solid var(--borde); border-radius: 24px; background: var(--sup-1); isolation: isolate; }
+.mosaico-ancha { min-height: 30rem; }
+.mosaico-pieza img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform 1.2s cubic-bezier(.2, .7, .2, 1); }
+.mosaico-pieza::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(11, 16, 23, .15) 0%, rgba(11, 16, 23, .55) 45%, rgba(11, 16, 23, .95) 80%); }
+.mosaico-pieza:hover img { transform: scale(1.04); }
+.mosaico-texto { padding: 2rem 1.5rem; text-align: center; }
+.mosaico-texto h3 { font-size: clamp(1.9rem, 5vw, 2.8rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.05; }
+.mosaico-texto p:not(.etiqueta) { max-width: 32rem; margin: .7rem auto 0; color: #c9d5e2; }
+.mosaico-texto .etiqueta { justify-content: center; }
+.mosaico-enlaces { display: flex; flex-wrap: wrap; justify-content: center; gap: .6rem; margin-top: 1.4rem; }
+.mosaico-enlaces .boton { border-radius: 999px; }
+.enlace-pildora { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: .55rem 1.2rem; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; color: var(--texto); font-weight: 600; text-decoration: none; transition: border-color .2s, background-color .2s; }
+.enlace-pildora:hover, .enlace-pildora:focus-visible { border-color: var(--coral); background: rgba(255, 138, 91, .12); }
+@media (prefers-reduced-motion: reduce) { .mosaico-pieza img { transition: none; } .mosaico-pieza:hover img { transform: none; } }
