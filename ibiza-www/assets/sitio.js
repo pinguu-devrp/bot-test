@@ -1,4 +1,4 @@
-/* Comportamiento común de la web: menú del móvil y preguntas frecuentes.
+/* Comportamiento común de la web: menú del móvil, preguntas frecuentes y el movimiento al hacer scroll.
    Sin este script todo sigue accesible: el menú se ve completo y las respuestas, abiertas. */
 (function () {
   document.documentElement.classList.remove('sin-js');
@@ -36,4 +36,167 @@
       panel.hidden = !abrir;
     });
   });
+
+  /* ---------- Movimiento (13-dic-2026) ----------
+     Todo con clases: la CSP prohíbe estilos y scripts en línea. Con reduced-motion no se mueve nada solo. */
+  var quieto = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Aparecer al entrar en pantalla. Sin IntersectionObserver, todo visible. */
+  var aparecen = document.querySelectorAll('.revela, .revela-grupo');
+  if (!('IntersectionObserver' in window) || quieto) {
+    Array.prototype.forEach.call(aparecen, function (el) { el.classList.add('visible'); });
+  } else {
+    var vista = new IntersectionObserver(function (entradas) {
+      entradas.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('visible'); vista.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -10% 0px', threshold: 0.12 });
+    Array.prototype.forEach.call(aparecen, function (el) { vista.observe(el); });
+  }
+
+  /* Frase que se ilumina palabra a palabra: cada palabra de los nodos de texto pasa a un <span>. */
+  var frases = [];
+  Array.prototype.forEach.call(document.querySelectorAll('[data-frase]'), function (el) {
+    var palabras = [];
+    (function partir(nodo) {
+      Array.prototype.slice.call(nodo.childNodes).forEach(function (hijo) {
+        if (hijo.nodeType === 3) {
+          var trozos = hijo.textContent.split(/(\s+)/);
+          var frag = document.createDocumentFragment();
+          trozos.forEach(function (t) {
+            if (!t) return;
+            if (/^\s+$/.test(t)) { frag.appendChild(document.createTextNode(t)); return; }
+            var span = document.createElement('span');
+            span.className = 'palabra';
+            span.textContent = t;
+            palabras.push(span);
+            frag.appendChild(span);
+          });
+          nodo.replaceChild(frag, hijo);
+        } else if (hijo.nodeType === 1) partir(hijo);
+      });
+    })(el);
+    frases.push({ el: el, palabras: palabras });
+  });
+
+  /* Barra de progreso de lectura, cabecera compacta y frases: un solo manejador de scroll por fotograma. */
+  var progreso = document.createElement('div');
+  progreso.className = 'progreso';
+  progreso.setAttribute('aria-hidden', 'true');
+  document.body.appendChild(progreso);
+  var pendiente = false;
+  function alHacerScroll() {
+    pendiente = false;
+    var alto = document.documentElement.scrollHeight - window.innerHeight;
+    progreso.style.setProperty('--p', alto > 0 ? String(Math.min(window.scrollY / alto, 1)) : '0');
+    if (barra) barra.classList.toggle('compacta', window.scrollY > 24);
+    frases.forEach(function (f) {
+      var r = f.el.getBoundingClientRect();
+      var p = (window.innerHeight * 0.85 - r.top) / (r.height + window.innerHeight * 0.35);
+      var n = Math.round(Math.max(0, Math.min(1, p)) * f.palabras.length);
+      f.palabras.forEach(function (w, i) { w.classList.toggle('on', i < n); });
+    });
+  }
+  window.addEventListener('scroll', function () { if (!pendiente) { pendiente = true; requestAnimationFrame(alHacerScroll); } }, { passive: true });
+  window.addEventListener('resize', alHacerScroll);
+  alHacerScroll();
+
+  /* Botones de pausa (WCAG 2.2.2): alternan la clase .pausada en su objetivo. */
+  function botonPausa(objetivo, alCambiar) {
+    var b = document.querySelector('[data-pausa="' + objetivo.id + '"]');
+    if (!b) return null;
+    b.addEventListener('click', function () {
+      var pausar = b.getAttribute('aria-pressed') !== 'true';
+      b.setAttribute('aria-pressed', String(pausar));
+      objetivo.classList.toggle('pausada', pausar);
+      if (alCambiar) alCambiar(pausar);
+    });
+    if (quieto) b.hidden = true;
+    return b;
+  }
+
+  /* Cinta de fotos: se duplica la lista (oculta a lectores) para que el bucle no tenga salto. */
+  Array.prototype.forEach.call(document.querySelectorAll('.cinta'), function (cinta) {
+    var pista = cinta.querySelector('.cinta-pista');
+    if (!pista || quieto) return;
+    Array.prototype.slice.call(pista.children).forEach(function (li) {
+      var copia = li.cloneNode(true);
+      copia.setAttribute('aria-hidden', 'true');
+      Array.prototype.forEach.call(copia.querySelectorAll('img'), function (img) { img.alt = ''; });
+      pista.appendChild(copia);
+    });
+    cinta.classList.add('lista');
+    botonPausa(cinta);
+  });
+
+  /* Galería con fundido: empieza por una foto al azar en cada visita y cambia sola cada 5 s. */
+  Array.prototype.forEach.call(document.querySelectorAll('.galeria'), function (g) {
+    var fotos = g.querySelectorAll('.galeria-foto');
+    if (fotos.length < 2) return;
+    var puntos = g.querySelector('.galeria-puntos');
+    var actual = Math.floor(Math.random() * fotos.length);
+    var pausada = quieto;
+    var reloj = null;
+    var botones = [];
+    function ver(i) {
+      actual = (i + fotos.length) % fotos.length;
+      Array.prototype.forEach.call(fotos, function (f, j) {
+        f.classList.toggle('activa', j === actual);
+        f.setAttribute('aria-hidden', String(j !== actual));
+      });
+      botones.forEach(function (b, j) { if (j === actual) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
+    }
+    function programar() {
+      clearInterval(reloj);
+      if (!pausada) reloj = setInterval(function () { ver(actual + 1); }, 5000);
+    }
+    if (puntos) Array.prototype.forEach.call(fotos, function (f, j) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-label', 'Ver foto ' + (j + 1) + ' de ' + fotos.length + ': ' + (f.querySelector('img').alt || ''));
+      b.addEventListener('click', function () { ver(j); programar(); });
+      botones.push(b);
+      puntos.appendChild(b);
+    });
+    var anterior = g.querySelector('[data-galeria="anterior"]');
+    var siguiente = g.querySelector('[data-galeria="siguiente"]');
+    if (anterior) anterior.addEventListener('click', function () { ver(actual - 1); programar(); });
+    if (siguiente) siguiente.addEventListener('click', function () { ver(actual + 1); programar(); });
+    botonPausa(g, function (p) { pausada = p; programar(); });
+    g.addEventListener('mouseenter', function () { clearInterval(reloj); });
+    g.addEventListener('mouseleave', programar);
+    g.addEventListener('focusin', function () { clearInterval(reloj); });
+    g.addEventListener('focusout', programar);
+    ver(actual);
+    programar();
+  });
+
+  /* Fondo en movimiento: si la página trae clips (data-clips, rutas de la propia web), un vídeo en bucle y sin sonido. */
+  Array.prototype.forEach.call(document.querySelectorAll('.fondo-vivo'), function (fondo) {
+    var clips = (fondo.getAttribute('data-clips') || '').split(',').map(function (c) { return c.trim(); }).filter(function (c) { return /^[\w\/.-]+\.(mp4|webm)$/.test(c); });
+    if (clips.length && !quieto) {
+      var v = document.createElement('video');
+      v.muted = true; v.loop = clips.length === 1; v.autoplay = true; v.playsInline = true;
+      v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
+      var n = 0;
+      v.src = clips[0];
+      v.addEventListener('ended', function () { n = (n + 1) % clips.length; v.src = clips[n]; v.play(); });
+      v.addEventListener('error', function () { v.remove(); fondo.classList.remove('con-video'); });
+      fondo.appendChild(v);
+      fondo.classList.add('con-video');
+    }
+    botonPausa(fondo, function (p) {
+      var video = fondo.querySelector('video');
+      if (video) { if (p) video.pause(); else video.play(); }
+    });
+  });
+
+  /* Brillo que sigue al cursor (solo con ratón). */
+  if (window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    Array.prototype.forEach.call(document.querySelectorAll('.tarjeta-enlace, .principio, .paso'), function (el) {
+      el.addEventListener('pointermove', function (e) {
+        var r = el.getBoundingClientRect();
+        el.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+        el.style.setProperty('--my', (e.clientY - r.top) + 'px');
+      });
+    });
+  }
 })();

@@ -221,7 +221,7 @@ main section.cifras { padding: 0; }
 .cifras-nombre a:hover { color: var(--coral); }
 .vivo-punto { width: .5rem; height: .5rem; border-radius: 50%; background: var(--turquesa); box-shadow: 0 0 0 4px var(--turquesa-suave); }
 @media (min-width: 48rem) {
-  .cifras ul { grid-template-columns: repeat(3, 1fr); }
+  .cifras ul { grid-template-columns: repeat(2, 1fr); }
   .cifras li { padding: 2.25rem 2rem; border-bottom: 0; border-right: 1px solid var(--borde); }
   .cifras li:first-child { padding-left: 0; }
   .cifras li:last-child { border-right: 0; }
@@ -410,3 +410,161 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 @media (min-width: 52rem) { .cuerpos { grid-template-columns: repeat(2, 1fr); } }
 @media (min-width: 72rem) { .cuerpos { grid-template-columns: repeat(4, 1fr); } }
 .cuerpo-texto p { margin-top: .35rem; color: var(--texto-2); font-size: .95rem; }
+
+/* ==========================================================================
+   Movimiento y ritmo (13-dic-2026). Solo con JS (html sin .sin-js) y sin reduced-motion:
+   sin ellos, todo se ve quieto y completo. Nada en línea: la CSP lo prohíbe.
+   ========================================================================== */
+.progreso { position: fixed; z-index: 60; top: 0; left: 0; width: 100%; height: 2px; background: var(--coral); transform: scaleX(var(--p, 0)); transform-origin: 0 50%; pointer-events: none; }
+.barra { transition: background .3s, box-shadow .3s; }
+.barra.compacta { background: rgba(11, 16, 23, .94); box-shadow: 0 10px 30px -18px rgba(0, 0, 0, .9); }
+
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.sin-js) .revela, html:not(.sin-js) .revela-grupo > * { opacity: 0; transform: translateY(28px); transition: opacity .8s cubic-bezier(.2, .7, .2, 1), transform .8s cubic-bezier(.2, .7, .2, 1); }
+  html:not(.sin-js) .revela.visible, html:not(.sin-js) .revela-grupo.visible > * { opacity: 1; transform: none; }
+  .revela-grupo.visible > :nth-child(2) { transition-delay: .08s; }
+  .revela-grupo.visible > :nth-child(3) { transition-delay: .16s; }
+  .revela-grupo.visible > :nth-child(4) { transition-delay: .24s; }
+  .revela-grupo.visible > :nth-child(5) { transition-delay: .32s; }
+  .revela-grupo.visible > :nth-child(n+6) { transition-delay: .4s; }
+  /* La aparición no debe anular la elevación al pasar el ratón. */
+  html:not(.sin-js) .revela-grupo.visible > .tarjeta-enlace:hover, html:not(.sin-js) .revela-grupo.visible > .tarjeta-enlace:focus-within { transform: translateY(-3px); transition-delay: 0s; }
+
+  /* Portada: el sol sale y el DNI flota un poco al cargar. */
+  .escena-sol { animation: amanecer 1.6s cubic-bezier(.2, .7, .2, 1) both; }
+  .escena-sol span { animation: onda 1.8s cubic-bezier(.2, .7, .2, 1) both; }
+  .escena-sol span:nth-child(2) { animation-delay: .15s; }
+  .escena-sol span:nth-child(3) { animation-delay: .3s; }
+  .dni { animation: flotar 7s ease-in-out .8s 3; }
+  .hero h1, .hero .etiqueta, .hero .sub, .hero .botones, .hero-requisitos { animation: entrar .9s cubic-bezier(.2, .7, .2, 1) both; }
+  .hero .sub { animation-delay: .1s; }
+  .hero .botones { animation-delay: .2s; }
+  .hero-requisitos { animation-delay: .3s; }
+
+  /* La línea del tiempo se dibuja al verla. */
+  html:not(.sin-js) .linea.revela::before { transform: scaleY(0); transform-origin: top; transition: transform 1.4s cubic-bezier(.2, .7, .2, 1); }
+  html:not(.sin-js) .linea.revela.visible::before { transform: none; }
+  html:not(.sin-js) .linea.revela { opacity: 1; transform: none; }
+}
+@keyframes amanecer { from { opacity: 0; transform: translate(-38%, -30%) scale(.9); } }
+@keyframes onda { from { opacity: 0; transform: scale(.82); } }
+@keyframes flotar { 50% { transform: translateY(-10px) rotate(-4deg); } }
+@keyframes entrar { from { opacity: 0; transform: translateY(22px); } }
+
+/* Frase grande que se ilumina palabra a palabra con el scroll. */
+.frase-scroll { padding: 6rem 0; border-bottom: 1px solid var(--borde); }
+.frase-scroll p { max-width: 58rem; font-family: var(--titulo); font-size: clamp(1.9rem, 6.2vw, 4rem); font-weight: 700; line-height: 1.12; letter-spacing: -.03em; }
+.frase-scroll em { font-style: normal; color: var(--coral); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.sin-js) .frase-scroll .palabra { color: #3a4a5d; transition: color .35s; }
+  html:not(.sin-js) .frase-scroll .palabra.on { color: var(--texto); }
+  html:not(.sin-js) .frase-scroll em .palabra.on { color: var(--coral); }
+}
+@media (min-width: 48rem) { .frase-scroll { padding: 9rem 0; } }
+
+/* Botón para pausar lo que se mueve solo (WCAG 2.2.2). */
+.boton-pausa { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-width: 44px; min-height: 44px; padding: 0 .8rem; border: 1px solid var(--borde-2); border-radius: 999px; background: rgba(11, 16, 23, .7); color: var(--texto); font: inherit; font-size: .85rem; cursor: pointer; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.boton-pausa:hover { border-color: rgba(255, 138, 91, .55); }
+.boton-pausa .ico-reanudar, [aria-pressed="true"] > .ico-pausar { display: none; }
+[aria-pressed="true"] > .ico-reanudar { display: inline; }
+.sin-js .boton-pausa { display: none; }
+
+/* Cinta de fotos que se desliza sola. Sin JS, se desliza con el dedo. */
+.cinta-bloque { padding: 4rem 0; overflow: hidden; border-bottom: 1px solid var(--borde); }
+.cinta-cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
+.cinta { overflow-x: auto; scrollbar-width: none; mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent); }
+.cinta::-webkit-scrollbar { display: none; }
+.cinta-pista { display: flex; gap: 1rem; width: max-content; margin: 0; padding: 0 1.25rem; list-style: none; }
+.cinta-pista li { position: relative; flex: none; width: clamp(15rem, 62vw, 24rem); margin: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: 18px; background: var(--sup-1); }
+.cinta-pista img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.cinta-pista li:hover img { transform: scale(1.05); }
+.cinta-pista span { position: absolute; left: .75rem; bottom: .75rem; padding: .3rem .7rem; border-radius: 999px; background: rgba(11, 16, 23, .78); font-size: .85rem; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+@media (prefers-reduced-motion: no-preference) {
+  .cinta.lista { overflow: hidden; }
+  .cinta.lista .cinta-pista { animation: cinta 60s linear infinite; }
+  .cinta.lista:hover .cinta-pista, .cinta.pausada .cinta-pista { animation-play-state: paused; }
+}
+@keyframes cinta { to { transform: translateX(-50%); } }
+
+/* Galería con fundido (Conócenos): sin JS se ve la primera foto. */
+.galeria { position: relative; margin: 0; overflow: hidden; border: 1px solid var(--borde); border-radius: 20px; background: var(--sup-1); }
+.galeria-fotos { position: relative; aspect-ratio: 4 / 3; }
+.galeria-foto { position: absolute; inset: 0; margin: 0; opacity: 0; transition: opacity 1.2s ease; }
+.galeria-foto.activa { opacity: 1; }
+.galeria-foto img { width: 100%; height: 100%; object-fit: cover; }
+.galeria-foto figcaption { position: absolute; left: 1rem; bottom: 1rem; padding: .45rem .85rem; border-radius: 12px; background: rgba(11, 16, 23, .8); font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.galeria-foto figcaption small { display: block; font-weight: 400; font-size: .8rem; color: var(--texto-2); }
+@media (prefers-reduced-motion: no-preference) {
+  .galeria-foto.activa img { animation: acercar 7s ease-out both; }
+}
+@keyframes acercar { from { transform: scale(1.08); } }
+.galeria-controles { position: absolute; top: .75rem; right: .75rem; display: flex; gap: .4rem; }
+.galeria-puntos { display: flex; justify-content: center; gap: .1rem; padding: .35rem 0; }
+.galeria-puntos button { display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: none; cursor: pointer; }
+.galeria-puntos button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--borde-2); transition: width .3s, background .3s; }
+.galeria-puntos button[aria-current="true"]::before { width: 22px; border-radius: 999px; background: var(--coral); }
+.sin-js .galeria-controles, .sin-js .galeria-puntos { display: none; }
+
+/* Fondo en movimiento (Nuestro roleplay): fotos con efecto Ken Burns o, cuando haya, clips. */
+.cab-viva { position: relative; overflow: hidden; isolation: isolate; min-height: min(82vh, 46rem); display: grid; align-items: end; padding: 7rem 0 3.5rem; border-bottom: 1px solid var(--borde); }
+.fondo-vivo { position: absolute; z-index: -2; inset: 0; background: var(--sup-1); }
+.fondo-vivo img, .fondo-vivo video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; }
+.fondo-vivo img:first-child, .fondo-vivo video { opacity: 1; }
+.cab-viva::after { content: ""; position: absolute; z-index: -1; inset: 0; background: linear-gradient(180deg, rgba(11, 16, 23, .35) 0%, rgba(11, 16, 23, .55) 45%, var(--fondo) 100%); }
+.cab-viva h1 { font-size: clamp(3rem, 12vw, 6.5rem); font-weight: 800; letter-spacing: -.045em; line-height: .95; }
+.cab-viva h1 span { color: var(--coral); }
+.cab-viva .sub { max-width: 38rem; color: #c9d5e2; font-size: 1.15rem; }
+.cab-viva .migas a, .cab-viva .migas li { color: #c9d5e2; }
+.cab-viva .boton-pausa { position: absolute; right: 1.25rem; bottom: 1.25rem; }
+@media (prefers-reduced-motion: no-preference) {
+  /* Retraso negativo: la primera foto ya está entera al cargar, sin pantalla en negro. */
+  html:not(.sin-js) .fondo-vivo:not(.con-video) img { animation: kenburns 28s linear -1.5s infinite; }
+  html:not(.sin-js) .fondo-vivo:not(.con-video) img:nth-child(2) { animation-delay: 5.5s; }
+  html:not(.sin-js) .fondo-vivo:not(.con-video) img:nth-child(3) { animation-delay: 12.5s; }
+  html:not(.sin-js) .fondo-vivo:not(.con-video) img:nth-child(4) { animation-delay: 19.5s; }
+  html:not(.sin-js) .fondo-vivo:not(.con-video) img:first-child { opacity: 0; }
+  .fondo-vivo.pausada img { animation-play-state: paused !important; }
+}
+@keyframes kenburns {
+  0% { opacity: 0; transform: scale(1.02); }
+  5% { opacity: 1; }
+  25% { opacity: 1; }
+  32% { opacity: 0; transform: scale(1.14); }
+  100% { opacity: 0; transform: scale(1.02); }
+}
+
+/* Cómo roleamos: título fijo a la izquierda y principios que van entrando. */
+.historia { display: grid; gap: 2.5rem; }
+.historia-cab h2 { font-size: clamp(2.2rem, 7vw, 3.6rem); }
+@media (min-width: 60rem) {
+  .historia { grid-template-columns: .9fr 1.1fr; gap: 5rem; }
+  .historia-cab { position: sticky; top: calc(var(--cabecera) + 3rem); align-self: start; }
+}
+.principios { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; counter-reset: principio; }
+.principio { position: relative; padding: 1.75rem 1.5rem 1.75rem 4.75rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sup-1); counter-increment: principio; transition: border-color .3s, transform .3s; }
+.principio::before { content: counter(principio, decimal-leading-zero); position: absolute; left: 1.5rem; top: 1.6rem; font-family: var(--mono); font-size: .95rem; color: var(--coral); }
+.principio:hover { border-color: rgba(255, 138, 91, .45); }
+.principio h3 { font-size: 1.25rem; }
+.principio p { margin-top: .45rem; color: var(--texto-2); }
+
+/* Staff: cómo actúa. */
+.staff-modo .tarjeta h3 { font-size: 1.2rem; }
+
+/* Brillo que sigue al cursor en las tarjetas con enlace (solo ratón). */
+@media (hover: hover) and (pointer: fine) {
+  .tarjeta-enlace, .principio, .paso { background-image: radial-gradient(420px circle at var(--mx, -100%) var(--my, -100%), rgba(255, 138, 91, .09), transparent 60%); }
+}
+.cuerpo-foto { overflow: hidden; }
+.cuerpo-foto img { transition: transform .8s cubic-bezier(.2, .7, .2, 1); }
+.cuerpo:hover .cuerpo-foto img { transform: scale(1.06); }
+@media (prefers-reduced-motion: reduce) {
+  .cinta-pista img, .cuerpo-foto img, .galeria-foto { transition: none; }
+  .cinta-pista li:hover img, .cuerpo:hover .cuerpo-foto img { transform: none; }
+}
+
+/* Datos de la isla (Conócenos). */
+.isla-datos { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, 1fr); }
+.isla-datos li { display: flex; flex-direction: column; gap: .35rem; padding: 1.5rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sup-1); }
+.isla-datos strong { font-family: var(--titulo); font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--coral); font-variant-numeric: tabular-nums; }
+.isla-datos span { color: var(--texto-2); }
+@media (min-width: 62rem) { .isla-datos { grid-template-columns: repeat(4, 1fr); } }

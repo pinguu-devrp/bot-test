@@ -19,7 +19,7 @@
   <link rel="preload" href="assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/logo.png">
-  <link rel="stylesheet" href="assets/estilos.css?v=20261213c">
+  <link rel="stylesheet" href="assets/estilos.css?v=20261213d">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -88,23 +88,47 @@
             <strong data-vivo="seguidores" data-valor="8388">8.388</strong>
             <span class="cifras-nombre">seguidores entre <a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a>, <a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a> e <a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
           </li>
-          <li>
-            <span class="cifras-fuente"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg>Norma de la casa</span>
-            <strong>1</strong>
-            <span class="cifras-nombre">personaje por jugador</span>
-          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="frase-scroll" aria-label="Lo que es Ibiza Roleplay">
+      <div class="caja">
+        <p data-frase>Aquí no se viene a ganar una partida. Se viene a <em>vivir una historia</em>: tu personaje trabaja, paga sus facturas, conoce a gente y carga con lo que decide.</p>
+      </div>
+    </section>
+
+    <section class="cinta-bloque" aria-labelledby="isla-t">
+      <div class="caja cinta-cab revela">
+        <div>
+          <p class="etiqueta">La isla</p>
+          <h2 id="isla-t">Calles con vida propia</h2>
+        </div>
+        <button class="boton-pausa" type="button" data-pausa="cinta-isla" aria-pressed="false"><svg class="ico ico-s ico-pausar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg><svg class="ico ico-s ico-reanudar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v14l11-7z" /></svg>Pausar fotos</button>
+      </div>
+      <div class="cinta" id="cinta-isla">
+        <ul class="cinta-pista">
+          <li><img src="img/3.webp" alt="Cafetería Liberty Cafe" loading="lazy" width="800" height="500"><span>Liberty Cafe</span></li>
+          <li><img src="img/guardia-civil.webp" alt="Agente de la Guardia Civil junto a un todoterreno patrulla de noche" loading="lazy" width="800" height="500"><span>Guardia Civil</span></li>
+          <li><img src="img/18.webp" alt="Restaurante Pancake House al atardecer" loading="lazy" width="800" height="500"><span>Pancake House</span></li>
+          <li><img src="img/samu.webp" alt="Ambulancia del SAMU 061 en carretera" loading="lazy" width="800" height="500"><span>SAMU 061</span></li>
+          <li><img src="img/14.webp" alt="Taller mecánico Mike's Auto Works" loading="lazy" width="800" height="500"><span>Mike's Auto Works</span></li>
+          <li><img src="img/bombers.webp" alt="Camiones de Bombers en el parque" loading="lazy" width="800" height="500"><span>Bombers</span></li>
+          <li><img src="img/5.webp" alt="Tienda de música Riverside Records" loading="lazy" width="800" height="500"><span>Riverside Records</span></li>
+          <li><img src="img/policia-local.webp" alt="Agente de la Policía Local junto a su patrulla" loading="lazy" width="800" height="500"><span>Policía Local</span></li>
+          <li><img src="img/17.webp" alt="Restaurante de comida rápida Blake's Fried Chicken" loading="lazy" width="800" height="500"><span>Blake's Fried Chicken</span></li>
         </ul>
       </div>
     </section>
 
     <section id="unirse" aria-labelledby="unirse-t">
       <div class="caja">
-        <div class="seccion-cab">
+        <div class="seccion-cab revela">
           <p class="etiqueta">Empezar</p>
           <h2 id="unirse-t">Cómo unirse</h2>
           <p class="sub">Tres pasos, todo desde Discord. En unos minutos tienes tu personaje listo para salir a la calle.</p>
         </div>
-        <ol class="pasos">
+        <ol class="pasos revela-grupo">
           <li class="paso">
             <span class="paso-num" aria-hidden="true">01</span>
             <h3><span class="oculto">Paso 1: </span>Entra al Discord</h3>
@@ -129,7 +153,7 @@
 
     <section id="panel" aria-labelledby="panel-t">
       <div class="caja panel-bloque">
-        <div class="mini" aria-hidden="true">
+        <div class="mini revela" aria-hidden="true">
           <div class="mini-barra"><strong>Resumen</strong><span class="mini-saldo"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>12.450 €</span></div>
           <div class="mini-cuerpo">
             <div class="mini-lateral"><span class="activo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span></div>
@@ -151,7 +175,7 @@
         </div>
         <div>
           <p class="etiqueta">Tu personaje</p>
-          <h2 id="panel-t">Tu vida, en un panel</h2>
+          <h2 id="panel-t">Tu personaje, en un panel</h2>
           <p class="sub">Todo lo que tiene tu personaje, en un mismo sitio y desde el móvil, sin escribir comandos.</p>
           <ul class="puntos">
             <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><div><h3>Vehículos</h3><p>Tus coches con su matrícula y su valor. Compra en el concesionario, vende o traspasa.</p></div></li>
@@ -166,24 +190,24 @@
 
     <section id="mas" aria-labelledby="mas-t">
       <div class="caja">
-        <div class="seccion-cab">
+        <div class="seccion-cab revela">
           <p class="etiqueta">Descubre más</p>
           <h2 id="mas-t">Antes de entrar</h2>
           <p class="sub">Conoce a la gente detrás del servidor, cómo se juega de verdad y qué hacer si te han baneado.</p>
         </div>
-        <div class="rejilla rejilla-3">
+        <div class="rejilla rejilla-3 revela-grupo">
           <article class="tarjeta tarjeta-enlace">
             <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>
             <span class="tarjeta-tag">Nosotros</span>
             <h3>Quiénes somos</h3>
-            <p>Cómo nació Ibiza Roleplay en 2021, qué nos mueve y el equipo del staff.</p>
+            <p>Cómo nació Ibiza Roleplay en 2021, qué nos mueve y cómo trabaja el staff.</p>
             <a class="enlace-flecha" href="conocenos/">Conocer la comunidad<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
           </article>
           <article class="tarjeta tarjeta-enlace">
             <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 9V3" /><path d="m15 6-3 3-3-3" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /></svg></span>
             <span class="tarjeta-tag">El rol</span>
             <h3>Nuestro roleplay</h3>
-            <p>Economía, negocios, viviendas y los cuerpos de emergencias de la isla.</p>
+            <p>Cómo roleamos, la economía, los negocios y los cuerpos de emergencias de la isla.</p>
             <a class="enlace-flecha" href="nuestro-roleplay/">Ver cómo es el rol<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
           </article>
           <article class="tarjeta tarjeta-enlace">
@@ -199,11 +223,11 @@
 
     <section id="faq" aria-labelledby="faq-t">
       <div class="caja">
-        <div class="seccion-cab">
+        <div class="seccion-cab revela">
           <p class="etiqueta">Dudas</p>
           <h2 id="faq-t">Preguntas frecuentes</h2>
         </div>
-        <div class="faq">
+        <div class="faq revela-grupo">
           <div class="faq-item">
             <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-roblox" id="faq-roblox-b">¿Necesito una cuenta de Roblox?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
             <div class="faq-panel" id="faq-roblox" role="region" aria-labelledby="faq-roblox-b"><p>Sí. Con <code class="chip">/verificar</code> vinculas tu cuenta de Discord con la de Roblox, y es lo que te deja jugar en el servidor y usar la economía.</p></div>
@@ -230,7 +254,7 @@
 
     <section id="discord" aria-labelledby="discord-t">
       <div class="caja">
-        <div class="llamada">
+        <div class="llamada revela">
           <p class="etiqueta">Únete</p>
           <h2 id="discord-t">¿Te vienes a Ibiza?</h2>
           <p class="sub">Coge el vuelo y ven a la isla. Te esperamos en el Discord.</p>
@@ -261,7 +285,7 @@
     </div>
   </footer>
 
-  <script src="assets/sitio.js?v=20261213c" defer></script>
-  <script src="assets/estado.js?v=20261213c" defer></script>
+  <script src="assets/sitio.js?v=20261213d" defer></script>
+  <script src="assets/estado.js?v=20261213d" defer></script>
 </body>
 </html>

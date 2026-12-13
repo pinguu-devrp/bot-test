@@ -19,7 +19,7 @@
   <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261213c">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261213d">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -46,14 +46,27 @@
     </div>
     <section aria-labelledby="isla">
       <div class="caja dos">
-        <div class="prosa">
+        <div class="prosa revela">
           <p class="etiqueta">Quiénes somos</p>
           <h2 id="isla">Una isla, un servidor</h2>
           <p>Ibiza Roleplay es una comunidad de rol en español para <strong>ER:LC</strong> (<em>Emergency Response: Liberty County</em>). Las calles, los barrios y las zonas del mapa llevan los nombres de Ibiza, y todo lo que ocurre dentro, desde tu DNI hasta tu negocio, forma parte de un mismo mundo.</p>
           <p>Nos tomamos el rol en serio, pero sin perder el buen ambiente: queremos que cualquiera pueda empezar, aprender y quedarse.</p>
           <p>Además, desarrollamos nuestras propias herramientas: un bot de Discord, el CAD y los MDT de los servicios de emergencia, y la Consola de rol.</p>
+          <p>Las fotos de al lado son negocios reales de la isla: locales que los jugadores compran, abren y llevan con su propia plantilla.</p>
         </div>
-        <figure class="foto"><img src="../img/6.webp" alt="Calle peatonal del barrio chino con farolillos rojos" loading="lazy" width="800" height="600"><figcaption>Barrio Chino<small>Eivissa Centro</small></figcaption></figure>
+        <div class="galeria revela" id="galeria-tiendas" role="region" aria-roledescription="carrusel" aria-label="Negocios de la isla">
+          <div class="galeria-fotos">
+            <figure class="galeria-foto activa"><img src="../img/1.webp" alt="Gasolinera Gas-N-Go junto al punto de aparición" loading="eager" width="800" height="600"><figcaption>Gas-N-Go<small>Gasolinera</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/3.webp" alt="Cafetería Liberty Cafe" loading="lazy" width="800" height="600"><figcaption>Liberty Cafe<small>Cafetería</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/5.webp" alt="Tienda de música Riverside Records en una esquina" loading="lazy" width="800" height="600"><figcaption>Riverside Records<small>Tienda de música</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/14.webp" alt="Taller mecánico Mike's Auto Works" loading="lazy" width="800" height="600"><figcaption>Mike's Auto Works<small>Taller mecánico</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/16.webp" alt="Gasolinera junto al hospital" loading="lazy" width="800" height="600"><figcaption>Gasolinera del hospital<small>Gasolinera</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/17.webp" alt="Restaurante de comida rápida Blake's Fried Chicken" loading="lazy" width="800" height="600"><figcaption>Blake's Fried Chicken<small>Comida rápida</small></figcaption></figure>
+            <figure class="galeria-foto"><img src="../img/18.webp" alt="Restaurante Pancake House al atardecer" loading="lazy" width="800" height="600"><figcaption>Pancake House<small>Restaurante</small></figcaption></figure>
+          </div>
+          <div class="galeria-controles"><button class="boton-pausa" type="button" data-galeria="anterior" aria-label="Foto anterior"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6" /></svg></button><button class="boton-pausa" type="button" data-pausa="galeria-tiendas" aria-pressed="false" aria-label="Pausar el carrusel"><svg class="ico ico-s ico-pausar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg><svg class="ico ico-s ico-reanudar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v14l11-7z" /></svg></button><button class="boton-pausa" type="button" data-galeria="siguiente" aria-label="Foto siguiente"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6" /></svg></button></div>
+          <div class="galeria-puntos"></div>
+        </div>
       </div>
     </section>
 
@@ -61,7 +74,7 @@
       <div class="caja">
         <p class="etiqueta">Nuestra historia</p>
         <h2 id="historia">Cómo surgimos</h2>
-        <ol class="linea">
+        <ol class="linea revela">
           <li><time datetime="2021-08-05">5 de agosto de 2021</time><p>Cuatro chicos de distintos puntos de España deciden crear una comunidad de rol para quienes querían rolear y no podían hacerlo en FiveM. Así nace Ibiza Roleplay.</p></li>
           <li><time datetime="2022">2022</time><p>El servidor vive su mejor momento. La comunidad crece y se asienta la base sobre la que se construye todo lo demás.</p></li>
           <li><time>Hoy</time><p>Ibiza Roleplay se consolida como una de las mayores comunidades de rol serio de ER:LC en el ámbito hispanohablante, con DNI, economía, viviendas y servicios de emergencia propios, y con un bot, un CAD, unos MDT y una Consola de rol hechos por nosotros.</p></li>
@@ -69,10 +82,28 @@
       </div>
     </section>
 
+    <section class="frase-scroll" aria-label="Lo que buscamos">
+      <div class="caja">
+        <p data-frase>Queremos que, al desconectarte, te acuerdes de <em>lo que viviste</em>, no de lo que ganaste.</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="hecho">
+      <div class="caja">
+        <div class="seccion-cab revela"><p class="etiqueta">Lo que hemos construido</p><h2 id="hecho">Una isla entera, hecha a mano</h2><p class="sub">Cada cosa que tiene tu personaje existe en nuestro bot, con sus reglas y su historial.</p></div>
+        <ul class="isla-datos revela-grupo">
+          <li><strong>31</strong><span>locales para montar un negocio</span></li>
+          <li><strong>87</strong><span>viviendas para comprar o alquilar</span></li>
+          <li><strong>112</strong><span>modelos de coche en el concesionario</span></li>
+          <li><strong>4</strong><span>cuerpos de emergencias con su propio terminal</span></li>
+        </ul>
+      </div>
+    </section>
+
     <section aria-labelledby="valores">
       <div class="caja">
-        <div class="seccion-cab"><p class="etiqueta">Lo que nos mueve</p><h2 id="valores">Nuestros valores</h2></div>
-        <div class="rejilla rejilla-3">
+        <div class="seccion-cab revela"><p class="etiqueta">Lo que nos mueve</p><h2 id="valores">Nuestros valores</h2></div>
+        <div class="rejilla rejilla-3 revela-grupo">
           <div class="tarjeta">
             <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg></span>
             <span class="tarjeta-tag">01</span>
@@ -95,11 +126,31 @@
       </div>
     </section>
 
-    <section aria-labelledby="equipo">
+    <section aria-labelledby="equipo" class="staff-modo">
       <div class="caja">
-        <div class="seccion-cab"><p class="etiqueta">El equipo</p><h2 id="equipo">Staff</h2><p class="sub">Las personas que cuidan del servidor cada día.</p></div>
-        <div class="equipo"><div class="miembro"><div class="avatar" aria-hidden="true">?</div><h3><span class="pendiente">[NOMBRE]</span></h3><p class="cargo">Dirección</p><p><span class="pendiente">[FRASE CORTA]</span></p></div><div class="miembro"><div class="avatar" aria-hidden="true">?</div><h3><span class="pendiente">[NOMBRE]</span></h3><p class="cargo">Administración</p><p><span class="pendiente">[FRASE CORTA]</span></p></div><div class="miembro"><div class="avatar" aria-hidden="true">?</div><h3><span class="pendiente">[NOMBRE]</span></h3><p class="cargo">Moderación</p><p><span class="pendiente">[FRASE CORTA]</span></p></div><div class="miembro"><div class="avatar" aria-hidden="true">?</div><h3><span class="pendiente">[NOMBRE]</span></h3><p class="cargo">Soporte</p><p><span class="pendiente">[FRASE CORTA]</span></p></div></div>
-        <p class="aviso"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span><strong>Borrador.</strong> Faltan los nombres, los cargos exactos y, si queréis, una foto o avatar de cada persona. Se pueden añadir tantas tarjetas como haga falta.</span></p>
+        <div class="seccion-cab revela"><p class="etiqueta">El equipo</p><h2 id="equipo">Cómo actúa el staff</h2><p class="sub">El staff está para que el rol funcione, no para jugar con ventaja. Estas son las reglas con las que trabaja.</p></div>
+        <div class="rejilla rejilla-2 revela-grupo">
+          <div class="tarjeta">
+            <span class="tarjeta-tag">Fuera del rol</span>
+            <h3>No interfiere en tu historia</h3>
+            <p>Cuando alguien del staff modera, lo hace fuera de personaje. No usa su cargo para ganar una persecución, un negocio o una discusión dentro del rol.</p>
+          </div>
+          <div class="tarjeta">
+            <span class="tarjeta-tag">Mismas normas</span>
+            <h3>Imparcial con todos</h3>
+            <p>Las normas son las mismas para un jugador nuevo que para un veterano o un amigo. Las sanciones salen de un catálogo cerrado de sentencias, no del humor del día.</p>
+          </div>
+          <div class="tarjeta">
+            <span class="tarjeta-tag">Con motivo</span>
+            <h3>Toda sanción se explica</h3>
+            <p>Si te sancionan, te llega por mensaje privado qué sentencia se aplica y por qué. Cada sanción queda registrada con sus pruebas.</p>
+          </div>
+          <div class="tarjeta">
+            <span class="tarjeta-tag">Segunda mirada</span>
+            <h3>Se puede revisar</h3>
+            <p>Si crees que tu baneo fue injusto, puedes pedir que se revise con el <a class="enlace" href="../desbaneos/">formulario de desbaneo</a>. Lo lee el staff con calma.</p>
+          </div>
+        </div>
       </div>
     </section>
   </main>
@@ -123,6 +174,6 @@
     </div>
   </footer>
 
-  <script src="../assets/sitio.js?v=20261213c" defer></script>
+  <script src="../assets/sitio.js?v=20261213d" defer></script>
 </body>
 </html>

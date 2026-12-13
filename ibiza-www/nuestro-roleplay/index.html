@@ -19,7 +19,7 @@
   <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261213c">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261213d">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -37,44 +37,49 @@
   </header>
 
   <main id="contenido">
-    <div class="pagina-cab">
+    <div class="cab-viva">
+      <div class="fondo-vivo" id="fondo-rol" data-clips="" aria-hidden="true">
+        <img src="../img/rol-escena.webp" alt="" width="1200" height="514">
+        <img src="../img/guardia-civil.webp" alt="" width="1000" height="750" loading="lazy">
+        <img src="../img/18.webp" alt="" width="1249" height="643" loading="lazy">
+        <img src="../img/bombers.webp" alt="" width="1000" height="750" loading="lazy">
+      </div>
       <div class="caja">
         <nav class="migas" aria-label="Migas de pan"><ol><li><a href="../">Inicio</a></li><li aria-current="page">Nuestro roleplay</li></ol></nav>
         <h1>Así se <span>juega</span></h1>
-        <p class="sub">Un personaje, una economía, una isla y los servicios que la mantienen en marcha.</p>
+        <p class="sub">Un personaje, una economía, una isla y los servicios que la mantienen en marcha. Así es el rol en Ibiza.</p>
       </div>
+      <button class="boton-pausa" type="button" data-pausa="fondo-rol" aria-pressed="false"><svg class="ico ico-s ico-pausar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg><svg class="ico ico-s ico-reanudar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v14l11-7z" /></svg>Pausar fondo</button>
     </div>
-    <section id="personaje" aria-labelledby="personaje-t">
+
+    <section class="frase-scroll" aria-label="La idea">
       <div class="caja">
-        <p class="etiqueta">Empieza aquí</p>
-        <h2 id="personaje-t">Tu personaje</h2>
-        <figure class="foto panoramica"><img src="../img/rol-escena.webp" alt="Dos personajes conversando en el interior de una casa" loading="lazy" width="1200" height="514"><figcaption>Escena de rol<small>Dos personajes conversando</small></figcaption></figure>
-        <div class="rejilla rejilla-3">
-          <div class="tarjeta">
-            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg></span>
-            <span class="tarjeta-tag">Identidad</span>
-            <h3>DNI o NIE</h3>
-            <p>Expide el documento de tu personaje con <code class="chip">/crear-dni</code>: DNI si es español, NIE si no.</p>
-          </div>
-          <div class="tarjeta">
-            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z" /><circle cx="16.5" cy="7.5" r=".5" fill="currentColor" /></svg></span>
-            <span class="tarjeta-tag">Permisos</span>
-            <h3>Carnet y licencias</h3>
-            <p>Recibes el carnet de conducir y puedes obtener otras licencias, como la de armas, con el staff.</p>
-          </div>
-          <div class="tarjeta">
-            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg></span>
-            <span class="tarjeta-tag">Salud</span>
-            <h3>Datos clínicos</h3>
-            <p>Grupo sanguíneo, antecedentes y alergias. Son privados: solo los ve el SAMU cuando te atiende.</p>
-          </div>
+        <p data-frase>Cada partida es un capítulo. Lo que haces hoy <em>sigue ahí mañana</em>: el dinero que ganas, la multa que te ponen y la gente que conoces.</p>
+      </div>
+    </section>
+
+    <section id="como" aria-labelledby="como-t">
+      <div class="caja historia">
+        <div class="historia-cab revela">
+          <p class="etiqueta">Cómo roleamos</p>
+          <h2 id="como-t">Rol serio, explicado en cinco ideas</h2>
+          <p class="sub">No hace falta experiencia para empezar. Basta con entender cómo se juega aquí; el resto se aprende en la calle.</p>
         </div>
-        <p class="aviso"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span><strong>Un personaje por persona.</strong> Para empezar con otro, el staff tiene que hacerte un CK (<em>Character Kill</em>, la muerte definitiva del personaje). Con el CK también se borra su cuenta de Instagram del rol.</span></p>
+        <div>
+          <ol class="principios revela-grupo">
+            <li class="principio"><h3>Tu personaje es otra persona</h3><p>Tiene su nombre, su DNI, su trabajo y su forma de ser. Lo que sabes tú como jugador, por un directo o por el Discord, tu personaje no lo sabe: dentro del rol solo cuenta lo que ha visto y oído.</p></li>
+            <li class="principio"><h3>Se actúa como en la vida real</h3><p>Ante un arma, tienes miedo. Tras un accidente, vas al hospital. Valorar la vida del personaje es lo que hace que una escena se sienta de verdad.</p></li>
+            <li class="principio"><h3>Las historias se construyen entre todos</h3><p>Nadie gana el rol de los demás. Se deja reaccionar al otro, no se fuerza lo imposible y una buena escena vale más que salirse con la tuya.</p></li>
+            <li class="principio"><h3>Todo deja rastro</h3><p>Las multas, las sanciones y los informes de los cuerpos no se borran. Tu historial te sigue, para bien y para mal. Hasta los datos clínicos de tu personaje existen, y solo los ve el SAMU cuando te atiende.</p></li>
+            <li class="principio"><h3>Fuera del personaje, respeto</h3><p>Una persecución puede acabar mal dentro del rol, pero fuera somos una comunidad. Si algo no te parece bien, se habla con el staff, no se discute en mitad de la escena.</p></li>
+          </ol>
+          <p class="aviso revela"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span><strong>Un personaje por persona.</strong> Para empezar con otro, el staff tiene que hacerte un CK (<em>Character Kill</em>, la muerte definitiva del personaje). Con el CK también se borra su cuenta de Instagram del rol.</span></p>
+        </div>
       </div>
     </section>
 
     <section id="economia" aria-labelledby="economia-t">
-      <div class="caja dos">
+      <div class="caja dos revela-grupo">
         <div class="prosa">
           <p class="etiqueta">Dinero</p>
           <h2 id="economia-t">Economía</h2>
@@ -91,12 +96,12 @@
 
     <section id="cuerpos" aria-labelledby="cuerpos-t">
       <div class="caja">
-        <div class="seccion-cab">
+        <div class="seccion-cab revela">
           <p class="etiqueta">Emergencias</p>
           <h2 id="cuerpos-t">Cuerpos de emergencias</h2>
           <p class="sub">Cada cuerpo tiene su propio terminal (MDT, <em>Mobile Data Terminal</em>) con permisos propios: solo entra quien tiene ese trabajo.</p>
         </div>
-        <div class="cuerpos">
+        <div class="cuerpos revela-grupo">
           <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/guardia-civil.webp" alt="Agente de la Guardia Civil junto a un todoterreno patrulla de noche" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Guardia Civil</h3><p>Seguridad ciudadana, tráfico y controles en toda la isla.</p></div></article>
           <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/policia-local.webp" alt="Agente de la Policía Local de Eivissa a cubierto en una gasolinera junto a su patrulla" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Policía Local</h3><p>La policía del Ajuntament d'Eivissa, cerca del ciudadano en el día a día.</p></div></article>
           <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/samu.webp" alt="Ambulancia de soporte vital básico del SAMU 061 en carretera" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>SAMU 061</h3><p>Atención sanitaria urgente y traslados en ambulancia.</p></div></article>
@@ -107,7 +112,7 @@
 
     <section id="tecnologia" aria-labelledby="tec-t">
       <div class="caja">
-        <div class="llamada">
+        <div class="llamada revela">
           <p class="etiqueta">App Services</p>
           <h2 id="tec-t">Servicios del servidor</h2>
           <p class="sub">El CAD, los MDT y la Consola de rol, hechos por nosotros para que el rol sea más fácil y más completo.</p>
@@ -136,6 +141,6 @@
     </div>
   </footer>
 
-  <script src="../assets/sitio.js?v=20261213c" defer></script>
+  <script src="../assets/sitio.js?v=20261213d" defer></script>
 </body>
 </html>
