@@ -11,16 +11,31 @@
   <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261213c">
-  <link rel="stylesheet" href="../assets/panel.css?v=20261213c">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261213d">
+  <link rel="stylesheet" href="../assets/panel.css?v=20261213d">
 </head>
 <body class="app">
   <a class="saltar" href="#contenido">Saltar al contenido</a>
-  <div class="demo-aviso" role="note">
-    <span><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>Prototipo con datos de ejemplo. El inicio de sesión con Discord aún no está conectado y nada se guarda.</span>
+  <main class="acceso" id="acceso" aria-labelledby="acceso-t">
+    <div class="acceso-caja">
+      <a class="marca" href="../" aria-label="Ibiza RP, volver a la web"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
+      <span class="tarjeta-icono acceso-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="18" height="11" x="3" y="11" rx="2" ry="2" /><path d="M7 11V7a5 5 0 0 1 10 0v4" /></svg></span>
+      <h1 id="acceso-t">No has iniciado sesión</h1>
+      <p>Para ver tu personaje, tu dinero y tus bienes, conecta tu cuenta de Discord. Es la misma con la que juegas en Ibiza RP.</p>
+      <a class="boton boton-principal" id="entrar-discord" role="link" aria-disabled="true"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Iniciar sesión con Discord</a>
+      <p class="acceso-nota"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg><span>El inicio de sesión estará disponible muy pronto. Mientras tanto, tu personaje se consulta con los comandos del Discord.</span></p>
+      <div class="acceso-pie">
+        <a class="enlace" href="?demo#resumen">Ver cómo será, con un personaje de ejemplo</a>
+        <a class="enlace" href="../">Volver a la web</a>
+      </div>
+    </div>
+  </main>
+  <div class="demo-aviso" role="note" hidden>
+    <span><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="M12 16v-4" /><path d="M12 8h.01" /></svg>Demostración con datos de ejemplo: este no es tu personaje y nada se guarda.</span>
     <button type="button" id="demo-vacio" aria-pressed="false">Ver un personaje sin bienes</button>
+    <a href="./">Salir de la demostración</a>
   </div>
-  <div class="shell">
+  <div class="shell" hidden>
     <aside class="lateral" aria-label="Tu personaje">
       <a class="marca" href="../" aria-label="Ibiza RP, ir a la web"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
       <div class="lateral-perfil">
@@ -44,14 +59,13 @@
         <h1 id="seccion-titulo" tabindex="-1">Resumen</h1>
         <p class="saldo"><small>Banco</small> <strong id="saldo" aria-live="polite">12.450 €</strong></p>
       </header>
-      <main class="contenido" id="contenido" tabindex="-1">
-        <noscript><div class="caja-p sin-js-aviso"><h2>Este panel necesita JavaScript</h2><p>Actívalo para ver tu personaje. Mientras tanto, todo se puede consultar con los comandos del Discord.</p></div></noscript>
-      </main>
+      <div class="contenido" id="contenido" role="main" tabindex="-1">
+      </div>
     </div>
   </div>
   <dialog class="modal" id="modal"></dialog>
   <div class="avisos" id="avisos" role="status" aria-live="polite"></div>
-  <script src="../assets/panel-catalogo.js?v=20261213c" defer></script>
-  <script src="../assets/panel.js?v=20261213c" defer></script>
+  <script src="../assets/panel-catalogo.js?v=20261213d" defer></script>
+  <script src="../assets/panel.js?v=20261213d" defer></script>
 </body>
 </html>
