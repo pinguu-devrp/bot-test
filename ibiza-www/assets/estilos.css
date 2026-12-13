@@ -175,7 +175,7 @@ h3 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; }
   .hero .caja { grid-template-columns: 1.1fr .9fr; }
 }
 
-/* Escena del DNI: sol grande con anillos, tarjeta encima y etiqueta flotante. */
+/* Escena de la portada: sol grande con anillos y el logo encima, en su marco. */
 .escena { position: relative; display: grid; place-items: center; min-height: 24rem; padding-top: 4rem; isolation: isolate; }
 .escena-sol { position: absolute; z-index: -1; top: 50%; left: 50%; width: min(30rem, 105vw); aspect-ratio: 1; border-radius: 50%; transform: translate(-38%, -62%); }
 .escena-sol::before { content: ""; position: absolute; inset: 27%; border-radius: 50%; background: var(--coral); box-shadow: 0 0 90px 12px rgba(255, 138, 91, .28); }
@@ -184,28 +184,6 @@ h3 { font-size: 1.2rem; font-weight: 650; letter-spacing: -.01em; }
 .escena-sol span:nth-child(2) { inset: 9%; border-color: rgba(255, 138, 91, .2); }
 .escena-sol span:nth-child(3) { inset: 0; border-color: rgba(255, 138, 91, .11); }
 
-.dni {
-  position: relative; width: min(23rem, 100%); padding: 1.15rem 1.25rem 1.25rem;
-  border: 1px solid var(--borde-2); border-radius: 20px; background: rgba(23, 34, 48, .92);
-  box-shadow: var(--sombra-alta); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-  transform: rotate(-3deg);
-}
-.dni-cab { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding-bottom: .85rem; border-bottom: 1px solid var(--borde-2); }
-.dni-pais { font-size: .7rem; letter-spacing: .14em; text-transform: uppercase; color: var(--texto-2); line-height: 1.3; }
-.dni-pais strong { display: block; color: var(--texto); font-family: var(--titulo); font-size: .95rem; letter-spacing: .02em; text-transform: none; }
-.dni-ejemplo { padding: .2rem .5rem; border: 1px dashed var(--borde-2); border-radius: 6px; font-size: .7rem; color: var(--texto-2); }
-.dni-cuerpo { display: grid; grid-template-columns: 5.25rem 1fr; gap: 1rem; padding-top: 1rem; }
-.dni-foto { display: grid; place-items: center; aspect-ratio: 4 / 5; border-radius: 12px; background: var(--sup-3); border: 1px solid var(--borde-2); color: var(--texto-2); font-family: var(--titulo); font-weight: 700; font-size: 1.6rem; }
-.dni dl { display: grid; grid-template-columns: 1fr 1fr; gap: .55rem .75rem; margin: 0; }
-.dni dt { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--texto-3); }
-.dni dd { margin: 0; font-size: .9rem; font-weight: 600; line-height: 1.3; }
-.dni .dni-ancho { grid-column: 1 / -1; }
-.dni-num { font-family: var(--mono); letter-spacing: .04em; }
-.dni-pie { margin-top: 1rem; padding: .55rem .7rem; border-radius: 10px; background: var(--fondo); font-family: var(--mono); font-size: .72rem; color: var(--texto-3); letter-spacing: .06em; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-.flotante { position: absolute; display: inline-flex; align-items: center; gap: .5rem; padding: .55rem .85rem; border: 1px solid rgba(70, 214, 195, .35); border-radius: 999px; background: #10202a; color: #8beadd; font-size: .85rem; font-weight: 600; box-shadow: var(--sombra); }
-.flotante-roblox { right: 2%; bottom: 10%; }
-.escena-nota { position: absolute; left: 0; bottom: 0; font-size: .8rem; color: var(--texto-3); }
-@media (min-width: 60rem) { .flotante-roblox { right: -4%; } }
 
 /* ---------- Franja de cifras ---------- */
 .cifras { padding: 0; border-bottom: 1px solid var(--borde); background: var(--sup-1); }
@@ -401,9 +379,8 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .sin-js .navegacion { display: block; order: 3; width: 100%; }
 @media (min-width: 62rem) { .sin-js .navegacion { order: 0; width: auto; } }
 .foto img { height: auto; }
-.dni-ejemplo { white-space: nowrap; }
 @media (max-width: 59.99rem) { .escena-sol { width: min(22rem, 95vw); transform: translate(-30%, -80%); } .escena { padding-top: 6rem; } }
-@media (max-width: 59.99rem) { .flotante-roblox { right: auto; left: 50%; bottom: -.5rem; transform: translateX(-50%); white-space: nowrap; } .escena { padding-bottom: 1.5rem; } }
+@media (max-width: 59.99rem) { .escena { padding-bottom: 1.5rem; } }
 .marca-logo { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 footer .marca-logo { width: 4rem; height: 4rem; }
 @media (min-width: 40rem) and (max-width: 51.99rem) { .cuerpos { grid-template-columns: repeat(2, 1fr); } }
@@ -435,7 +412,7 @@ footer .marca-logo { width: 4rem; height: 4rem; }
   .escena-sol span { animation: onda 1.8s cubic-bezier(.2, .7, .2, 1) both; }
   .escena-sol span:nth-child(2) { animation-delay: .15s; }
   .escena-sol span:nth-child(3) { animation-delay: .3s; }
-  .dni { animation: flotar 7s ease-in-out .8s 3; }
+  .ibiza-logo-widget { animation: flotar-logo 7s ease-in-out .8s 3; }
   .hero h1, .hero .etiqueta, .hero .sub, .hero .botones, .hero-requisitos { animation: entrar .9s cubic-bezier(.2, .7, .2, 1) both; }
   .hero .sub { animation-delay: .1s; }
   .hero .botones { animation-delay: .2s; }
@@ -448,7 +425,7 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 }
 @keyframes amanecer { from { opacity: 0; transform: translate(-38%, -30%) scale(.9); } }
 @keyframes onda { from { opacity: 0; transform: scale(.82); } }
-@keyframes flotar { 50% { transform: translateY(-10px) rotate(-4deg); } }
+@keyframes flotar-logo { 50% { transform: translateY(-10px); } }
 @keyframes entrar { from { opacity: 0; transform: translateY(22px); } }
 
 /* Frase grande que se ilumina palabra a palabra con el scroll. */
@@ -607,3 +584,21 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 .enlace-pildora { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; padding: .55rem 1.2rem; border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; color: var(--texto); font-weight: 600; text-decoration: none; transition: border-color .2s, background-color .2s; }
 .enlace-pildora:hover, .enlace-pildora:focus-visible { border-color: var(--coral); background: rgba(255, 138, 91, .12); }
 @media (prefers-reduced-motion: reduce) { .mosaico-pieza img { transition: none; } .mosaico-pieza:hover img { transform: none; } }
+
+/* Logo de la portada en su marco: fondo oscuro y borde con gradiente naranja → azul que fluye. */
+.ibiza-logo-widget {
+  position: relative; display: flex; align-items: center; justify-content: center;
+  width: clamp(11rem, 42vw, 15rem); aspect-ratio: 1; padding: 4%; border-radius: 28px; background: #0d121d;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, .55), 0 0 24px rgba(235, 113, 62, .15);
+  transition: box-shadow .25s ease;
+}
+.ibiza-logo-widget::before {
+  content: ""; position: absolute; inset: 0; padding: 2px; border-radius: inherit; pointer-events: none;
+  background: linear-gradient(135deg, #e86f38 0%, #9b3727 35%, #163b5c 70%, #277da1 100%); background-size: 200% 200%;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0); -webkit-mask-composite: xor;
+  mask-composite: exclude;
+}
+.ibiza-logo-widget:hover { box-shadow: 0 16px 36px rgba(0, 0, 0, .65), 0 0 28px rgba(235, 113, 62, .3); }
+.ibiza-logo-widget img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .5)); }
+@media (prefers-reduced-motion: no-preference) { .ibiza-logo-widget::before { animation: ibiza-borde 5s ease infinite; } }
+@keyframes ibiza-borde { 0%, 100% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } }
