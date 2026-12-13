@@ -1,22 +1,23 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="sin-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0d1219">
+  <meta name="theme-color" content="#0b1017">
   <title>Ibiza Roleplay · Rol serio en ER:LC, hecho en España</title>
-  <meta name="description" content="Ibiza Roleplay: servidor de roleplay serio ambientado en Ibiza, con economía realista, facciones estructuradas y una experiencia inmersiva. Únete al Discord.">
-  <meta property="og:title" content="Ibiza Roleplay · Rol serio en ER:LC, hecho en España">
-  <meta property="og:description" content="Ibiza Roleplay: servidor de roleplay serio ambientado en Ibiza, con economía realista, facciones estructuradas y una experiencia inmersiva. Únete al Discord.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://www.ibizaroleplayerlc.com/img/portada-guardia-civil.webp">
+  <meta name="description" content="Ibiza Roleplay: servidor de roleplay serio para ER:LC ambientado en Ibiza, con DNI, economía, negocios, viviendas y servicios de emergencias. Únete al Discord.">
   <link rel="canonical" href="https://www.ibizaroleplayerlc.com/">
+  <meta property="og:title" content="Ibiza Roleplay · Rol serio en ER:LC, hecho en España">
+  <meta property="og:description" content="Ibiza Roleplay: servidor de roleplay serio para ER:LC ambientado en Ibiza, con DNI, economía, negocios, viviendas y servicios de emergencias. Únete al Discord.">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ibizaroleplayerlc.com/">
+  <meta property="og:image" content="https://www.ibizaroleplayerlc.com/img/portada-guardia-civil.webp">
   <meta property="og:site_name" content="Ibiza Roleplay">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" as="image" href="img/portada-guardia-civil.webp">
+  <link rel="preload" href="assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/logo.png">
   <link rel="stylesheet" href="assets/estilos.css">
 </head>
@@ -25,95 +26,216 @@
 
   <header class="barra">
     <div class="caja">
-      <a class="marca" href="./"><img src="assets/logo.png" alt=""><span>Ibiza RP</span></a>
-      <nav class="enlaces" aria-label="Principal"><a href="conocenos/">Conócenos</a><a href="nuestro-roleplay/">Nuestro roleplay</a><a href="desbaneos/">Desbaneos</a></nav>
-      <div class="derecha">
-        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a>
-        <details class="menu"><summary>Menú</summary><nav aria-label="Menú"><a href="conocenos/">Conócenos</a><a href="nuestro-roleplay/">Nuestro roleplay</a><a href="desbaneos/">Desbaneos</a><a href="contacto/">Contacto</a></nav></details>
+      <a class="marca" href="./" aria-label="Ibiza RP, ir al inicio"><svg class="marca-sol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="sol" cx="16" cy="13.5" r="6.5"/><path class="ola" d="M3 21.5c2.2 0 2.2-1.6 4.3-1.6s2.2 1.6 4.3 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.3 1.6 2.2-1.6 4.3-1.6 2.2 1.6 4.4 1.6"/><path class="ola ola-2" d="M6 26.5c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4"/></svg><span>Ibiza RP</span></a>
+      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="desbaneos/">Desbaneos</a></li><li><a href="contacto/">Contacto</a></li></ul></nav>
+      <div class="barra-acciones">
+        <a class="boton boton-personaje" href="tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
+        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
+        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
       </div>
     </div>
   </header>
 
   <main id="contenido">
-    <div class="portada">
-      <div class="portada-fondo" aria-hidden="true"></div>
+    <section class="hero" aria-labelledby="titulo">
       <div class="caja">
-        <p class="etiqueta">ER:LC · Comunidad de rol en español</p>
-        <h1>Ibiza <span>Roleplay</span></h1>
-        <p class="sub">Servidor de roleplay serio ambientado en Ibiza, con economía realista, facciones estructuradas y una experiencia inmersiva.</p>
-        <div class="botones">
-          <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord</a>
-          <a class="boton" href="#unirse">Cómo unirse</a>
+        <div>
+          <p class="etiqueta">ER:LC · Comunidad de rol en español</p>
+          <h1 id="titulo">Ibiza <span>Roleplay</span></h1>
+          <p class="sub">Un servidor de rol serio para ER:LC ambientado en Ibiza: crea tu personaje con DNI, gana tu sueldo, compra coche y casa, monta tu negocio o entra en los servicios de emergencias.</p>
+          <div class="botones">
+            <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Entrar al Discord</a>
+            <a class="boton" href="#unirse">Cómo unirse<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></a>
+          </div>
+          <p class="hero-requisitos"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span>Necesitas: cuenta de Roblox + Discord</span></p>
         </div>
-      </div>
-    </div>
 
-    <section class="vivo" id="comunidad" aria-label="La comunidad ahora" data-api="https://app.ibizaroleplayerlc.com/api/estado">
-      <div class="caja">
-        <div class="vivo-panel">
-          <div class="vivo-dato">
-            <span class="vivo-fuente">Discord</span>
-            <strong data-vivo="miembros">—</strong>
-            <span class="vivo-nombre">miembros en el servidor</span>
+        <div class="escena" role="img" aria-label="Ejemplo ilustrativo de la tarjeta de DNI de un personaje, con la cuenta de Roblox vinculada">
+          <div class="escena-sol" aria-hidden="true"><span></span><span></span><span></span></div>
+          
+          <div class="dni" aria-hidden="true">
+            <div class="dni-cab">
+              <p class="dni-pais">Documento nacional de identidad<strong>Ibiza Roleplay</strong></p>
+              <span class="dni-ejemplo">Ejemplo ilustrativo</span>
+            </div>
+            <div class="dni-cuerpo">
+              <div class="dni-foto">LM</div>
+              <dl>
+                <div class="dni-ancho"><dt>Nombre</dt><dd>Lucía Marí Torres</dd></div>
+                <div><dt>Nacimiento</dt><dd>14/03/1998</dd></div>
+                <div><dt>Sexo</dt><dd>F</dd></div>
+                <div><dt>Nacionalidad</dt><dd>Española</dd></div>
+                <div><dt>N.º DNI</dt><dd class="dni-num">48213907L</dd></div>
+              </dl>
+            </div>
+            <p class="dni-pie">IDESP48213907L&lt;&lt;MARI&lt;TORRES&lt;&lt;LUCIA</p>
           </div>
-          <div class="vivo-dato">
-            <span class="vivo-fuente">Redes sociales</span>
-            <strong data-vivo="seguidores" data-valor="8388">8.388</strong>
-            <span class="vivo-nombre">seguidores en <a class="enlace" href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a>, <a class="enlace" href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a> e <a class="enlace" href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
-          </div>
+          <span class="flotante flotante-roblox" aria-hidden="true"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" /><path d="m9 12 2 2 4-4" /></svg>Cuenta de Roblox vinculada</span>
         </div>
       </div>
     </section>
 
-    <section id="unirse">
+    <section class="cifras" aria-label="La comunidad en cifras" id="comunidad" data-api="https://app.ibizaroleplayerlc.com/api/estado">
       <div class="caja">
-        <p class="etiqueta">Empezar</p>
-        <h2>Cómo unirse</h2>
-        <p class="sub">Tres pasos, todo desde Discord. En unos minutos tienes tu personaje listo.</p>
+        <ul>
+          <li>
+            <span class="cifras-fuente"><span class="vivo-punto" aria-hidden="true"></span>Discord, en directo</span>
+            <strong data-vivo="miembros">—</strong>
+            <span class="cifras-nombre">miembros en el servidor de Discord</span>
+          </li>
+          <li>
+            <span class="cifras-fuente"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg>Redes sociales</span>
+            <strong data-vivo="seguidores" data-valor="8388">8.388</strong>
+            <span class="cifras-nombre">seguidores entre <a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a>, <a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a> e <a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
+          </li>
+          <li>
+            <span class="cifras-fuente"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg>Norma de la casa</span>
+            <strong>1</strong>
+            <span class="cifras-nombre">personaje por jugador</span>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <section id="unirse" aria-labelledby="unirse-t">
+      <div class="caja">
+        <div class="seccion-cab">
+          <p class="etiqueta">Empezar</p>
+          <h2 id="unirse-t">Cómo unirse</h2>
+          <p class="sub">Tres pasos, todo desde Discord. En unos minutos tienes tu personaje listo para salir a la calle.</p>
+        </div>
         <ol class="pasos">
-          <li class="paso"><div class="n">01</div><h3>Entra al Discord</h3><p>Únete al servidor y lee las normas antes de nada.</p></li>
-          <li class="paso"><div class="n">02</div><h3>Verifica tu cuenta</h3><p>Escribe <code>/verificar</code> y vincula tu cuenta de Roblox.</p></li>
-          <li class="paso"><div class="n">03</div><h3>Crea tu DNI</h3><p>Escribe <code>/crear-dni</code> y expide el documento de tu personaje.</p></li>
+          <li class="paso">
+            <span class="paso-num" aria-hidden="true">01</span>
+            <h3><span class="oculto">Paso 1: </span>Entra al Discord</h3>
+            <p>Únete al servidor y lee las normas antes de nada. Ahí está todo: anuncios, aperturas y soporte.</p>
+            <p><a class="enlace" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Abrir el Discord de Ibiza RP</a></p>
+          </li>
+          <li class="paso">
+            <span class="paso-num" aria-hidden="true">02</span>
+            <h3><span class="oculto">Paso 2: </span>Verifica tu cuenta</h3>
+            <p>Escribe el comando y vincula tu cuenta de Roblox con la de Discord.</p>
+            <code class="chip chip-coral">/verificar</code>
+          </li>
+          <li class="paso">
+            <span class="paso-num" aria-hidden="true">03</span>
+            <h3><span class="oculto">Paso 3: </span>Crea tu DNI</h3>
+            <p>Expide el documento de tu personaje: DNI si es español o NIE si viene de fuera.</p>
+            <code class="chip chip-coral">/crear-dni</code>
+          </li>
         </ol>
       </div>
     </section>
 
-
-
-    <section id="mas">
-      <div class="caja">
-        <p class="etiqueta">Descubre más</p>
-        <h2>Antes de entrar</h2>
-        <p class="sub">Conoce a la gente detrás del servidor, cómo se juega de verdad y qué hacer si te han baneado.</p>
-        <div class="servicios">
-          <a class="servicio s-eco" href="conocenos/"><span class="tag">Nosotros</span><h3>Conócenos</h3><p>Quiénes somos, cómo surgimos y el equipo del staff.</p><span class="ir">Ver <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio s-consola" href="nuestro-roleplay/"><span class="tag">El rol</span><h3>Nuestro roleplay</h3><p>Economía, negocios, viviendas y los cuerpos de emergencias.</p><span class="ir">Ver <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio s-justicia" href="desbaneos/"><span class="tag">Ayuda</span><h3>Solicitud de desbaneo</h3><p>Si te han baneado, cuéntanos tu caso y lo revisamos.</p><span class="ir">Solicitar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+    <section id="panel" aria-labelledby="panel-t">
+      <div class="caja panel-bloque">
+        <div class="mini" aria-hidden="true">
+          <div class="mini-barra"><strong>Resumen</strong><span class="mini-saldo"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>12.450 €</span></div>
+          <div class="mini-cuerpo">
+            <div class="mini-lateral"><span class="activo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span></div>
+            <div class="mini-contenido">
+              <div class="mini-metricas">
+                <div class="mini-metrica"><span>Efectivo</span><strong>1.320 €</strong></div>
+                <div class="mini-metrica"><span>Banco</span><strong>12.450 €</strong></div>
+                <div class="mini-metrica"><span>Patrimonio</span><strong>98.270 €</strong></div>
+                <div class="mini-metrica"><span>Tu empresa</span><strong>4.180 €</strong></div>
+              </div>
+              <ul class="mini-lista">
+                <li><span>Nómina semanal</span><b class="mas">+850 €</b></li>
+                <li><span>Gasolinera Sant Jordi</span><b class="menos">−64 €</b></li>
+                <li><span>Alquiler vivienda n.º 52</span><b class="menos">−400 €</b></li>
+              </ul>
+            </div>
+          </div>
+          <p class="mini-nota">Vista previa con datos de ejemplo</p>
+        </div>
+        <div>
+          <p class="etiqueta">Tu personaje</p>
+          <h2 id="panel-t">Tu vida, en un panel</h2>
+          <p class="sub">Todo lo que tiene tu personaje, en un mismo sitio y desde el móvil, sin escribir comandos.</p>
+          <ul class="puntos">
+            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><div><h3>Vehículos</h3><p>Tus coches con su matrícula y su valor. Compra en el concesionario, vende o traspasa.</p></div></li>
+            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div><h3>Propiedades</h3><p>Casas compradas o alquiladas, con lo que pagas cada semana.</p></div></li>
+            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><div><h3>Empresa</h3><p>Ingresos, plantilla, stock y contratos de tu negocio.</p></div></li>
+            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span><div><h3>Banco</h3><p>Saldo, transferencias, facturas pendientes y el historial completo.</p></div></li>
+          </ul>
+          <a class="boton boton-principal" href="tu-personaje/">Ver el panel<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
         </div>
       </div>
     </section>
 
-    <section id="faq">
+    <section id="mas" aria-labelledby="mas-t">
       <div class="caja">
-        <p class="etiqueta">Dudas</p>
-        <h2>Preguntas frecuentes</h2>
+        <div class="seccion-cab">
+          <p class="etiqueta">Descubre más</p>
+          <h2 id="mas-t">Antes de entrar</h2>
+          <p class="sub">Conoce a la gente detrás del servidor, cómo se juega de verdad y qué hacer si te han baneado.</p>
+        </div>
+        <div class="rejilla rejilla-3">
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg></span>
+            <span class="tarjeta-tag">Nosotros</span>
+            <h3>Quiénes somos</h3>
+            <p>Cómo nació Ibiza Roleplay en 2021, qué nos mueve y el equipo del staff.</p>
+            <a class="enlace-flecha" href="conocenos/">Conocer la comunidad<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 9V3" /><path d="m15 6-3 3-3-3" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /></svg></span>
+            <span class="tarjeta-tag">El rol</span>
+            <h3>Nuestro roleplay</h3>
+            <p>Economía, negocios, viviendas y los cuerpos de emergencias de la isla.</p>
+            <a class="enlace-flecha" href="nuestro-roleplay/">Ver cómo es el rol<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg></span>
+            <span class="tarjeta-tag">Ayuda y desbaneos</span>
+            <h3>¿Te han baneado?</h3>
+            <p>Cuéntanos tu caso con el formulario y el staff lo revisará con calma.</p>
+            <a class="enlace-flecha" href="desbaneos/">Solicitar desbaneo<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" aria-labelledby="faq-t">
+      <div class="caja">
+        <div class="seccion-cab">
+          <p class="etiqueta">Dudas</p>
+          <h2 id="faq-t">Preguntas frecuentes</h2>
+        </div>
         <div class="faq">
-          <details><summary>¿Necesito una cuenta de Roblox?</summary><p>Sí. La verificación vincula tu cuenta de Discord con tu cuenta de Roblox, y es lo que te permite jugar y usar la economía.</p></details>
-          <details><summary>¿Puedo tener más de un personaje?</summary><p>Solo uno por persona. Para empezar con otro personaje, el staff tiene que hacerte un CK (muerte de personaje).</p></details>
-          <details><summary>¿Cómo entro al CAD, a los MDT y a la Consola?</summary><p>Escribe <code>/consola codigo</code> en Discord, pulsa el botón que te sale y se abre con tu acceso. Los MDT de cada cuerpo solo los abren quienes tienen ese trabajo.</p></details>
-          <details><summary>¿Dónde se juega?</summary><p>En un servidor privado de ER:LC (Emergency Response: Liberty County), dentro de Roblox. El Discord es el centro de todo lo demás.</p></details>
+          <div class="faq-item">
+            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-roblox" id="faq-roblox-b">¿Necesito una cuenta de Roblox?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
+            <div class="faq-panel" id="faq-roblox" role="region" aria-labelledby="faq-roblox-b"><p>Sí. Con <code class="chip">/verificar</code> vinculas tu cuenta de Discord con la de Roblox, y es lo que te deja jugar en el servidor y usar la economía.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-personajes" id="faq-personajes-b">¿Cuántos personajes puedo tener?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
+            <div class="faq-panel" id="faq-personajes" role="region" aria-labelledby="faq-personajes-b"><p>Uno por persona. Si quieres empezar con otro, el staff tiene que hacerte un <dfn><abbr title="Character Kill">CK</abbr></dfn> (<em>Character Kill</em>, la muerte definitiva del personaje): pierdes ese personaje y puedes crear uno nuevo desde cero.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-cad" id="faq-cad-b">¿Qué son el CAD, los MDT y la Consola? ¿Cómo entro?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
+            <div class="faq-panel" id="faq-cad" role="region" aria-labelledby="faq-cad-b"><p>El <dfn><abbr title="Computer-Aided Dispatch">CAD</abbr></dfn> es la central donde se reciben y reparten los avisos de emergencia. Los <dfn><abbr title="Mobile Data Terminal">MDT</abbr></dfn> son los terminales de cada cuerpo (Guardia Civil, SAMU y Bombers) para consultar fichas, multas y registros. La <dfn>Consola</dfn> es la herramienta de rol del servidor para el resto de jugadores.</p><p><span class="pendiente">[TEXTO DEL STAFF: cómo se accede a cada uno]</span></p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-donde" id="faq-donde-b">¿Dónde se juega?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
+            <div class="faq-panel" id="faq-donde" role="region" aria-labelledby="faq-donde-b"><p>En un servidor privado de ER:LC (<em>Emergency Response: Liberty County</em>), dentro de Roblox. El Discord es el centro de todo lo demás: normas, aperturas del servidor, soporte y comandos.</p></div>
+          </div>
+          <div class="faq-item">
+            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-desbaneo" id="faq-desbaneo-b">¿Qué hago si me han baneado?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
+            <div class="faq-panel" id="faq-desbaneo" role="region" aria-labelledby="faq-desbaneo-b"><p>Pide un <dfn>desbaneo</dfn>, es decir, que el staff revise tu baneo y valore levantarlo. Rellena el <a class="enlace" href="desbaneos/">formulario de solicitud de desbaneo</a> una sola vez y espera la respuesta.</p></div>
+          </div>
         </div>
       </div>
     </section>
 
-    <section id="discord">
+    <section id="discord" aria-labelledby="discord-t">
       <div class="caja">
         <div class="llamada">
           <p class="etiqueta">Únete</p>
-          <h2>¿Te vienes a Ibiza?</h2>
-          <p class="sub">¡Coge el vuelo y ven a la isla!</p>
+          <h2 id="discord-t">¿Te vienes a Ibiza?</h2>
+          <p class="sub">Coge el vuelo y ven a la isla. Te esperamos en el Discord.</p>
           <div class="botones">
-            <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord</a>
+            <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Entrar al Discord</a>
           </div>
         </div>
       </div>
@@ -122,17 +244,24 @@
 
   <footer>
     <div class="caja">
-      <div class="columnas">
-        <div><h4>Servidor</h4><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li></ul></div>
-        <div><h4>Ayuda</h4><ul><li><a href="desbaneos/">Solicitud de desbaneo</a></li><li><a href="contacto/">Contacto</a></li><li><a href="privacidad/">Privacidad</a></li></ul></div>
-        <div><h4>Servicios del servidor</h4><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola</a></li></ul></div>
-        <div><h4>Comunidad</h4><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></div>
+      <div class="pie-columnas">
+        <div class="pie-marca">
+          <a class="marca" href="./"><svg class="marca-sol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="sol" cx="16" cy="13.5" r="6.5"/><path class="ola" d="M3 21.5c2.2 0 2.2-1.6 4.3-1.6s2.2 1.6 4.3 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.3 1.6 2.2-1.6 4.3-1.6 2.2 1.6 4.4 1.6"/><path class="ola ola-2" d="M6 26.5c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4"/></svg><span>Ibiza RP</span></a>
+          <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
+        </div>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="tu-personaje/">Tu personaje</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="desbaneos/">Solicitar desbaneo</a></li><li><a href="contacto/">Contacto</a></li><li><a href="privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
+        <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
       </div>
-      <p>© 2026 Ibiza Roleplay · Todos los derechos reservados.</p>
-      <p>Ibiza Roleplay es una comunidad independiente. No está afiliada, patrocinada ni respaldada por Roblox Corporation ni por los creadores de Emergency Response: Liberty County.</p>
+      <div class="pie-legal">
+        <p>© 2026 Ibiza Roleplay · Todos los derechos reservados.</p>
+        <p>Ibiza Roleplay es una comunidad independiente. No está afiliada, patrocinada ni respaldada por Roblox Corporation ni por los creadores de Emergency Response: Liberty County.</p>
+      </div>
     </div>
   </footer>
 
+  <script src="assets/sitio.js" defer></script>
   <script src="assets/estado.js" defer></script>
 </body>
 </html>

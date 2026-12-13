@@ -1,21 +1,23 @@
 <!doctype html>
-<html lang="es">
+<html lang="es" class="sin-js">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0d1219">
+  <meta name="theme-color" content="#0b1017">
   <title>Contacto · Ibiza Roleplay</title>
-  <meta name="description" content="Contacto de Ibiza Roleplay: correo, Discord y solicitud de desbaneo.">
-  <meta property="og:title" content="Contacto · Ibiza Roleplay">
-  <meta property="og:description" content="Contacto de Ibiza Roleplay: correo, Discord y solicitud de desbaneo.">
-  <meta property="og:type" content="website">
-  <meta property="og:image" content="https://www.ibizaroleplayerlc.com/img/portada-guardia-civil.webp">
+  <meta name="description" content="Cómo contactar con Ibiza Roleplay: Discord, correo y redes sociales.">
   <link rel="canonical" href="https://www.ibizaroleplayerlc.com/contacto/">
+  <meta property="og:title" content="Contacto · Ibiza Roleplay">
+  <meta property="og:description" content="Cómo contactar con Ibiza Roleplay: Discord, correo y redes sociales.">
+  <meta property="og:type" content="website">
   <meta property="og:url" content="https://www.ibizaroleplayerlc.com/contacto/">
+  <meta property="og:image" content="https://www.ibizaroleplayerlc.com/img/portada-guardia-civil.webp">
   <meta property="og:site_name" content="Ibiza Roleplay">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
   <link rel="stylesheet" href="../assets/estilos.css">
 </head>
@@ -24,11 +26,12 @@
 
   <header class="barra">
     <div class="caja">
-      <a class="marca" href="../"><img src="../assets/logo.png" alt=""><span>Ibiza RP</span></a>
-      <nav class="enlaces" aria-label="Principal"><a href="../conocenos/">Conócenos</a><a href="../nuestro-roleplay/">Nuestro roleplay</a><a href="../desbaneos/">Desbaneos</a></nav>
-      <div class="derecha">
-        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a>
-        <details class="menu"><summary>Menú</summary><nav aria-label="Menú"><a href="../conocenos/">Conócenos</a><a href="../nuestro-roleplay/">Nuestro roleplay</a><a href="../desbaneos/">Desbaneos</a><a href="../contacto/">Contacto</a></nav></details>
+      <a class="marca" href="../" aria-label="Ibiza RP, ir al inicio"><svg class="marca-sol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="sol" cx="16" cy="13.5" r="6.5"/><path class="ola" d="M3 21.5c2.2 0 2.2-1.6 4.3-1.6s2.2 1.6 4.3 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.3 1.6 2.2-1.6 4.3-1.6 2.2 1.6 4.4 1.6"/><path class="ola ola-2" d="M6 26.5c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4"/></svg><span>Ibiza RP</span></a>
+      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../desbaneos/">Desbaneos</a></li><li><a href="../contacto/" aria-current="page">Contacto</a></li></ul></nav>
+      <div class="barra-acciones">
+        <a class="boton boton-personaje" href="../tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
+        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
+        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
       </div>
     </div>
   </header>
@@ -36,37 +39,80 @@
   <main id="contenido">
     <div class="pagina-cab">
       <div class="caja">
-        <nav class="migas" aria-label="Migas de pan"><a href="../">Inicio</a><span aria-hidden="true">/</span><span>Contacto</span></nav>
+        <nav class="migas" aria-label="Migas de pan"><ol><li><a href="../">Inicio</a></li><li aria-current="page">Contacto</li></ol></nav>
         <h1><span>Contacto</span></h1>
-        <p class="sub">Cómo hablar con nosotros.</p>
+        <p class="sub">Cómo hablar con nosotros. Para dudas del día a día, lo más rápido es el Discord.</p>
       </div>
     </div>
-    <section>
+    <section aria-label="Formas de contacto">
       <div class="caja">
-        <div class="servicios">
-          <a class="servicio s-eco" href="mailto:ibizaroleplayerlc@gmail.com"><span class="tag">Correo</span><h3>Escríbenos</h3><p>ibizaroleplayerlc@gmail.com</p><span class="ir">Enviar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio s-consola" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><span class="tag">Comunidad</span><h3>Discord</h3><p>Lo más rápido para dudas del día a día.</p><span class="ir">Entrar <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio col-azul" href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer"><span class="tag">Redes</span><h3>TikTok</h3><p>@ibizaroleplayerlc</p><span class="ir">Seguir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio col-rojo" href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer"><span class="tag">Redes</span><h3>YouTube</h3><p>@IbizaRoleplay</p><span class="ir">Seguir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio col-rosa" href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer"><span class="tag">Redes</span><h3>Instagram</h3><p>@ibizaaroleplay</p><span class="ir">Seguir <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
-          <a class="servicio s-justicia" href="../desbaneos/"><span class="tag">Baneos</span><h3>Solicitud de desbaneo</h3><p>Si te han baneado, usa el formulario y lo revisamos.</p><span class="ir">Ir al formulario <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></span></a>
+        <div class="rejilla rejilla-3">
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg></span>
+            <span class="tarjeta-tag">Comunidad</span>
+            <h3>Discord</h3>
+            <p>Lo más rápido para dudas del día a día y para hablar con el staff.</p>
+            <a class="enlace-flecha" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7" /><rect x="2" y="4" width="20" height="16" rx="2" /></svg></span>
+            <span class="tarjeta-tag">Correo</span>
+            <h3>Escríbenos</h3>
+            <p>ibizaroleplayerlc@gmail.com</p>
+            <a class="enlace-flecha" href="mailto:ibizaroleplayerlc@gmail.com">Enviar un correo<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg></span>
+            <span class="tarjeta-tag">Baneos</span>
+            <h3>Solicitud de desbaneo</h3>
+            <p>Si te han baneado, usa el formulario y lo revisamos.</p>
+            <a class="enlace-flecha" href="../desbaneos/">Ir al formulario de desbaneo<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5" /><rect x="2" y="6" width="14" height="12" rx="2" /></svg></span>
+            <span class="tarjeta-tag">Redes</span>
+            <h3>TikTok</h3>
+            <p>@ibizaroleplayerlc</p>
+            <a class="enlace-flecha" href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">Seguir en TikTok<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 5a2 2 0 0 1 3.008-1.728l11.997 6.998a2 2 0 0 1 .003 3.458l-12 7A2 2 0 0 1 5 19z" /></svg></span>
+            <span class="tarjeta-tag">Redes</span>
+            <h3>YouTube</h3>
+            <p>@IbizaRoleplay</p>
+            <a class="enlace-flecha" href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">Ver el canal de YouTube<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
+          <article class="tarjeta tarjeta-enlace">
+            <span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13.997 4a2 2 0 0 1 1.76 1.05l.486.9A2 2 0 0 0 18.003 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h1.997a2 2 0 0 0 1.759-1.048l.489-.904A2 2 0 0 1 10.004 4z" /><circle cx="12" cy="13" r="3" /></svg></span>
+            <span class="tarjeta-tag">Redes</span>
+            <h3>Instagram</h3>
+            <p>@ibizaaroleplay</p>
+            <a class="enlace-flecha" href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Seguir en Instagram<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          </article>
         </div>
       </div>
     </section>
-</main>
+  </main>
 
   <footer>
     <div class="caja">
-      <div class="columnas">
-        <div><h4>Servidor</h4><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li></ul></div>
-        <div><h4>Ayuda</h4><ul><li><a href="../desbaneos/">Solicitud de desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></div>
-        <div><h4>Servicios del servidor</h4><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola</a></li></ul></div>
-        <div><h4>Comunidad</h4><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></div>
+      <div class="pie-columnas">
+        <div class="pie-marca">
+          <a class="marca" href="../"><svg class="marca-sol" viewBox="0 0 32 32" aria-hidden="true" focusable="false"><circle class="sol" cx="16" cy="13.5" r="6.5"/><path class="ola" d="M3 21.5c2.2 0 2.2-1.6 4.3-1.6s2.2 1.6 4.3 1.6 2.2-1.6 4.4-1.6 2.2 1.6 4.3 1.6 2.2-1.6 4.3-1.6 2.2 1.6 4.4 1.6"/><path class="ola ola-2" d="M6 26.5c2 0 2-1.4 4-1.4s2 1.4 4 1.4 2-1.4 4-1.4 2 1.4 4 1.4 2-1.4 4-1.4"/></svg><span>Ibiza RP</span></a>
+          <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
+        </div>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../tu-personaje/">Tu personaje</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
+        <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
       </div>
-      <p>© 2026 Ibiza Roleplay · Todos los derechos reservados.</p>
-      <p>Ibiza Roleplay es una comunidad independiente. No está afiliada, patrocinada ni respaldada por Roblox Corporation ni por los creadores de Emergency Response: Liberty County.</p>
+      <div class="pie-legal">
+        <p>© 2026 Ibiza Roleplay · Todos los derechos reservados.</p>
+        <p>Ibiza Roleplay es una comunidad independiente. No está afiliada, patrocinada ni respaldada por Roblox Corporation ni por los creadores de Emergency Response: Liberty County.</p>
+      </div>
     </div>
   </footer>
 
+  <script src="../assets/sitio.js" defer></script>
 </body>
 </html>
