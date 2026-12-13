@@ -404,3 +404,5 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 .dni-ejemplo { white-space: nowrap; }
 @media (max-width: 59.99rem) { .escena-sol { width: min(22rem, 95vw); transform: translate(-30%, -80%); } .escena { padding-top: 6rem; } }
 @media (max-width: 59.99rem) { .flotante-roblox { right: auto; left: 50%; bottom: -.5rem; transform: translateX(-50%); white-space: nowrap; } .escena { padding-bottom: 1.5rem; } }
+.marca-logo { width: 2.75rem; height: 2.75rem; object-fit: contain; }
+footer .marca-logo { width: 4rem; height: 4rem; }
