@@ -406,3 +406,7 @@ input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px
 @media (max-width: 59.99rem) { .flotante-roblox { right: auto; left: 50%; bottom: -.5rem; transform: translateX(-50%); white-space: nowrap; } .escena { padding-bottom: 1.5rem; } }
 .marca-logo { width: 2.75rem; height: 2.75rem; object-fit: contain; }
 footer .marca-logo { width: 4rem; height: 4rem; }
+@media (min-width: 40rem) and (max-width: 51.99rem) { .cuerpos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 52rem) { .cuerpos { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 72rem) { .cuerpos { grid-template-columns: repeat(4, 1fr); } }
+.cuerpo-texto p { margin-top: .35rem; color: var(--texto-2); font-size: .95rem; }
