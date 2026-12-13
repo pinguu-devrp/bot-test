@@ -258,3 +258,11 @@ section.caja-p > h2 { margin-bottom: 1rem; }
 .acceso-pie { display: grid; gap: .25rem; margin-top: .25rem; }
 .acceso-pie a { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; }
 .demo-aviso a { color: var(--turquesa); }
+.acceso[aria-busy="true"] .acceso-caja { visibility: hidden; }
+.acceso-nota.error .ico { color: var(--coral); }
+.acceso-pie button.enlace { min-height: 44px; border: 0; background: none; font: inherit; cursor: pointer; }
+.lateral-pie .cerrar-sesion { display: flex; align-items: center; gap: .6rem; width: 100%; min-height: 48px; padding: 0 .85rem; border: 0; border-radius: 12px; background: none; color: var(--texto-2); font: inherit; text-align: left; cursor: pointer; }
+.lateral-pie .cerrar-sesion:hover { color: var(--texto); background: var(--sup-1); }
+.cerrar-sesion-movil { display: grid; place-items: center; width: 44px; height: 44px; border: 1px solid var(--borde-2); border-radius: 12px; background: none; color: var(--texto-2); cursor: pointer; }
+@media (min-width: 60rem) { .cerrar-sesion-movil { display: none; } }
+.solo-discord code { font-family: var(--mono); color: var(--texto); }

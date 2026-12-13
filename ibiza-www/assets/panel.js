@@ -1,15 +1,16 @@
-/* Panel «Tu personaje» · PROTOTIPO con datos de ejemplo.
-   Todo pasa en el navegador: no hay inicio de sesión ni se guarda nada. El concesionario y las viviendas
-   salen del catálogo real (panel-catalogo.js); el personaje, sus bienes y sus movimientos son inventados.
+/* Panel «Tu personaje».
+   Sin ?demo: pide /api/personaje (cookie de sesión del inicio de sesión con Discord) y pinta los datos de verdad,
+   solo para leer: vender, comprar, pagar o transferir se hace con los comandos del Discord.
+   Con ?demo: prototipo con datos de ejemplo; todo pasa en el navegador y nada se guarda. El concesionario y las
+   viviendas salen del catálogo real (panel-catalogo.js).
    Los textos que escribe el usuario se pintan siempre con textContent (nunca innerHTML). */
 (function () {
   'use strict';
-  // Sin sesión: se queda la pantalla de No has iniciado sesión. La demostración solo se abre con ?demo.
-  if (!/(^|[?&])demo(=|&|$)/.test(location.search)) return;
-  document.getElementById('acceso').hidden = true;
-  document.querySelector('.demo-aviso').hidden = false;
-  document.querySelector('.shell').hidden = false;
-  document.querySelector('.saltar').setAttribute('href', '#contenido');
+  // Con ?demo: la demostración con datos de ejemplo. Sin él: el panel de verdad, con inicio de sesión con Discord.
+  var DEMO = /(^|[?&])demo(=|&|$)/.test(location.search);
+  // true cuando se pintan los datos de /api/personaje. Fase 1, solo lectura: las acciones se hacen en Discord.
+  var REAL = false;
+  var INVITACION = 'https://discord.gg/QFgEHgJyag';
 
   var ICONOS = {"arrow-left-right":"<path d=\"M8 3 4 7l4 4\" /><path d=\"M4 7h16\" /><path d=\"m16 21 4-4-4-4\" /><path d=\"M20 17H4\" />","arrow-right":"<path d=\"M5 12h14\" /><path d=\"m12 5 7 7-7 7\" />","banknote":"<rect width=\"20\" height=\"12\" x=\"2\" y=\"6\" rx=\"2\" /><circle cx=\"12\" cy=\"12\" r=\"2\" /><path d=\"M6 12h.01M18 12h.01\" />","briefcase-business":"<path d=\"M12 12h.01\" /><path d=\"M16 6V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2\" /><path d=\"M22 13a18.15 18.15 0 0 1-20 0\" /><rect width=\"20\" height=\"14\" x=\"2\" y=\"6\" rx=\"2\" />","building-2":"<path d=\"M10 12h4\" /><path d=\"M10 8h4\" /><path d=\"M14 21v-3a2 2 0 0 0-4 0v3\" /><path d=\"M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2\" /><path d=\"M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16\" />","car":"<path d=\"M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2\" /><circle cx=\"7\" cy=\"17\" r=\"2\" /><path d=\"M9 17h6\" /><circle cx=\"17\" cy=\"17\" r=\"2\" />","circle-check":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"m16 9-5.5 5.5L8 12\" />","history":"<path d=\"M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8\" /><path d=\"M3 3v5h5\" /><path d=\"M12 7v5l4 2\" />","house":"<path d=\"M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8\" /><path d=\"M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\" />","id-card":"<path d=\"M13 19a4 4 0 0 0-8 0\" /><path d=\"M16 10h2\" /><path d=\"M16 14h2\" /><circle cx=\"9\" cy=\"12\" r=\"3\" /><rect x=\"2\" y=\"5\" width=\"20\" height=\"14\" rx=\"2\" />","info":"<circle cx=\"12\" cy=\"12\" r=\"10\" /><path d=\"M12 16v-4\" /><path d=\"M12 8h.01\" />","key-round":"<path d=\"M2.586 17.414A2 2 0 0 0 2 18.828V21a1 1 0 0 0 1 1h3a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h1a1 1 0 0 0 1-1v-1a1 1 0 0 1 1-1h.172a2 2 0 0 0 1.414-.586l.814-.814a6.5 6.5 0 1 0-4-4z\" /><circle cx=\"16.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","landmark":"<path d=\"M10 18v-7\" /><path d=\"M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z\" /><path d=\"M14 18v-7\" /><path d=\"M18 18v-7\" /><path d=\"M3 22h18\" /><path d=\"M6 18v-7\" />","lock":"<rect width=\"18\" height=\"11\" x=\"3\" y=\"11\" rx=\"2\" ry=\"2\" /><path d=\"M7 11V7a5 5 0 0 1 10 0v4\" />","map-pin":"<path d=\"M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0\" /><circle cx=\"12\" cy=\"10\" r=\"3\" />","plus":"<path d=\"M5 12h14\" /><path d=\"M12 5v14\" />","receipt":"<path d=\"M12 17V7\" /><path d=\"M16 8h-6a2 2 0 0 0 0 4h4a2 2 0 0 1 0 4H8\" /><path d=\"M4 3a1 1 0 0 1 1-1 1.3 1.3 0 0 1 .7.2l.933.6a1.3 1.3 0 0 0 1.4 0l.934-.6a1.3 1.3 0 0 1 1.4 0l.933.6a1.3 1.3 0 0 0 1.4 0l.933-.6a1.3 1.3 0 0 1 1.4 0l.934.6a1.3 1.3 0 0 0 1.4 0l.933-.6A1.3 1.3 0 0 1 19 2a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1 1.3 1.3 0 0 1-.7-.2l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.934.6a1.3 1.3 0 0 1-1.4 0l-.933-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-1.4 0l-.934-.6a1.3 1.3 0 0 0-1.4 0l-.933.6a1.3 1.3 0 0 1-.7.2 1 1 0 0 1-1-1z\" />","search":"<path d=\"m21 21-4.34-4.34\" /><circle cx=\"11\" cy=\"11\" r=\"8\" />","shield-check":"<path d=\"M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z\" /><path d=\"m9 12 2 2 4-4\" />","shopping-cart":"<path d=\"m2.05 2.05 1.099-.028a1 1 0 0 1 1.008.815l2.69 14.347A1 1 0 0 0 7.83 18H18\" /><path d=\"M4.563 5h16.435a1 1 0 0 1 .981 1.204l-1.026 6.226A2 2 0 0 1 18.962 14H6.25\" /><circle cx=\"18\" cy=\"20\" r=\"2\" /><circle cx=\"8\" cy=\"20\" r=\"2\" />","sliders-horizontal":"<path d=\"M10 5H3\" /><path d=\"M12 19H3\" /><path d=\"M14 3v4\" /><path d=\"M16 17v4\" /><path d=\"M21 12h-9\" /><path d=\"M21 19h-5\" /><path d=\"M21 5h-7\" /><path d=\"M8 10v4\" /><path d=\"M8 12H3\" />","tag":"<path d=\"M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z\" /><circle cx=\"7.5\" cy=\"7.5\" r=\".5\" fill=\"currentColor\" />","trending-up":"<path d=\"M16 7h6v6\" /><path d=\"m22 7-8.5 8.5-5-5L2 17\" />","triangle-alert":"<path d=\"m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3\" /><path d=\"M12 9v4\" /><path d=\"M12 17h.01\" />","users":"<path d=\"M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2\" /><path d=\"M16 3.128a4 4 0 0 1 0 7.744\" /><path d=\"M22 21v-2a4 4 0 0 0-3-3.87\" /><circle cx=\"9\" cy=\"7\" r=\"4\" />","wallet":"<path d=\"M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1\" /><path d=\"M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4\" />","x":"<path d=\"M18 6 6 18\" /><path d=\"m6 6 12 12\" />"};
   var CAT = window.IBIZA_CATALOGO || { coches: [], casas: [] };
@@ -54,6 +55,12 @@
     if (Array.isArray(hijo)) { hijo.forEach(function (x) { anadir(el, x); }); return; }
     el.appendChild(typeof hijo === 'string' || typeof hijo === 'number' ? document.createTextNode(String(hijo)) : hijo);
   }
+  /* Línea al lado de una acción desactivada en el panel de verdad: qué comando del Discord lo hace. */
+  function soloDiscord(id, texto, comando) {
+    return h('p.motivo.solo-discord', { id: id }, ico('info', 'ico-s'), h('span', null, texto, comando ? [' ', h('code', { texto: comando }), ' en el Discord.'] : null));
+  }
+  var NOMBRE_CUENTA = { efectivo: 'Efectivo', banco: 'Banco', empresa: 'Empresa', equipo: 'Equipo' };
+  function documento(p) { return (p.tipoDocumento || 'DNI') + ' ' + p.dni; }
   function boton(texto, opts) {
     opts = opts || {};
     return h('button.boton' + (opts.clase ? '.' + opts.clase.split(' ').join('.') : ''), { type: opts.tipo || 'button', onclick: opts.click, disabled: opts.desactivado, 'aria-describedby': opts.describe }, opts.icono ? ico(opts.icono, 'ico-s') : null, texto);
@@ -225,7 +232,7 @@
     }
     contenido.replaceChildren(SECCIONES[actual].pintar());
   }
-  window.addEventListener('hashchange', function () { ir(location.hash.slice(1), true); });
+  window.addEventListener('hashchange', function () { if (DEMO || REAL) ir(location.hash.slice(1), true); });
 
   /* ---------- Resumen ---------- */
   function metrica(icono, nombre, valor, nota, clase) {
@@ -237,8 +244,8 @@
     return h('ul.movs', null, lista.map(function (m) {
       return h('li.mov', null,
         h('span.mov-ico' + (m.importe > 0 ? '.entrada' : ''), null, ico(ICONO_MOV[m.tipo] || 'receipt')),
-        h('div', null, h('div.mov-concepto', { texto: m.concepto }), h('div.mov-meta', null, h('time', { datetime: m.fecha, texto: fecha(m.fecha) }), h('span', { texto: m.cuenta === 'efectivo' ? 'Efectivo' : 'Banco' }), h('span.mov-id', { texto: m.op }))),
-        h('div.mov-importe' + (m.importe > 0 ? '.mas' : m.importe < 0 ? '.menos' : ''), null, m.importe ? euros(m.importe, true) : '0 €', conSaldo ? h('span.mov-saldo', { texto: 'Saldo: ' + euros(m.saldoTras) }) : null));
+        h('div', null, h('div.mov-concepto', { texto: m.concepto }), h('div.mov-meta', null, h('time', { datetime: m.fecha, texto: fecha(m.fecha) }), h('span', { texto: NOMBRE_CUENTA[m.cuenta] || 'Banco' }), h('span.mov-id', { texto: m.op }))),
+        h('div.mov-importe' + (m.importe > 0 ? '.mas' : m.importe < 0 ? '.menos' : ''), null, m.importe ? euros(m.importe, true) : '0 €', conSaldo && m.saldoTras != null ? h('span.mov-saldo', { texto: 'Saldo: ' + euros(m.saldoTras) }) : null));
     }));
   }
   function estadoVacio(icono, tituloV, texto, accion) {
@@ -252,8 +259,8 @@
     raiz.appendChild(h('div.caja-p.ficha', null,
       h('span.avatar-ini', { 'aria-hidden': 'true', texto: p.ini }),
       h('div', null, h('h2', { texto: p.nombre }), h('div.ficha-datos', null,
-        h('span', null, ico('id-card', 'ico-s'), h('span.mov-id', { texto: 'DNI ' + p.dni })),
-        h('span', null, ico('briefcase-business', 'ico-s'), p.trabajo),
+        h('span', null, ico('id-card', 'ico-s'), h('span.mov-id', { texto: documento(p) })),
+        h('span', null, ico('briefcase-business', 'ico-s'), p.trabajo || 'Sin trabajo con sueldo'),
         p.roblox ? h('span.ok', null, ico('shield-check', 'ico-s'), 'Roblox vinculado') : null))));
     raiz.appendChild(h('div.metricas', null,
       metrica('wallet', 'Efectivo', euros(E.efectivo)),
@@ -294,15 +301,16 @@
         h('div', null, h('h3', { id: 'veh-' + v.id, texto: v.modelo }), h('p.bien-sub', { texto: v.gama })),
         h('dl', null, h('div', null, h('dt', { texto: 'Valor' }), h('dd', { texto: euros(v.valor) })), h('div', null, h('dt', { texto: 'Tuyo desde' }), h('dd', { texto: dia(v.desde) }))),
         bloqueado ? h('p.motivo', { id: idMotivo }, ico('info', 'ico-s'), h('span', { texto: 'Lo compraste con un descuento de donador del ' + v.descuento + ' %: no se puede vender hasta el ' + dia(v.bloqueo) + '.' })) : null,
+        REAL ? soloDiscord('dc-' + v.id, 'Se vende o se traspasa con', '/vender-coche') : null,
         h('div.bien-acciones', null,
-          boton('Vender', { icono: 'tag', desactivado: bloqueado, describe: bloqueado ? idMotivo : null, click: function () {
+          boton('Vender', { icono: 'tag', desactivado: bloqueado || REAL, describe: REAL ? 'dc-' + v.id : bloqueado ? idMotivo : null, click: function () {
             confirmarVenta(v.modelo + ' (' + placa(v.matricula) + ')', v.valor, function (recibes) {
               E.vehiculos = E.vehiculos.filter(function (x) { return x !== v; });
               registrar('venta', 'Venta de ' + v.modelo + ' (' + placa(v.matricula) + ')', recibes, 'banco');
               pintar(); avisar('Has vendido el ' + v.modelo + '. Te han entrado ' + euros(recibes) + ' en el banco.');
             });
           } }),
-          boton('Transferir', { icono: 'arrow-left-right', click: function () { transferirBien('el ' + v.modelo + ' (' + placa(v.matricula) + ')', function (dni) {
+          boton('Transferir', { icono: 'arrow-left-right', desactivado: REAL, describe: REAL ? 'dc-' + v.id : null, click: function () { transferirBien('el ' + v.modelo + ' (' + placa(v.matricula) + ')', function (dni) {
             E.vehiculos = E.vehiculos.filter(function (x) { return x !== v; });
             registrar('transferencia', 'Traspaso de ' + v.modelo + ' (' + placa(v.matricula) + ') al DNI ' + dni, 0, 'banco');
             pintar(); avisar('Has traspasado el ' + v.modelo + ' al DNI ' + dni + '.');
@@ -350,12 +358,12 @@
         lista.appendChild(h('li.producto', null,
           h('div', null, h('div.producto-nombre', { texto: c.modelo }), h('div.producto-meta', { texto: c.gama + (falta > 0 ? ' · Te faltan ' + euros(falta) : '') })),
           h('div.producto-precio', { texto: euros(c.precio) }),
-          boton('Comprar', { clase: 'boton-s', desactivado: falta > 0, click: function () { comprarCoche(c); } })));
+          boton('Comprar', { clase: 'boton-s', desactivado: REAL || falta > 0, click: function () { comprarCoche(c); } })));
       });
     }
     [sPrecio, sMarca, sGama].forEach(function (s) { s.addEventListener('change', filtrar); });
     filtrar();
-    abrirModal({ ancho: true, titulo: 'Concesionario', descripcion: 'Catálogo real del servidor. Se paga desde tu cuenta del banco.', cuerpo: [
+    abrirModal({ ancho: true, titulo: 'Concesionario', descripcion: REAL ? 'Catálogo real del servidor. Desde aquí solo se mira: el coche se compra con /comprar-coche en el Discord.' : 'Catálogo real del servidor. Se paga desde tu cuenta del banco.', cuerpo: [
       h('div.filtros', null, h('label', { for: 'f-precio' }, 'Precio', sPrecio), h('label', { for: 'f-marca' }, 'Marca', sMarca), h('label', { for: 'f-gama' }, 'Gama', sGama)), contador, lista] });
     sPrecio.focus();
   }
@@ -385,19 +393,20 @@
         : p.modo === 'enAlquiler' ? [['Valor', euros(p.valor)], ['Cobras cada semana', euros(p.precioAlquiler)]]
         : [['Valor', euros(p.valor)], ['Tuya desde', dia(p.desde)]];
       var acciones = p.modo === 'alquilada'
-        ? [boton('Dejar el alquiler', { icono: 'x', click: function () { dejarAlquiler(p); } })]
-        : [boton('Vender', { icono: 'tag', click: function () {
+        ? [boton('Dejar el alquiler', { icono: 'x', desactivado: REAL, click: function () { dejarAlquiler(p); } })]
+        : [boton('Vender', { icono: 'tag', desactivado: REAL, click: function () {
             confirmarVenta(nombreCasa(p) + ' de ' + p.zona, p.valor, function (recibes) {
               E.propiedades = E.propiedades.filter(function (x) { return x !== p; });
               registrar('venta', 'Venta de la ' + nombreCasa(p).toLowerCase() + ' · ' + p.zona, recibes, 'banco');
               pintar(); avisar('Has vendido la ' + nombreCasa(p).toLowerCase() + '. Te han entrado ' + euros(recibes) + ' en el banco.');
             });
           } }),
-          p.modo === 'enAlquiler' ? boton('Quitar del alquiler', { icono: 'x', click: function () { p.modo = 'comprada'; pintar(); avisar('La ' + nombreCasa(p).toLowerCase() + ' ya no está en alquiler.'); } }) : boton('Alquilar', { icono: 'key-round', click: function () { ponerEnAlquiler(p); } })];
+          p.modo === 'enAlquiler' ? boton('Quitar del alquiler', { icono: 'x', desactivado: REAL, click: function () { p.modo = 'comprada'; pintar(); avisar('La ' + nombreCasa(p).toLowerCase() + ' ya no está en alquiler.'); } }) : boton('Alquilar', { icono: 'key-round', desactivado: REAL, click: function () { ponerEnAlquiler(p); } })];
       rej.appendChild(h('article.bien', { 'aria-labelledby': 'casa-' + p.id },
         h('div.bien-cab', null, h('span.tarjeta-icono', null, ico('house')), estado),
         h('div', null, h('h3', { id: 'casa-' + p.id, texto: nombreCasa(p) }), h('p.bien-sub', null, ico('map-pin', 'ico-s'), ' ' + p.zona + ' · ' + TAM[p.tam])),
         h('dl', null, datos.map(function (d) { return h('div', null, h('dt', { texto: d[0] }), h('dd', { texto: d[1] })); })),
+        REAL ? (p.modo === 'alquilada' ? soloDiscord('dc-' + p.id, 'El alquiler se cobra solo cada semana de tu cuenta del banco.', null) : soloDiscord('dc-' + p.id, 'Se pone a la venta o en alquiler con', '/gestionar-vivienda')) : null,
         h('div.bien-acciones', null, acciones)));
     });
     rej.appendChild(h('button.vacia', { type: 'button', onclick: abrirInmobiliaria }, h('span.tarjeta-icono', null, ico('plus')), h('strong', { texto: 'Comprar vivienda' }), h('span', { texto: CAT.casas.length + ' viviendas en 5 zonas de la isla, para comprar o alquilar.' })));
@@ -436,7 +445,7 @@
     var lista = h('ul.lista-tienda');
     function filtrar() {
       var res = casas.filter(function (c) { return (!sZona.value || c.zona === sZona.value) && (!sTam.value || c.tam === sTam.value); });
-      contador.textContent = res.length + (res.length === 1 ? ' vivienda' : ' viviendas') + ' · en el prototipo todas aparecen libres';
+      contador.textContent = res.length + (res.length === 1 ? ' vivienda' : ' viviendas') + (REAL ? ' · la disponibilidad real se ve con /solicitar-vivienda' : ' · en el prototipo todas aparecen libres');
       lista.replaceChildren();
       res.forEach(function (c) {
         var falta = c.precio - E.banco;
@@ -444,13 +453,13 @@
           h('div', null, h('div.producto-nombre', { texto: 'Vivienda n.º ' + c.numero + ' · ' + c.zona }), h('div.producto-meta', { texto: TAM[c.tam] + ' · Alquiler ' + euros(c.semana) + '/semana' + (falta > 0 ? ' · Para comprar te faltan ' + euros(falta) : '') })),
           h('div.producto-precio', { texto: euros(c.precio) }),
           h('div.bien-acciones', null,
-            boton('Alquilar', { clase: 'boton-s', desactivado: c.semana > E.banco, click: function () { contratarCasa(c, 'alquilada'); } }),
-            boton('Comprar', { clase: 'boton-s boton-principal', desactivado: falta > 0, click: function () { contratarCasa(c, 'comprada'); } }))));
+            boton('Alquilar', { clase: 'boton-s', desactivado: REAL || c.semana > E.banco, click: function () { contratarCasa(c, 'alquilada'); } }),
+            boton('Comprar', { clase: 'boton-s boton-principal', desactivado: REAL || falta > 0, click: function () { contratarCasa(c, 'comprada'); } }))));
       });
     }
     [sZona, sTam].forEach(function (s) { s.addEventListener('change', filtrar); });
     filtrar();
-    abrirModal({ ancho: true, titulo: 'Viviendas', descripcion: 'Precios oficiales de CaixaBalear. Se paga desde tu cuenta del banco.', cuerpo: [h('div.filtros', null, h('label', { for: 'f-zona' }, 'Zona', sZona), h('label', { for: 'f-tam' }, 'Tamaño', sTam)), contador, lista] });
+    abrirModal({ ancho: true, titulo: 'Viviendas', descripcion: REAL ? 'Precios oficiales de CaixaBalear. Desde aquí solo se mira: se compra o se alquila con /solicitar-vivienda en el Discord.' : 'Precios oficiales de CaixaBalear. Se paga desde tu cuenta del banco.', cuerpo: [h('div.filtros', null, h('label', { for: 'f-zona' }, 'Zona', sZona), h('label', { for: 'f-tam' }, 'Tamaño', sTam)), contador, lista] });
     sZona.focus();
   }
   function contratarCasa(c, modo) {
@@ -466,29 +475,32 @@
   }
 
   /* ---------- Empresa ---------- */
+  function sinDatos(id, tituloS, texto) {
+    return h('section.bloque', { 'aria-labelledby': id }, h('div.bloque-cab', null, h('h2', { id: id, texto: tituloS })), h('p.bien-sub', { texto: texto }));
+  }
   function pintarEmpresa() {
     var f = document.createDocumentFragment();
     var e = E.empresa;
     if (!e) {
-      f.appendChild(estadoVacio('building-2', 'Todavía no tienes empresa', 'Monta tu negocio en la isla: un bar, un taller, una tienda… Con una empresa puedes contratar empleados, llevar stock y firmar contratos.', boton('Crear empresa', { clase: 'boton-principal', icono: 'plus', click: function () { avisar('En el servidor se crea con /crear-empresa en Discord. Este botón la abrirá desde aquí.'); } })));
+      f.appendChild(estadoVacio('building-2', 'Todavía no tienes empresa', 'Monta tu negocio en la isla: un bar, un taller, una tienda… Con una empresa puedes contratar empleados, llevar stock y firmar contratos.', REAL ? soloDiscord('dc-empresa', 'Se crea con', '/crear-empresa') : boton('Crear empresa', { clase: 'boton-principal', icono: 'plus', click: function () { avisar('En el servidor se crea con /crear-empresa en Discord. Este botón la abrirá desde aquí.'); } })));
       return f;
     }
-    f.appendChild(h('div.caja-p.empresa-cab', null, h('div', null, h('h2', { texto: e.nombre }), h('p.bien-sub', { texto: e.tipo + ' · ' + e.empleados.length + ' empleados' })), boton('Gestionar empresa', { clase: 'boton-principal', icono: 'sliders-horizontal', click: function () { avisar('En el prototipo no abre nada. En el servidor esto es /empresa en Discord.'); } })));
+    f.appendChild(h('div.caja-p.empresa-cab', null, h('div', null, h('h2', { texto: e.nombre }), h('p.bien-sub', { texto: e.tipo + ' · ' + e.empleados.length + (e.empleados.length === 1 ? ' persona' : ' personas') + ' en plantilla' + (e.otras ? ' · tienes ' + e.otras + ' empresa' + (e.otras === 1 ? '' : 's') + ' más' : '') })), REAL ? soloDiscord('dc-empresa', 'Se gestiona con', '/empresa') : boton('Gestionar empresa', { clase: 'boton-principal', icono: 'sliders-horizontal', click: function () { avisar('En el prototipo no abre nada. En el servidor esto es /empresa en Discord.'); } })));
     f.appendChild(h('div.metricas', null,
       metrica('trending-up', 'Ingresos', euros(e.ingresos), 'Esta semana'),
-      metrica('receipt', 'Gastos', euros(e.gastos), 'Sueldos y proveedores'),
+      metrica('receipt', 'Gastos', euros(e.gastos), REAL ? 'Sueldos base de esta semana' : 'Sueldos y proveedores'),
       metrica('wallet', 'Caja de la empresa', euros(e.caja)),
       metrica('users', 'Empleados', String(e.empleados.length), e.empleados.reduce(function (s, x) { return s + x.horas; }, 0).toLocaleString('es-ES') + ' h fichadas esta semana')));
     f.appendChild(h('div.dos-col', null,
       h('section.bloque', { 'aria-labelledby': 'emp-t' }, h('div.bloque-cab', null, h('h2', { id: 'emp-t', texto: 'Empleados' })),
         h('div.tabla-envoltura', { tabindex: 0, role: 'region', 'aria-label': 'Tabla (desliza para ver más)' }, h('table.tabla', null, h('thead', null, h('tr', null, h('th', { scope: 'col', texto: 'Nombre' }), h('th', { scope: 'col', texto: 'Puesto' }), h('th.num', { scope: 'col', texto: 'Horas' }), h('th.num', { scope: 'col', texto: 'Sueldo/sem.' }))),
           h('tbody', null, e.empleados.map(function (x) { return h('tr', null, h('td', { texto: x.nombre }), h('td', { texto: x.puesto }), h('td.num', { texto: x.horas.toLocaleString('es-ES') + ' h' }), h('td.num', { texto: euros(x.sueldo) })); }))))),
-      h('section.bloque', { 'aria-labelledby': 'stock-t' }, h('div.bloque-cab', null, h('h2', { id: 'stock-t', texto: 'Stock' })),
+      !e.stock.length ? sinDatos('stock-t', 'Stock', 'El bot todavía no lleva el stock de las empresas.') : h('section.bloque', { 'aria-labelledby': 'stock-t' }, h('div.bloque-cab', null, h('h2', { id: 'stock-t', texto: 'Stock' })),
         h('div.caja-p.stock', null, e.stock.map(function (s) {
           var id = 'st-' + s.producto;
           return h('div.stock-fila', null, h('div', null, h('span', { id: id, texto: s.producto }), h('span', { texto: s.cantidad + ' de ' + s.max + (s.cantidad / s.max < .25 ? ' · reponer' : '') })), h('meter', { min: 0, max: s.max, low: s.max * .25, high: s.max * .5, optimum: s.max, value: s.cantidad, 'aria-labelledby': id }));
         })))));
-    f.appendChild(h('section.bloque', { 'aria-labelledby': 'con-t' }, h('div.bloque-cab', null, h('h2', { id: 'con-t', texto: 'Contratos' })),
+    f.appendChild(!e.contratos.length ? sinDatos('con-t', 'Contratos', 'El bot todavía no lleva contratos entre empresas.') : h('section.bloque', { 'aria-labelledby': 'con-t' }, h('div.bloque-cab', null, h('h2', { id: 'con-t', texto: 'Contratos' })),
       h('div.tabla-envoltura', { tabindex: 0, role: 'region', 'aria-label': 'Tabla (desliza para ver más)' }, h('table.tabla', null, h('thead', null, h('tr', null, h('th', { scope: 'col', texto: 'Con' }), h('th', { scope: 'col', texto: 'Qué' }), h('th.num', { scope: 'col', texto: 'Importe/sem.' }), h('th', { scope: 'col', texto: 'Hasta' }))),
         h('tbody', null, e.contratos.map(function (c) { return h('tr', null, h('td', { texto: c.con }), h('td', { texto: c.objeto }), h('td.num' + (c.importe > 0 ? '.mas' : '.menos'), { texto: euros(c.importe, true) }), h('td', { texto: dia(c.hasta) })); }))))));
     return f;
@@ -504,7 +516,7 @@
     f.appendChild(h('div.banco-grid', null,
       h('div.caja-p', null, h('div.saldo-grande', null, h('span', { texto: 'Saldo en CaixaBalear' }), h('strong', { texto: euros(E.banco) }), h('span', { texto: 'Efectivo encima: ' + euros(E.efectivo) })),
         facturasPendientes()),
-      h('section.caja-p', { 'aria-labelledby': 'tr-t' }, h('h2', { id: 'tr-t', texto: 'Transferir dinero' }), form)));
+      h('section.caja-p', { 'aria-labelledby': 'tr-t' }, h('h2', { id: 'tr-t', texto: 'Transferir dinero' }), REAL ? soloDiscord('dc-transferir', 'Se paga a otra persona, con tarjeta o en efectivo, con', '/pagar') : form)));
     f.appendChild(registroCompleto());
     return f;
   }
@@ -540,14 +552,15 @@
     if (!E.facturas.length) { cont.appendChild(h('p.bien-sub', { texto: 'No tienes nada pendiente de pagar. Cuando te llegue una factura o una multa, la verás aquí.' })); return h('div.bloque', null, cont); }
     cont.appendChild(h('div.movs', null, E.facturas.map(function (fa) {
       return h('div.factura', null,
-        h('div', null, h('div.mov-concepto', { texto: fa.concepto }), h('div.factura-meta', null, fa.emisor + ' · vence el ' + dia(fa.vence) + ' · ', h('span.mov-id', { texto: fa.id }))),
+        h('div', null, h('div.mov-concepto', { texto: fa.concepto }), h('div.factura-meta', null, fa.emisor + (fa.vence ? ' · vence el ' + dia(fa.vence) : '') + ' · ', h('span.mov-id', { texto: fa.id }))),
         h('div.mov-importe', { texto: euros(fa.importe) }),
-        h('div', null), boton('Pagar ' + euros(fa.importe), { clase: 'boton-s', desactivado: fa.importe > E.banco, click: function () {
+        h('div', null), boton('Pagar ' + euros(fa.importe), { clase: 'boton-s', desactivado: REAL || fa.importe > E.banco, describe: REAL ? 'dc-facturas' : null, click: function () {
           E.facturas = E.facturas.filter(function (x) { return x !== fa; });
           registrar('factura', 'Factura pagada · ' + fa.emisor + ' · ' + fa.concepto + ' (' + fa.id + ')', -fa.importe, 'banco');
           pintar(); avisar('Factura ' + fa.id + ' pagada.');
         } }));
     })));
+    if (REAL) cont.appendChild(soloDiscord('dc-facturas', 'Las facturas se aceptan desde el mensaje privado del bot y las multas se pagan con', '/pagar-multa'));
     return h('div.bloque', null, cont);
   }
   function registroCompleto() {
@@ -583,9 +596,74 @@
   function pintarPerfil() {
     document.getElementById('perfil-ini').textContent = E.personaje.ini;
     document.getElementById('perfil-nombre').textContent = E.personaje.nombre;
-    document.getElementById('perfil-dni').textContent = 'DNI ' + E.personaje.dni;
+    document.getElementById('perfil-dni').textContent = documento(E.personaje);
   }
+  function mostrarPanel() {
+    document.getElementById('acceso').hidden = true;
+    document.querySelector('.shell').hidden = false;
+    document.querySelector('.saltar').setAttribute('href', '#contenido');
+    pintarPerfil();
+    ir(location.hash.slice(1), false);
+  }
+
+  /* ---------- Inicio de sesión (panel de verdad) ---------- */
+  function cerrarSesion() {
+    var volver = function () { location.replace(location.pathname); };
+    fetch('/auth/salir', { method: 'POST', credentials: 'same-origin' }).then(volver, volver);
+  }
+  function iniciarSesion() {
+    var acceso = document.getElementById('acceso');
+    var entrar = document.getElementById('entrar-discord');
+    var nota = document.getElementById('acceso-nota');
+    var notaTexto = document.getElementById('acceso-nota-texto');
+    var fallo = /(^|[?&])error=login(&|$)/.test(location.search);
+    if (fallo) history.replaceState(null, '', location.pathname + location.hash);
+    function listo() { acceso.removeAttribute('aria-busy'); }
+    function activar(href, nueva) {
+      entrar.setAttribute('href', href);
+      entrar.removeAttribute('aria-disabled');
+      entrar.removeAttribute('role');
+      if (nueva) { entrar.setAttribute('target', '_blank'); entrar.setAttribute('rel', 'noopener noreferrer'); }
+    }
+    function sinSesion() {
+      activar('/auth/discord');
+      if (fallo) { nota.classList.add('error'); notaTexto.textContent = 'No se ha podido iniciar sesión. Vuelve a intentarlo y, si sigue fallando, avisa al staff en el Discord.'; }
+      else nota.hidden = true;
+      listo();
+    }
+    function noDisponible() {
+      notaTexto.textContent = 'El inicio de sesión no está disponible ahora mismo. Prueba en un rato; mientras tanto, tu personaje se consulta con los comandos del Discord.';
+      listo();
+    }
+    function sinPersonaje() {
+      document.getElementById('acceso-t').textContent = 'Aún no tienes personaje';
+      document.getElementById('acceso-texto').textContent = 'Has iniciado sesión, pero todavía no tienes DNI. En el Discord, escribe /verificar para vincular tu cuenta de Roblox y después /crear-dni para crear tu personaje.';
+      document.getElementById('entrar-texto').textContent = 'Ir al Discord';
+      activar(INVITACION, true);
+      nota.hidden = true;
+      document.getElementById('acceso-demo').hidden = true;
+      document.getElementById('acceso-salir').hidden = false;
+      listo();
+    }
+    fetch('/api/personaje', { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) {
+      if (r.status === 401) return sinSesion();
+      if (!r.ok) return noDisponible();
+      return r.json().then(function (d) {
+        if (!d || !d.personaje) return sinPersonaje();
+        REAL = true;
+        E = d;
+        ['cerrar-sesion', 'cerrar-sesion-movil'].forEach(function (id) { document.getElementById(id).hidden = false; });
+        listo();
+        mostrarPanel();
+      });
+    }).catch(noDisponible);
+  }
+  ['cerrar-sesion', 'cerrar-sesion-movil', 'acceso-salir'].forEach(function (id) { document.getElementById(id).addEventListener('click', cerrarSesion); });
+
   document.documentElement.classList.remove('sin-js');
-  pintarPerfil();
-  ir(location.hash.slice(1), false);
+  if (DEMO) {
+    document.getElementById('acceso').removeAttribute('aria-busy');
+    document.querySelector('.demo-aviso').hidden = false;
+    mostrarPanel();
+  } else iniciarSesion();
 })();
