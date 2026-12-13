@@ -566,11 +566,12 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 }
 
 /* Datos de la isla (Conócenos). */
-.isla-datos { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; grid-template-columns: repeat(2, 1fr); }
+.isla-datos { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 40rem) { .isla-datos { grid-template-columns: repeat(3, 1fr); } }
 .isla-datos li { display: flex; flex-direction: column; gap: .35rem; padding: 1.5rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sup-1); }
 .isla-datos strong { font-family: var(--titulo); font-size: clamp(2.4rem, 9vw, 3.6rem); font-weight: 800; line-height: 1; letter-spacing: -.04em; color: var(--coral); font-variant-numeric: tabular-nums; }
 .isla-datos span { color: var(--texto-2); }
-@media (min-width: 62rem) { .isla-datos { grid-template-columns: repeat(4, 1fr); } }
+@media (min-width: 62rem) { .isla-datos { grid-template-columns: repeat(3, 1fr); } }
 
 /* ---------- Ideas de web de producto (portfolio de referencia, 13-dic-2026) ---------- */
 /* Aviso de novedad, fino y centrado, como el de una tienda. */
