@@ -627,3 +627,19 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 .semana-cifras li { display: flex; flex-direction: column; gap: .4rem; padding: 1.4rem 1.2rem; border: 1px solid var(--borde); border-radius: var(--radio); background: radial-gradient(120% 100% at 0% 0%, var(--coral-suave), transparent 60%), var(--sup-1); }
 .semana-cifras strong { font-family: var(--titulo); font-size: clamp(2.2rem, 7vw, 3rem); font-weight: 750; letter-spacing: -.03em; line-height: 1; font-variant-numeric: tabular-nums; }
 .semana-cifras span { color: var(--texto-2); font-size: .92rem; }
+
+/* Guía «Tu primer día»: pasos alternos con su captura (o un marco con el comando mientras no la hay). */
+.guia { display: grid; gap: 3.5rem; margin: 0; padding: 0; list-style: none; }
+.guia-paso { display: grid; gap: 1.5rem; align-items: center; }
+@media (min-width: 56rem) { .guia-paso { grid-template-columns: 1fr 1fr; gap: 3rem; } .guia-paso:nth-child(even) .guia-texto { order: 2; } }
+.guia-texto h2 { margin: 0 0 .75rem; font-size: clamp(1.5rem, 4vw, 2rem); }
+.guia-texto p, .guia-texto li { color: var(--texto-2); }
+.guia-texto ul { padding-left: 1.2rem; }
+.guia-texto .chip { display: inline-block; margin-top: .5rem; font-size: .95rem; padding: .4rem .75rem; }
+.guia-captura { margin: 0; }
+.guia-captura img { display: block; width: 100%; height: auto; border: 1px solid var(--borde-2); border-radius: var(--radio); box-shadow: var(--sombra-alta); }
+.guia-marco { display: grid; place-content: center; gap: .6rem; aspect-ratio: 16 / 10; padding: 1.5rem; border: 1px solid var(--borde); border-radius: var(--radio); background: radial-gradient(90% 80% at 30% 20%, var(--coral-suave), transparent 65%), radial-gradient(80% 70% at 80% 90%, var(--turquesa-suave), transparent 60%), var(--sup-1); text-align: center; box-shadow: var(--sombra); }
+.guia-marco-cmd { font-family: var(--mono); font-size: clamp(1.4rem, 4vw, 2rem); font-weight: 600; color: var(--texto); }
+.guia-marco-txt { font-size: .9rem; letter-spacing: .08em; text-transform: uppercase; color: var(--texto-3); }
+.guia-enlaces { display: flex; flex-wrap: wrap; gap: .5rem; }
+.unirse-guia { margin: 1.5rem 0 0; }
