@@ -212,4 +212,35 @@
       });
     });
   }
+
+  // «Esta semana en Ibiza»: recuentos de /api/semana. Si no hay datos, el bloque sigue oculto.
+  var semana = document.querySelector('[data-semana]');
+  if (semana && window.fetch) {
+    fetch(semana.getAttribute('data-semana'), { credentials: 'omit', headers: { Accept: 'application/json' } })
+      .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); })
+      .then(function (j) {
+        if (!j || j.ok !== true) return;
+        var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        var miles = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
+        semana.hidden = false;
+        Array.prototype.forEach.call(semana.querySelectorAll('[data-semana-dato]'), function (el) {
+          var fin = Number(j[el.getAttribute('data-semana-dato')]);
+          if (!isFinite(fin) || fin < 0) fin = 0;
+          fin = Math.floor(fin);
+          if (quieto || fin === 0 || !('IntersectionObserver' in window)) { el.textContent = miles(fin); return; }
+          var vista = new IntersectionObserver(function (e) {
+            if (!e[0].isIntersecting) return;
+            vista.disconnect();
+            var t0 = performance.now();
+            (function paso(t) {
+              var p = Math.min(1, (t - t0) / 900);
+              el.textContent = miles(Math.round(fin * (1 - Math.pow(1 - p, 3))));
+              if (p < 1) requestAnimationFrame(paso);
+            })(t0);
+          });
+          vista.observe(el);
+        });
+      })
+      .catch(function () {});
+  }
 })();
