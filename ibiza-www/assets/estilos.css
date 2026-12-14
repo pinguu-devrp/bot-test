@@ -588,3 +588,32 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 @media (prefers-reduced-motion: no-preference) { .ibiza-core-glow { animation: ibiza-pulso 4.5s ease-in-out infinite; } }
 @media (prefers-reduced-motion: reduce) { .ibiza-logo-frame { transition: none; } .ibiza-logo-frame:hover { transform: none; } }
 @keyframes ibiza-pulso { 0%, 100% { transform: scale(.97); opacity: .9; } 50% { transform: scale(1.03); opacity: 1; } }
+
+/* Concesionario y viviendas: filtros, rejilla de tarjetas y estado de cada casa. */
+.cat-filtros { display: grid; gap: .9rem; margin: 2rem 0 1rem; padding: 1.1rem; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sup-1); }
+@media (min-width: 48rem) { .cat-filtros { grid-template-columns: 2fr 1fr 1fr; align-items: end; } .cat-filtros .cat-check { grid-column: 1 / -1; } }
+.cat-filtros label { display: grid; gap: .4rem; font-size: .88rem; font-weight: 600; color: var(--texto-2); }
+.cat-filtros input[type="search"], .cat-filtros select { width: 100%; min-height: 44px; padding: .6rem .8rem; border: 1px solid var(--borde-2); border-radius: var(--radio-s); background: var(--fondo); color: var(--texto); font: inherit; font-weight: 400; }
+.cat-filtros input[type="search"]:focus-visible, .cat-filtros select:focus-visible { outline: 2px solid var(--coral); outline-offset: 2px; }
+.cat-filtros .cat-check { display: flex; align-items: center; gap: .6rem; font-weight: 400; min-height: 44px; }
+.cat-filtros .cat-check input { width: 1.15rem; height: 1.15rem; min-height: 0; padding: 0; accent-color: var(--coral); }
+.cat-resumen { margin: 0 0 1.5rem; color: var(--texto-3); font-size: .9rem; }
+.cat-grupo + .cat-grupo { margin-top: 2.5rem; }
+.cat-grupo-titulo { margin: 0 0 1rem; font-size: 1.15rem; }
+.cat-rejilla { display: grid; grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr)); gap: .75rem; margin: 0; padding: 0; list-style: none; }
+.cat-tarjeta { display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--borde); border-radius: var(--radio); background: var(--sup-1); box-shadow: var(--sombra); transition: transform .25s cubic-bezier(.2, .7, .2, 1), border-color .2s; }
+.cat-tarjeta:hover { transform: translateY(-3px); border-color: rgba(255, 138, 91, .45); }
+.cat-media { position: relative; display: grid; place-items: center; aspect-ratio: 16 / 9; background: radial-gradient(120% 90% at 50% 100%, var(--coral-suave), transparent 70%), var(--sup-2); color: var(--texto-3); }
+.cat-media .ico { width: 3rem; height: 3rem; stroke-width: 1.2; }
+.cat-media img { width: 100%; height: 100%; object-fit: cover; }
+.cat-numero { position: absolute; top: .7rem; left: .8rem; font-family: var(--mono); font-size: .8rem; color: var(--texto-2); }
+.cat-cuerpo { display: grid; gap: .3rem; padding: 1rem 1.1rem 1.15rem; }
+.cat-cuerpo h3 { margin: 0; font-size: 1.05rem; line-height: 1.25; }
+.cat-precio { margin: .3rem 0 0; font-family: var(--titulo); font-size: 1.25rem; font-weight: 700; color: var(--coral); }
+.cat-alquiler, .cat-zona { margin: 0; color: var(--texto-2); font-size: .9rem; }
+.cat-estado { justify-self: start; padding: .2rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 600; letter-spacing: .04em; background: var(--sup-3); color: var(--texto-2); }
+.cat-estado-libre { background: var(--turquesa-suave); color: var(--turquesa); }
+.cat-estado-en-venta, .cat-estado-se-alquila { background: var(--coral-suave); color: var(--coral); }
+.cat-vacio { padding: 2rem 1rem; text-align: center; color: var(--texto-2); }
+@media (prefers-reduced-motion: reduce) { .cat-tarjeta { transition: none; } .cat-tarjeta:hover { transform: none; } }
+@media (min-width: 48rem) { .cat-rejilla { grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr)); gap: 1rem; } }
