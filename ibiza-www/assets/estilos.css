@@ -789,6 +789,12 @@ h1 span:not(.oculto) { color: inherit; }
 .semana-jugadores[hidden] { display: none; }
 
 /* Normas: resumen por bloques, cada norma con su título y una frase. */
+.sin-js .normas-buscar { display: none; }
+.normas-buscar { display: grid; gap: .45rem; max-width: 28rem; margin-bottom: 2.5rem; }
+.normas-buscar label { font-weight: 600; font-size: .95rem; color: var(--texto); }
+.normas-buscar input { background: var(--sup-1); }
+.normas-vacio { padding: 1.25rem 0; color: var(--texto-2); border-top: 1px solid var(--borde); border-bottom: 1px solid var(--borde); max-width: 44rem; }
+.normas-vacio[hidden], .normas-grupo[hidden], .normas-lista li[hidden], .zonas-seguras[hidden] { display: none; }
 .normas-lista { display: grid; gap: 0; margin: 1.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--borde); }
 @media (min-width: 52rem) { .normas-lista { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
 .normas-lista li { padding: 1rem 0; border-bottom: 1px solid var(--borde); }
@@ -801,7 +807,7 @@ h1 span:not(.oculto) { color: inherit; }
 .normas-lista li:target { background: var(--coral-suave); border-bottom-color: var(--coral); padding-left: .85rem; padding-right: .85rem; border-radius: var(--radio-s); }
 .normas-lista p { margin: .3rem 0 0; color: var(--texto-2); line-height: 1.55; }
 .normas-grupo { max-width: none; }
-.normas-grupo:first-child { margin-top: 0; }
+.normas-grupo:first-child, .normas-buscar + .normas-grupo { margin-top: 0; }
 .normas-pie { margin-top: 3rem; color: var(--texto-2); max-width: 44rem; }
 
 /* Normas: mapa de zonas seguras (rectángulos a rayas verdes sobre el mapa de la isla). Coordenadas del mapa del CAD: left = (x − 600) / 4100, top = (z − 200) / 4450. */

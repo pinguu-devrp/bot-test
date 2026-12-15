@@ -22,7 +22,7 @@
   <link rel="preload" href="../assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261216d">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261216e">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -49,6 +49,10 @@
     </div>
     <section aria-label="Normas del servidor">
       <div class="caja">
+        <div class="normas-buscar">
+          <label for="normas-buscar">Buscar en las normas</label>
+          <input id="normas-buscar" type="search" placeholder="Micrófono, metagaming, atraco, Can Misses…" autocomplete="off">
+        </div>
         <div class="normas-grupo">
           <h2 id="basico">Lo básico</h2>
           <ul class="normas-lista">
@@ -140,6 +144,7 @@
             <li id="reportes"><div class="norma-cab"><strong>Reportes por ticket y con pruebas</strong><a class="norma-ancla" href="#reportes" aria-label="Enlace a la norma: Reportes por ticket y con pruebas">#</a></div><p>Con foto o vídeo y diciendo la verdad. No escribas por privado al staff.</p></li>
           </ul>
         </div>
+        <p class="normas-vacio" id="normas-vacio" hidden>Ninguna norma habla de eso.</p>
         <p class="normas-pie">Esto es un resumen. Manda la <a href="https://docs.google.com/document/d/1o6p6g7M9TRM-ZaNXOXOZCGmTbRbVwdYzcsHLzKl2L2s/edit?usp=sharing" rel="noopener">normativa completa</a>, y no conocerla no te libra de cumplirla.</p>
       </div>
     </section>
@@ -164,6 +169,6 @@
     </div>
   </footer>
 
-  <script src="../assets/sitio.js?v=20261216d" defer></script>
+  <script src="../assets/sitio.js?v=20261216e" defer></script>
 </body>
 </html>

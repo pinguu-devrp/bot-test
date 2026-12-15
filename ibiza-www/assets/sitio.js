@@ -332,4 +332,80 @@
       });
     });
   }
+
+  /* Normas: filtro de texto en vivo, sin distinguir tildes ni mayúsculas. Solo se activa si existe el campo. */
+  var campoNormas = document.getElementById('normas-buscar');
+  if (campoNormas) (function () {
+    var sinTildes = function (s) {
+      var t = String(s || '').toLowerCase();
+      return t.normalize ? t.normalize('NFD').replace(/[\u0300-\u036f]/g, '') : t;
+    };
+    var vacioNormas = document.getElementById('normas-vacio');
+    var zonasNormas = document.getElementById('zonas-seguras');
+    var gruposNormas = Array.prototype.slice.call(document.querySelectorAll('.normas-grupo')).map(function (grupo) {
+      var h2 = grupo.querySelector('h2');
+      var intro = grupo.querySelector(':scope > p');
+      var textoCab = sinTildes((h2 ? h2.textContent + ' ' + h2.id : '') + ' ' + (intro ? intro.textContent : ''));
+      var items = Array.prototype.slice.call(grupo.querySelectorAll('.normas-lista > li')).map(function (li) {
+        return { el: li, texto: sinTildes(li.textContent + ' ' + (li.id || '')) };
+      });
+      return { el: grupo, texto: textoCab, items: items };
+    });
+    var textoZonas = zonasNormas ? sinTildes(zonasNormas.textContent + ' zonas-seguras') : '';
+
+    function contieneTodo(texto, palabras) {
+      for (var i = 0; i < palabras.length; i++) {
+        if (texto.indexOf(palabras[i]) === -1) return false;
+      }
+      return true;
+    }
+
+    function filtrarNormas() {
+      var limpio = sinTildes(campoNormas.value).trim();
+      var palabras = limpio ? limpio.split(/\s+/).filter(Boolean) : [];
+      if (!palabras.length) {
+        gruposNormas.forEach(function (g) {
+          g.el.hidden = false;
+          g.items.forEach(function (it) { it.el.hidden = false; });
+        });
+        if (zonasNormas) zonasNormas.hidden = false;
+        if (vacioNormas) vacioNormas.hidden = true;
+        return;
+      }
+      var encontradas = 0;
+      gruposNormas.forEach(function (g) {
+        var grupoCoincide = contieneTodo(g.texto, palabras);
+        var visibles = 0;
+        g.items.forEach(function (it) {
+          var ok = grupoCoincide || contieneTodo(it.texto, palabras);
+          it.el.hidden = !ok;
+          if (ok) visibles += 1;
+        });
+        g.el.hidden = visibles === 0;
+        encontradas += visibles;
+      });
+      var verZonas = zonasNormas ? contieneTodo(textoZonas, palabras) : false;
+      if (zonasNormas) zonasNormas.hidden = !verZonas;
+      if (vacioNormas) vacioNormas.hidden = (encontradas > 0 || verZonas);
+    }
+
+    campoNormas.addEventListener('input', filtrarNormas);
+    campoNormas.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && campoNormas.value) {
+        e.preventDefault();
+        campoNormas.value = '';
+        filtrarNormas();
+      }
+    });
+    window.addEventListener('hashchange', function () {
+      var id = decodeURIComponent(location.hash.slice(1));
+      if (!id || !campoNormas.value) return;
+      var destino = document.getElementById(id);
+      if (destino && (destino.hidden || (destino.closest && destino.closest('[hidden]')))) {
+        campoNormas.value = '';
+        filtrarNormas();
+        destino.scrollIntoView();
+      }
+    });
+  })();
 })();

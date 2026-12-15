@@ -21,6 +21,7 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
 - Idea 7: descripción y JSON-LD con «ER:LC (Roblox)» y «español» (5215b44).
 - Idea 3 (estática): `/novedades/` con los cambios desde el 20-nov, enlace en el pie y en el sitemap (web 01a073a, bot 548dd56). Arreglado de paso un fallo que rompía el cierre del pie.
 - Idea 1: ya se cumplía; la portada no enseña nada si el bot no tiene dato, y la semana solo sale con pico > 0.
+- Tarea 1 (noche 16-dic): enlaces directos copiables «#» por norma en `/normas/` (`#microfono`, `#multicuentas`, `#metagaming`, `#dm-vdm`, `#robos-policia`, `#zonas-seguras-norma`…) (web 7280086, bot 34427aa).
 
 ## Siguiente
 1. Novedades: al cambiar algo para jugadores, añadir su línea arriba en `novedades/index.html` (fecha real del commit, solo lo que nota el jugador). Más adelante, tabla en Prisma servida por el bot.
