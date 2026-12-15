@@ -859,3 +859,8 @@ h1 span:not(.oculto) { color: inherit; }
   .tira li::before { background: linear-gradient(90deg, rgba(12, 27, 42, .9) 0%, rgba(12, 27, 42, .55) 60%, rgba(12, 27, 42, .2) 100%); }
 }
 @media (prefers-reduced-motion: reduce) { .tira li, .tira img, .tira .tira-texto { transition: none; } .tira li:hover img { transform: none; } }
+
+/* Contacto: canales oficiales. */
+.contacto-oficial { max-width: 44rem; margin-top: 3.5rem; }
+.contacto-oficial h2 { font-size: clamp(1.4rem, 2.4vw, 1.8rem); }
+.contacto-oficial p { margin-top: .8rem; color: var(--texto-2); }
