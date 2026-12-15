@@ -878,3 +878,13 @@ h1 span:not(.oculto) { color: inherit; }
 .caminos-lista a:focus-visible { outline: 3px solid var(--coral); outline-offset: -3px; }
 @media (max-width: 47.99rem) { .caminos-lista { grid-template-columns: 1fr; } .caminos-lista a { min-height: 15rem; } }
 @media (prefers-reduced-motion: reduce) { .caminos-lista img { transition: none; } }
+
+/* Novedades: registro por fechas. */
+.novedades { max-width: 48rem; }
+.novedad-dia { display: grid; grid-template-columns: 10rem 1fr; gap: 1.5rem; padding: 2rem 0; border-top: 1px solid var(--borde); }
+.novedad-dia:first-child { border-top: 0; padding-top: 0; }
+.novedad-dia h2 { font-size: 1.05rem; font-family: var(--fuente); font-weight: 600; letter-spacing: 0; color: var(--coral); }
+.novedad-dia ul { display: grid; gap: .9rem; margin: 0; padding: 0; list-style: none; }
+.novedad-dia li { color: var(--texto-2); line-height: 1.55; }
+.novedad-dia li strong { color: var(--texto); }
+@media (max-width: 47.99rem) { .novedad-dia { grid-template-columns: 1fr; gap: .75rem; } }
