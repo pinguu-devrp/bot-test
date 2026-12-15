@@ -823,3 +823,15 @@ h1 span:not(.oculto) { color: inherit; }
 .zs-6 { left: 53.49%; top: 72.43%; width: 3.6%; height: 3.4%; }
 .zs-7 { left: 13.95%; top: 73.31%; width: 3.8%; height: 4.4%; }
 .zs-8 { left: 18.48%; top: 82.49%; width: 5.0%; height: 3.2%; }
+
+/* Nuestro roleplay: escenas de la isla (fotos del juego con su pie) y la foto de los ilegales. */
+.escenas-lista { display: grid; gap: 1rem; margin: 0; padding: 0; list-style: none; }
+@media (min-width: 52rem) { .escenas-lista { grid-template-columns: 1.3fr 1.3fr 1fr; gap: 1.25rem; } }
+.escenas figure { margin: 0; }
+.escenas img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; border-radius: var(--radio-s); border: 1px solid var(--borde); }
+.escenas figcaption { margin-top: .6rem; color: var(--texto-2); font-size: .95rem; }
+.ilegales-caja { display: grid; gap: 2rem; align-items: center; }
+@media (min-width: 60rem) { .ilegales-caja { grid-template-columns: 1fr 1.2fr; gap: 3.5rem; } }
+.ilegales-foto { margin: 0; }
+.ilegales-foto img { display: block; width: 100%; height: auto; border-radius: var(--radio-s); border: 1px solid var(--borde); filter: saturate(.85) brightness(.85); }
+.escenas img.foco-der { object-position: 72% 50%; }
