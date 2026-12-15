@@ -2,8 +2,13 @@
 
 Proyecto de Aleix (owner de Ibiza RP, servidor de rol serio de ER:LC en Roblox, España). Responde siempre en castellano cercano y directo.
 
+## PROHIBIDO: nunca `git push` y nunca tocar la VM
+- **No ejecutes `git push` (ni `git push --force`, ni `gh pr create`, ni nada que suba al remoto) en ningún repo.** Solo commits locales. Subir lo hace Aleix o lo pide él con esas palabras.
+- **No te conectes a la VM ni la toques:** nada de `ssh`, `scp`, `rsync` ni nada contra `192.168.0.235` / `IbizaRP@docker-publico`, ni `docker compose` del servidor, ni Proxmox, ni Cloudflare. El despliegue es siempre de Aleix.
+- Si una tarea parece necesitar subir o desplegar, para y apúntalo en `TRASPASO-WEB.md` en «Esperando a Aleix».
+
 ## Lo que NUNCA se hace sin que Aleix lo diga en el chat
-- `git push`, merges a `main`, desplegar en la VM o tocar Cloudflare. Solo commits locales.
+- Merges a `main` o a `web-www`.
 - Arrancar o reiniciar el bot de producción. El servidor de pruebas local sí (ver abajo).
 - Borrar archivos sin copia: si hay que quitar algo, muévelo a una carpeta con fecha.
 
