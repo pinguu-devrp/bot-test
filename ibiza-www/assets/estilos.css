@@ -792,7 +792,13 @@ h1 span:not(.oculto) { color: inherit; }
 .normas-lista { display: grid; gap: 0; margin: 1.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--borde); }
 @media (min-width: 52rem) { .normas-lista { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
 .normas-lista li { padding: 1rem 0; border-bottom: 1px solid var(--borde); }
-.normas-lista strong { display: block; font-size: 1.05rem; color: var(--texto); }
+.norma-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .5rem; }
+.normas-lista strong { font-size: 1.05rem; color: var(--texto); }
+.norma-ancla { display: inline-flex; align-items: center; padding: .05rem .35rem; border-radius: var(--radio-s); color: var(--texto-3); font: 600 .9rem/1.2 var(--fuente); text-decoration: none; opacity: .75; transition: opacity .15s, color .15s, background-color .15s; }
+@media (hover: hover) and (pointer: fine) and (min-width: 52rem) { .norma-ancla { opacity: 0; } }
+.normas-lista li:hover .norma-ancla, .norma-ancla:focus-visible { opacity: 1; color: var(--coral); }
+.norma-ancla.copiada { opacity: 1; background: var(--turquesa-suave); color: var(--turquesa); font-size: .8rem; padding: .15rem .45rem; }
+.normas-lista li:target { background: var(--coral-suave); border-bottom-color: var(--coral); padding-left: .85rem; padding-right: .85rem; border-radius: var(--radio-s); }
 .normas-lista p { margin: .3rem 0 0; color: var(--texto-2); line-height: 1.55; }
 .normas-grupo { max-width: none; }
 .normas-grupo:first-child { margin-top: 0; }

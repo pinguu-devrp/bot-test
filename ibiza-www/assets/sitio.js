@@ -292,4 +292,44 @@
     document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else jugar(); });
     jugar();
   })();
+
+  /* Normas: copiar enlace directo al pulsar «#» junto al título de una norma. */
+  var anclasNormas = document.querySelectorAll('.norma-ancla');
+  if (anclasNormas.length) {
+    var copiarReserva = function (texto) {
+      var area = document.createElement('textarea');
+      area.value = texto;
+      area.setAttribute('readonly', '');
+      area.className = 'oculto';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      area.remove();
+      return ok;
+    };
+    var copiarUrlNorma = function (texto) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+        return navigator.clipboard.writeText(texto).then(function () { return true; }, function () { return copiarReserva(texto); });
+      }
+      return Promise.resolve(copiarReserva(texto));
+    };
+    Array.prototype.forEach.call(anclasNormas, function (ancla) {
+      var reloj = null;
+      ancla.addEventListener('click', function () {
+        var hash = ancla.getAttribute('href') || '';
+        if (hash.charAt(0) !== '#') return;
+        copiarUrlNorma(location.origin + location.pathname + hash).then(function (ok) {
+          if (!ok) return;
+          clearTimeout(reloj);
+          ancla.textContent = 'Copiado';
+          ancla.classList.add('copiada');
+          reloj = setTimeout(function () {
+            ancla.textContent = '#';
+            ancla.classList.remove('copiada');
+          }, 1600);
+        });
+      });
+    });
+  }
 })();
