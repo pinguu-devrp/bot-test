@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b1017">
+  <meta name="theme-color" content="#0c1b2a">
   <title>Conócenos · Ibiza Roleplay</title>
   <meta name="description" content="Quiénes somos, cómo surgió Ibiza Roleplay y el equipo del staff que cuida del servidor.">
   <link rel="canonical" href="https://www.ibizaroleplayerlc.com/conocenos/">
@@ -16,10 +16,10 @@
   <meta property="og:site_name" content="Ibiza Roleplay">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261215g">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -27,9 +27,8 @@
   <header class="barra">
     <div class="caja">
       <a class="marca" href="../" aria-label="Ibiza RP, ir al inicio"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
-      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/" aria-current="page">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../desbaneos/">Desbaneos</a></li><li><a href="../contacto/">Contacto</a></li></ul></nav>
+      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/" aria-current="page">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../normas/">Normas</a></li></ul></nav>
       <div class="barra-acciones">
-        <a class="boton boton-personaje" href="../tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
         <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
         <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
       </div>
@@ -99,6 +98,20 @@
       </div>
     </section>
 
+    <section class="semana" aria-labelledby="semana-titulo" data-semana="/api/semana" hidden>
+      <div class="caja">
+        <h2 id="semana-titulo">Esta semana en Ibiza</h2>
+        <p class="semana-sub">Lo que ha pasado en la isla desde el lunes, contado por el bot. Solo cifras, sin nombres.</p>
+        <ul class="semana-cifras">
+          <li><strong data-semana-dato="avisos">0</strong><span>avisos del 112 atendidos</span></li>
+          <li><strong data-semana-dato="aperturas">0</strong><span>aperturas de negocios</span></li>
+          <li><strong data-semana-dato="coches">0</strong><span>coches comprados en el concesionario</span></li>
+          <li><strong data-semana-dato="viviendas">0</strong><span>viviendas con dueño nuevo</span></li>
+        </ul>
+        <p class="semana-jugadores" hidden>La semana pasada hubo de media <strong data-jugadores="media">0</strong> jugadores conectados, con un pico de <strong data-jugadores="pico">0</strong> a la vez.</p>
+      </div>
+    </section>
+
     <section aria-labelledby="valores">
       <div class="caja">
         <div class="seccion-cab revela"><p class="etiqueta">Lo que nos mueve</p><h2 id="valores">Nuestros valores</h2></div>
@@ -156,8 +169,8 @@
           <a class="marca" href="../"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
           <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
         </div>
-        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../tu-personaje/">Tu personaje</a></li><li><a href="../concesionario/">Concesionario</a></li><li><a href="../viviendas/">Viviendas</a></li></ul></nav>
-        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../normas/">Normas</a></li><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
         <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
         <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
       </div>
@@ -168,6 +181,6 @@
     </div>
   </footer>
 
-  <script src="../assets/sitio.js?v=20261215a" defer></script>
+  <script src="../assets/sitio.js?v=20261215g" defer></script>
 </body>
 </html>

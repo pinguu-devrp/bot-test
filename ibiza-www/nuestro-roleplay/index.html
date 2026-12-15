@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b1017">
+  <meta name="theme-color" content="#0c1b2a">
   <title>Nuestro roleplay · Ibiza Roleplay</title>
   <meta name="description" content="Cómo se juega en Ibiza Roleplay: personaje con DNI, economía, negocios, viviendas y cuerpos de emergencias.">
   <link rel="canonical" href="https://www.ibizaroleplayerlc.com/nuestro-roleplay/">
@@ -16,10 +16,10 @@
   <meta property="og:site_name" content="Ibiza Roleplay">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="../assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="../assets/logo.png">
-  <link rel="stylesheet" href="../assets/estilos.css?v=20261215a">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261215g">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -27,9 +27,8 @@
   <header class="barra">
     <div class="caja">
       <a class="marca" href="../" aria-label="Ibiza RP, ir al inicio"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
-      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/" aria-current="page">Nuestro roleplay</a></li><li><a href="../desbaneos/">Desbaneos</a></li><li><a href="../contacto/">Contacto</a></li></ul></nav>
+      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/" aria-current="page">Nuestro roleplay</a></li><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../normas/">Normas</a></li></ul></nav>
       <div class="barra-acciones">
-        <a class="boton boton-personaje" href="../tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
         <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
         <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
       </div>
@@ -79,18 +78,24 @@
     </section>
 
     <section id="economia" aria-labelledby="economia-t">
-      <div class="caja dos revela-grupo">
+      <div class="caja dinero">
         <div class="prosa">
-          <p class="etiqueta">Dinero</p>
-          <h2 id="economia-t">Economía</h2>
-          <p>Aquí el dinero no cae del cielo. Llega el cobro de la semana, pagas lo que debes, llenas el depósito y miras si te llega para esa cena en el puerto. Una economía real, con sueldos y precios razonables, en la que cada euro cuesta ganarlo y cada decisión cuenta.</p>
+          <h2 id="economia-t">El dinero también va en serio</h2>
+          <p>Cobras tu sueldo cada día con <code>/collect</code> y el domingo Hacienda pasa por tu cuenta, con tramos como los de verdad. CaixaBalear presta sin intereses y una multa pagada a tiempo sale a mitad de precio.</p>
+          <p>Hay 31 locales para montar un negocio y 87 viviendas para comprar o alquilar. Fichar abre tu negocio y la caja suma mientras trabajáis; los sueldos de la plantilla se pagan cada domingo.</p>
+          <p class="dinero-nota">El extracto es una semana de ejemplo de Roc Puig, con las cuentas que hace el bot.</p>
         </div>
-        <div class="prosa">
-          <p class="etiqueta">Propiedades</p>
-          <h2>Negocios y viviendas</h2>
-          <p>Más de 20 negocios esperan a quien tenga ambición para levantar un imperio empresarial en la isla. Y cuando la jornada termine, tendrás tu propia residencia donde descansar.</p>
-          <p><a class="enlace-flecha" href="../tu-personaje/">Ver el panel de tu personaje<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a></p>
-        </div>
+        <figure class="extracto">
+          <figcaption><strong>CaixaBalear</strong><span>Movimientos · Roc Puig</span></figcaption>
+          <ol>
+            <li><span>Lun</span><span>Sueldo del día (<code>/collect</code>)</span><b class="mas">+428 €</b></li>
+            <li><span>Mar</span><span>Préstamo concedido: 52.000 € en 52 cuotas</span><b class="mas">+52.000 €</b></li>
+            <li><span>Mié</span><span>Multa de 300 €, pagada en menos de 24 h</span><b>−150 €</b></li>
+            <li><span>Jue</span><span>Alquiler semanal de una casa mediana</span><b>−1.000 €</b></li>
+            <li><span>Dom</span><span>Cuota del préstamo, sin intereses</span><b>−1.000 €</b></li>
+            <li><span>Dom</span><span>Impuesto sobre 3.000 € de sueldo: 10 %, 15 % y 20 % por tramos</span><b>−400 €</b></li>
+          </ol>
+        </figure>
       </div>
     </section>
 
@@ -99,14 +104,22 @@
         <div class="seccion-cab revela">
           <p class="etiqueta">Emergencias</p>
           <h2 id="cuerpos-t">Cuerpos de emergencias</h2>
-          <p class="sub">Cada cuerpo tiene su propio terminal (MDT, <em>Mobile Data Terminal</em>) con permisos propios: solo entra quien tiene ese trabajo.</p>
+          <p class="sub">Cada cuerpo tiene su propio terminal (MDT) y su radio, y el CAD les reparte los avisos del 112 por cercanía. Solo entra quien tiene ese trabajo.</p>
         </div>
         <div class="cuerpos revela-grupo">
-          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/guardia-civil.webp" alt="Agente de la Guardia Civil junto a un todoterreno patrulla de noche" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Guardia Civil</h3><p>Seguridad ciudadana, tráfico y controles en toda la isla.</p></div></article>
-          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/policia-local.webp" alt="Agente de la Policía Local de Eivissa a cubierto en una gasolinera junto a su patrulla" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Policía Local</h3><p>La policía del Ajuntament d'Eivissa, cerca del ciudadano en el día a día.</p></div></article>
-          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/samu.webp" alt="Ambulancia de soporte vital básico del SAMU 061 en carretera" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>SAMU 061</h3><p>Atención sanitaria urgente y traslados en ambulancia.</p></div></article>
-          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/bombers.webp" alt="Camiones de Bombers del Consell d'Eivissa en el parque, con un bombero delante" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Bombers</h3><p>Incendios, rescates y salvamentos del Consell d'Eivissa.</p></div></article>
+          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/guardia-civil.webp" alt="Agente de la Guardia Civil junto a un todoterreno patrulla de noche" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Guardia Civil</h3><p>Cuerpo de seguridad con competencia en toda la isla. Patrulla y controla las vías interurbanas, y es el único cuerpo que puede practicar detenciones.</p></div></article>
+          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/policia-local.webp" alt="Agente de la Policía Local de Eivissa a cubierto en una gasolinera junto a su patrulla" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Policía Local</h3><p>Policía de proximidad del casco urbano de Eivissa y de Jesús. Vela por la seguridad vial y la convivencia en la ciudad, con potestad para sancionar.</p></div></article>
+          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/samu.webp" alt="Ambulancia de soporte vital básico del SAMU 061 en carretera" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>SAMU 061</h3><p>Servicio de emergencias sanitarias. Presta la primera asistencia en el lugar del incidente y traslada a los pacientes al Hospital Can Misses.</p></div></article>
+          <!-- Brigada Municipal, en espera de su foto: «Servicio municipal de conservación de carreteras y de retirada con grúa de los vehículos intervenidos por la policía.» -->
+          <article class="cuerpo"><figure class="cuerpo-foto"><img src="../img/bombers.webp" alt="Camiones de Bombers del Consell d'Eivissa en el parque, con un bombero delante" loading="lazy" width="1000" height="750"></figure><div class="cuerpo-texto"><h3>Bombers</h3><p>Servicio de extinción de incendios y salvamento. Interviene en rescates y accidentes, y supervisa la seguridad de los locales de la isla.</p></div></article>
         </div>
+      </div>
+    </section>
+
+    <section id="ilegales" class="ilegales" aria-labelledby="ilegales-t">
+      <div class="caja prosa">
+        <h2 id="ilegales-t">Y cuando cae la noche</h2>
+        <p>Bandas, robos, blanqueo y mercado negro, en un servidor aparte con sus propias reglas y su propio staff. Para entrar hace falta estar verificado y tener DNI. Lo demás se cuenta dentro.</p>
       </div>
     </section>
 
@@ -129,8 +142,8 @@
           <a class="marca" href="../"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
           <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
         </div>
-        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../tu-personaje/">Tu personaje</a></li><li><a href="../concesionario/">Concesionario</a></li><li><a href="../viviendas/">Viviendas</a></li></ul></nav>
-        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../normas/">Normas</a></li><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
         <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
         <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
       </div>
@@ -141,6 +154,6 @@
     </div>
   </footer>
 
-  <script src="../assets/sitio.js?v=20261215a" defer></script>
+  <script src="../assets/sitio.js?v=20261215g" defer></script>
 </body>
 </html>

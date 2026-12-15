@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="es" class="sin-js">
+<html lang="es">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="color-scheme" content="dark">
-  <meta name="theme-color" content="#0b1017">
+  <meta name="theme-color" content="#0c1b2a">
   <title>Ibiza Roleplay · Rol serio en ER:LC, hecho en España</title>
   <meta name="description" content="Ibiza Roleplay: servidor de roleplay serio para ER:LC ambientado en Ibiza, con DNI, economía, negocios, viviendas y servicios de emergencias. Únete al Discord.">
   <link rel="canonical" href="https://www.ibizaroleplayerlc.com/">
@@ -16,288 +16,174 @@
   <meta property="og:site_name" content="Ibiza Roleplay">
   <meta property="og:locale" content="es_ES">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="preload" href="assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/logo.png">
-  <link rel="stylesheet" href="assets/estilos.css?v=20261215a">
+  <link rel="stylesheet" href="assets/portada.css?v=1">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
 
-  <header class="barra">
-    <div class="caja">
-      <a class="marca" href="./" aria-label="Ibiza RP, ir al inicio"><img class="marca-logo" src="assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
-      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="desbaneos/">Desbaneos</a></li><li><a href="contacto/">Contacto</a></li></ul></nav>
-      <div class="barra-acciones">
-        <a class="boton boton-personaje" href="tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
-        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
-        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
-      </div>
-    </div>
+  <header class="cabecera">
+    <a class="marca" href="./"><img src="assets/logo-96.png" alt="" width="40" height="40"><span>Ibiza Roleplay</span></a>
+    <nav aria-label="Principal">
+      <ul>
+        <li><a href="conocenos/">Conócenos</a></li>
+        <li><a href="nuestro-roleplay/">Nuestro roleplay</a></li>
+        <li><a href="primer-dia/">Tu primer día</a></li>
+        <li><a href="normas/">Normas</a></li>
+      </ul>
+    </nav>
+    <a class="boton boton-claro" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord</a>
   </header>
 
   <main id="contenido">
-    <p class="novedad">Nuevo: entra con tu cuenta de Discord y mira tu personaje desde el móvil. <a href="tu-personaje/">Ver el panel <span aria-hidden="true">›</span></a></p>
-    <section class="hero hero-trailer" aria-labelledby="titulo">
-      <div class="hero-fondo" data-trailer="video/trailer.mp4" data-trailer-movil="video/trailer-movil.mp4" aria-hidden="true">
+    <section class="portada" aria-labelledby="titulo">
+      <div class="portada-video" data-trailer="video/trailer.mp4" data-trailer-movil="video/trailer-movil.mp4" aria-hidden="true">
         <video muted playsinline loop preload="none"></video>
       </div>
-      <div class="hero-mandos" hidden>
-        <button class="hero-boton hero-sonido" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path class="onda" d="M16 9a5 5 0 0 1 0 6" /><path class="onda" d="M19.364 18.364a9 9 0 0 0 0-12.728" /><path class="cruz" d="m22 9-6 6" /><path class="cruz" d="m16 9 6 6" /></svg><span>Activar sonido</span></button>
-        <button class="hero-boton hero-pausa" type="button" aria-pressed="false" aria-label="Pausar el tráiler"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="barra-pausa" x="14" y="4" width="4" height="16" rx="1" /><rect class="barra-pausa" x="6" y="4" width="4" height="16" rx="1" /><path class="triangulo" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" /></svg></button>
-      </div>
-      <div class="caja">
-        <div>
-          <p class="etiqueta">ER:LC · Comunidad de rol en español</p>
-          <h1 id="titulo">Ibiza <span>Roleplay</span></h1>
-          <p class="sub">Un servidor de rol serio para ER:LC ambientado en Ibiza: crea tu personaje con DNI, gana tu sueldo, compra coche y casa, monta tu negocio o entra en los servicios de emergencias.</p>
-          <div class="botones">
-            <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Entrar al Discord</a>
-            <a class="boton" href="#unirse">Cómo unirse<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14" /><path d="m19 12-7 7-7-7" /></svg></a>
-          </div>
-          <p class="hero-requisitos"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /><path d="m16 9-5.5 5.5L8 12" /></svg><span>Necesitas: cuenta de Roblox + Discord</span></p>
+      <div class="portada-texto">
+        <h1 id="titulo"><span class="linea">Ibiza</span> <span class="linea">Roleplay</span></h1>
+        <p>Un servidor de rol en español para ER:LC. Tu personaje tiene DNI, sueldo, coche y casa, y la isla sigue viva cuando te desconectas.</p>
+        <div class="acciones">
+          <a class="boton boton-claro" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord</a>
+          <button class="boton boton-borde sonido" type="button" aria-pressed="false" hidden>Activar sonido</button>
         </div>
-
-        <div class="ibiza-hero-showcase">
-          <div class="ibiza-rings" aria-hidden="true">
-            <span class="ibiza-ring ibiza-ring--1"></span>
-            <span class="ibiza-ring ibiza-ring--2"></span>
-            <span class="ibiza-ring ibiza-ring--3"></span>
-            <span class="ibiza-ring ibiza-ring--4"></span>
-            <span class="ibiza-core-glow"></span>
-          </div>
-          <div class="ibiza-logo-frame"><img src="assets/logo.png" alt="Ibiza Roleplay E.R.L.C" width="280" height="280"></div>
-        </div>
+        <p class="nota">Necesitas una cuenta de Roblox y otra de Discord.</p>
+        <p class="en-vivo" data-estado="/api/estado" hidden><span class="punto" aria-hidden="true"></span><span class="en-vivo-texto"></span></p>
       </div>
     </section>
 
-    <nav class="franja" aria-label="Explora Ibiza RP">
-      <div class="caja">
-        <ul><li><a href="conocenos/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg><span>Conócenos</span></a></li><li><a href="nuestro-roleplay/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 9V3" /><path d="m15 6-3 3-3-3" /><path d="M16 17a4 4 0 0 0-8 0" /><path d="m19.07 9.93-1.41 1.41" /><path d="M2 17h2" /><path d="M20 17h2" /><path d="M22 21H2" /><path d="m4.93 9.93 1.41 1.41" /></svg><span>El rol</span></a></li><li><a href="tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span>Tu personaje</span></a></li><li><a href="concesionario/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><path d="M9 17h6" /><circle cx="7" cy="17" r="2" /><circle cx="17" cy="17" r="2" /></svg><span>Coches</span></a></li><li><a href="viviendas/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg><span>Casas</span></a></li><li><a href="https://app.ibizaroleplayerlc.com/emergencias/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 18v-6a5 5 0 1 1 10 0v6" /><path d="M5 21a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-1a2 2 0 0 0-2-2H7a2 2 0 0 0-2 2z" /><path d="M21 12h1" /><path d="M18.5 4.5 18 5" /><path d="M2 12h1" /><path d="M12 2v1" /><path d="m4.929 4.929.707.707" /><path d="M12 12v6" /></svg><span>Emergencias</span></a></li><li><a href="desbaneos/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 12h-5" /><path d="M15 8h-5" /><path d="M19 17V5a2 2 0 0 0-2-2H4" /><path d="M8 21h12a2 2 0 0 0 2-2v-1a1 1 0 0 0-1-1H11a1 1 0 0 0-1 1v1a2 2 0 1 1-4 0V5a2 2 0 1 0-4 0v2a1 1 0 0 0 1 1h3" /></svg><span>Desbaneos</span></a></li><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span>Discord</span></a></li></ul>
+    <section class="solo" id="solo" aria-labelledby="solo-t">
+      <div class="solo-cab">
+        <h2 id="solo-t">Solo en Ibiza RP</h2>
+        <p>Lo que no vas a encontrar en otro servidor de ER:LC.</p>
       </div>
-    </nav>
 
-    <section class="cifras" aria-label="La comunidad en cifras" id="comunidad" data-api="https://app.ibizaroleplayerlc.com/api/estado">
-      <div class="caja">
-        <ul>
-          <li>
-            <span class="cifras-fuente"><span class="vivo-punto" aria-hidden="true"></span>Discord, en directo</span>
-            <strong data-vivo="miembros">—</strong>
-            <span class="cifras-nombre">miembros en el servidor de Discord</span>
-          </li>
-          <li>
-            <span class="cifras-fuente"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><path d="M16 3.128a4 4 0 0 1 0 7.744" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><circle cx="9" cy="7" r="4" /></svg>Redes sociales</span>
-            <strong data-vivo="seguidores" data-valor="8388">8.388</strong>
-            <span class="cifras-nombre">seguidores entre <a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a>, <a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a> e <a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></span>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="semana" aria-labelledby="semana-titulo" data-semana="/api/semana" hidden>
-      <div class="caja">
-        <p class="etiqueta">En directo desde el bot</p>
-        <h2 id="semana-titulo">Esta semana en <span>Ibiza</span></h2>
-        <p class="semana-sub">Lo que ha pasado en la isla desde el lunes. Solo cifras, sin nombres.</p>
-        <ul class="semana-cifras">
-          <li><strong data-semana-dato="avisos">0</strong><span>avisos del 112 atendidos</span></li>
-          <li><strong data-semana-dato="aperturas">0</strong><span>aperturas de negocios</span></li>
-          <li><strong data-semana-dato="coches">0</strong><span>coches comprados en el concesionario</span></li>
-          <li><strong data-semana-dato="viviendas">0</strong><span>viviendas con dueño nuevo</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section class="frase-scroll" aria-label="Lo que es Ibiza Roleplay">
-      <div class="caja">
-        <p data-frase>Aquí no se viene a ganar una partida. Se viene a <em>vivir una historia</em>: tu personaje trabaja, paga sus facturas, conoce a gente y carga con lo que decide.</p>
-      </div>
-    </section>
-
-    <section class="cinta-bloque" aria-labelledby="isla-t">
-      <div class="caja cinta-cab revela">
-        <div>
-          <p class="etiqueta">La isla</p>
-          <h2 id="isla-t">Calles con vida propia</h2>
-        </div>
-        <button class="boton-pausa" type="button" data-pausa="cinta-isla" aria-pressed="false"><svg class="ico ico-s ico-pausar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1" /><rect x="14" y="5" width="4" height="14" rx="1" /></svg><svg class="ico ico-s ico-reanudar" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M7 5v14l11-7z" /></svg>Pausar fotos</button>
-      </div>
-      <div class="cinta" id="cinta-isla">
-        <ul class="cinta-pista">
-          <li><img src="img/3.webp" alt="Cafetería Liberty Cafe" loading="lazy" width="800" height="500"><span>Liberty Cafe</span></li>
-          <li><img src="img/guardia-civil.webp" alt="Agente de la Guardia Civil junto a un todoterreno patrulla de noche" loading="lazy" width="800" height="500"><span>Guardia Civil</span></li>
-          <li><img src="img/18.webp" alt="Restaurante Pancake House al atardecer" loading="lazy" width="800" height="500"><span>Pancake House</span></li>
-          <li><img src="img/samu.webp" alt="Ambulancia del SAMU 061 en carretera" loading="lazy" width="800" height="500"><span>SAMU 061</span></li>
-          <li><img src="img/14.webp" alt="Taller mecánico Mike's Auto Works" loading="lazy" width="800" height="500"><span>Mike's Auto Works</span></li>
-          <li><img src="img/bombers.webp" alt="Camiones de Bombers en el parque" loading="lazy" width="800" height="500"><span>Bombers</span></li>
-          <li><img src="img/5.webp" alt="Tienda de música Riverside Records" loading="lazy" width="800" height="500"><span>Riverside Records</span></li>
-          <li><img src="img/policia-local.webp" alt="Agente de la Policía Local junto a su patrulla" loading="lazy" width="800" height="500"><span>Policía Local</span></li>
-          <li><img src="img/17.webp" alt="Restaurante de comida rápida Blake's Fried Chicken" loading="lazy" width="800" height="500"><span>Blake's Fried Chicken</span></li>
-        </ul>
-      </div>
-    </section>
-
-    <section id="unirse" aria-labelledby="unirse-t">
-      <div class="caja">
-        <div class="seccion-cab revela">
-          <p class="etiqueta">Empezar</p>
-          <h2 id="unirse-t">Cómo unirse</h2>
-          <p class="sub">Tres pasos, todo desde Discord. En unos minutos tienes tu personaje listo para salir a la calle.</p>
-        </div>
-        <ol class="pasos revela-grupo">
-          <li class="paso">
-            <span class="paso-num" aria-hidden="true">01</span>
-            <h3><span class="oculto">Paso 1: </span>Entra al Discord</h3>
-            <p>Únete al servidor y lee las normas antes de nada. Ahí está todo: anuncios, aperturas y soporte.</p>
-            <p><a class="enlace" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Abrir el Discord de Ibiza RP</a></p>
-          </li>
-          <li class="paso">
-            <span class="paso-num" aria-hidden="true">02</span>
-            <h3><span class="oculto">Paso 2: </span>Verifica tu cuenta</h3>
-            <p>Escribe el comando y vincula tu cuenta de Roblox con la de Discord.</p>
-            <code class="chip chip-coral">/verificar</code>
-          </li>
-          <li class="paso">
-            <span class="paso-num" aria-hidden="true">03</span>
-            <h3><span class="oculto">Paso 3: </span>Crea tu DNI</h3>
-            <p>Expide el documento de tu personaje: DNI si es español o NIE si viene de fuera.</p>
-            <code class="chip chip-coral">/crear-dni</code>
-          </li>
-        </ol>
-        <p class="unirse-guia"><a class="enlace-pildora" href="primer-dia/">Guía completa: tu primer día en Ibiza ›</a></p>
-      </div>
-    </section>
-
-    <section id="panel" aria-labelledby="panel-t">
-      <div class="caja panel-bloque">
-        <div class="mini revela" aria-hidden="true">
-          <div class="mini-barra"><strong>Resumen</strong><span class="mini-saldo"><svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1" /><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4" /></svg>12.450 €</span></div>
-          <div class="mini-cuerpo">
-            <div class="mini-lateral"><span class="activo"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="7" height="9" x="3" y="3" rx="1" /><rect width="7" height="5" x="14" y="3" rx="1" /><rect width="7" height="9" x="14" y="12" rx="1" /><rect width="7" height="5" x="3" y="16" rx="1" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span></div>
-            <div class="mini-contenido">
-              <div class="mini-metricas">
-                <div class="mini-metrica"><span>Efectivo</span><strong>1.320 €</strong></div>
-                <div class="mini-metrica"><span>Banco</span><strong>12.450 €</strong></div>
-                <div class="mini-metrica"><span>Patrimonio</span><strong>98.270 €</strong></div>
-                <div class="mini-metrica"><span>Tu empresa</span><strong>4.180 €</strong></div>
-              </div>
-              <ul class="mini-lista">
-                <li><span>Nómina semanal</span><b class="mas">+850 €</b></li>
-                <li><span>Gasolinera Sant Jordi</span><b class="menos">−64 €</b></li>
-                <li><span>Alquiler vivienda n.º 52</span><b class="menos">−400 €</b></li>
-              </ul>
-            </div>
-          </div>
-          <p class="mini-nota">Vista previa con datos de ejemplo</p>
-        </div>
-        <div>
-          <p class="etiqueta">Tu personaje</p>
-          <h2 id="panel-t">Tu personaje, en un panel</h2>
-          <p class="sub">Todo lo que tiene tu personaje, en un mismo sitio y desde el móvil, sin escribir comandos.</p>
-          <ul class="puntos">
-            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2" /><circle cx="7" cy="17" r="2" /><path d="M9 17h6" /><circle cx="17" cy="17" r="2" /></svg></span><div><h3>Vehículos</h3><p>Tus coches con su matrícula y su valor. Compra en el concesionario, vende o traspasa.</p></div></li>
-            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8" /><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" /></svg></span><div><h3>Propiedades</h3><p>Casas compradas o alquiladas, con lo que pagas cada semana.</p></div></li>
-            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 12h4" /><path d="M10 8h4" /><path d="M14 21v-3a2 2 0 0 0-4 0v3" /><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2" /><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16" /></svg></span><div><h3>Empresa</h3><p>Ingresos, plantilla, stock y contratos de tu negocio.</p></div></li>
-            <li><span class="tarjeta-icono"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M10 18v-7" /><path d="M11.119 2.205a2 2 0 0 1 1.762 0l7.84 3.846A.5.5 0 0 1 20.5 7h-17a.5.5 0 0 1-.22-.949z" /><path d="M14 18v-7" /><path d="M18 18v-7" /><path d="M3 22h18" /><path d="M6 18v-7" /></svg></span><div><h3>Banco</h3><p>Saldo, transferencias, facturas pendientes y el historial completo.</p></div></li>
+      <figure class="mapa">
+        <div class="mapa-lienzo">
+          <img src="img/portada/mapa-isla.jpg" alt="Mapa de la isla con los nombres de sus zonas" width="1400" height="1520" loading="lazy">
+          <ul class="mapa-zonas" aria-hidden="true">
+            <li class="z-portinatx">Portinatx</li>
+            <li class="z-santantoni">Sant Antoni de Portmany</li>
+            <li class="z-santagusti menor">Sant Agustí</li>
+            <li class="z-santmateu">Valle de Sant Mateu</li>
+            <li class="z-martinet">Cap Martinet</li>
+            <li class="z-salinas derecha">Salinas</li>
+            <li class="z-santjosep">Sant Josep</li>
+            <li class="z-gertrudis">Santa Gertrudis</li>
+            <li class="z-ribera menor">Ribera del Río</li>
+            <li class="z-amunts derecha">Es Amunts</li>
+            <li class="z-jesus">Jesús</li>
+            <li class="z-centro">Eivissa Centro</li>
+            <li class="z-montecristo">Polígono Montecristo</li>
+            <li class="z-figueretas menor">Figueretas</li>
+            <li class="z-botafoch">Marina Botafoch</li>
+            <li class="z-bossa">Platja d'en Bossa</li>
           </ul>
-          <a class="boton boton-principal" href="tu-personaje/">Ver el panel<svg class="ico ico-s" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg></a>
+          <ul class="mapa-pdi" aria-label="Puntos de interés">
+            <li class="pdi pdi-emergencias p1 izq"><button type="button"><span class="oculto">Comisaría de la Guardia Civil</span></button><span class="pdi-nombre" aria-hidden="true">Comisaría de la Guardia Civil</span></li>
+            <li class="pdi pdi-emergencias p2 izq"><button type="button"><span class="oculto">Hospital Can Misses</span></button><span class="pdi-nombre" aria-hidden="true">Hospital Can Misses</span></li>
+            <li class="pdi pdi-emergencias p3"><button type="button"><span class="oculto">Parque de Bomberos de Eivissa</span></button><span class="pdi-nombre" aria-hidden="true">Parque de Bomberos de Eivissa</span></li>
+            <li class="pdi pdi-emergencias p4 izq"><button type="button"><span class="oculto">Parque de Bomberos de Salinas</span></button><span class="pdi-nombre" aria-hidden="true">Parque de Bomberos de Salinas</span></li>
+            <li class="pdi pdi-emergencias p5"><button type="button"><span class="oculto">Parque de Bomberos de Sant Antoni</span></button><span class="pdi-nombre" aria-hidden="true">Parque de Bomberos de Sant Antoni</span></li>
+            <li class="pdi pdi-emergencias p26 izq"><button type="button"><span class="oculto">Centro de Emergencias 112 de Ibiza</span></button><span class="pdi-nombre" aria-hidden="true">Centro de Emergencias 112 de Ibiza</span></li>
+            <li class="pdi pdi-publico p6"><button type="button"><span class="oculto">Ajuntament d&#x27;Eivissa</span></button><span class="pdi-nombre" aria-hidden="true">Ajuntament d&#x27;Eivissa</span></li>
+            <li class="pdi pdi-publico p7"><button type="button"><span class="oculto">Juzgados de Eivissa</span></button><span class="pdi-nombre" aria-hidden="true">Juzgados de Eivissa</span></li>
+            <li class="pdi pdi-publico p8 izq"><button type="button"><span class="oculto">Centro Penitenciario de Ibiza</span></button><span class="pdi-nombre" aria-hidden="true">Centro Penitenciario de Ibiza</span></li>
+            <li class="pdi pdi-publico p9"><button type="button"><span class="oculto">Jefatura de Tráfico</span></button><span class="pdi-nombre" aria-hidden="true">Jefatura de Tráfico</span></li>
+            <li class="pdi pdi-publico p10 izq"><button type="button"><span class="oculto">Correos</span></button><span class="pdi-nombre" aria-hidden="true">Correos</span></li>
+            <li class="pdi pdi-publico p11"><button type="button"><span class="oculto">Mantenimiento de Carreteras</span></button><span class="pdi-nombre" aria-hidden="true">Mantenimiento de Carreteras</span></li>
+            <li class="pdi pdi-transporte p12"><button type="button"><span class="oculto">Aeródromo de Ibiza</span></button><span class="pdi-nombre" aria-hidden="true">Aeródromo de Ibiza</span></li>
+            <li class="pdi pdi-transporte p13 izq"><button type="button"><span class="oculto">Muelle de Marina Botafoch</span></button><span class="pdi-nombre" aria-hidden="true">Muelle de Marina Botafoch</span></li>
+            <li class="pdi pdi-comercio p14"><button type="button"><span class="oculto">Banco de Ibiza</span></button><span class="pdi-nombre" aria-hidden="true">Banco de Ibiza</span></li>
+            <li class="pdi pdi-comercio p15"><button type="button"><span class="oculto">Joyería</span></button><span class="pdi-nombre" aria-hidden="true">Joyería</span></li>
+            <li class="pdi pdi-comercio p16"><button type="button"><span class="oculto">Concesionario</span></button><span class="pdi-nombre" aria-hidden="true">Concesionario</span></li>
+            <li class="pdi pdi-comercio p19"><button type="button"><span class="oculto">Gasolinera de Eivissa</span></button><span class="pdi-nombre" aria-hidden="true">Gasolinera de Eivissa</span></li>
+            <li class="pdi pdi-comercio p20 izq"><button type="button"><span class="oculto">Gasolinera del Polígono</span></button><span class="pdi-nombre" aria-hidden="true">Gasolinera del Polígono</span></li>
+            <li class="pdi pdi-comercio p21 izq"><button type="button"><span class="oculto">Gasolinera de Salinas</span></button><span class="pdi-nombre" aria-hidden="true">Gasolinera de Salinas</span></li>
+            <li class="pdi pdi-comercio p22 izq"><button type="button"><span class="oculto">Gasolinera de Santa Gertrudis</span></button><span class="pdi-nombre" aria-hidden="true">Gasolinera de Santa Gertrudis</span></li>
+            <li class="pdi pdi-comercio p23"><button type="button"><span class="oculto">Gasolinera de Sant Antoni</span></button><span class="pdi-nombre" aria-hidden="true">Gasolinera de Sant Antoni</span></li>
+            <li class="pdi pdi-comercio p24"><button type="button"><span class="oculto">Taller mecánico de Eivissa</span></button><span class="pdi-nombre" aria-hidden="true">Taller mecánico de Eivissa</span></li>
+            <li class="pdi pdi-comercio p25 izq"><button type="button"><span class="oculto">Taller mecánico de Salinas</span></button><span class="pdi-nombre" aria-hidden="true">Taller mecánico de Salinas</span></li>
+          </ul>
+        </div>
+        <div class="mapa-leyenda" role="group" aria-label="Mostrar en el mapa" hidden>
+          <button type="button" class="ley ley-emergencias" data-capa="emergencias" aria-pressed="true">Emergencias</button>
+          <button type="button" class="ley ley-publico" data-capa="publico" aria-pressed="true">Servicios públicos</button>
+          <button type="button" class="ley ley-transporte" data-capa="transporte" aria-pressed="true">Puerto y aeródromo</button>
+          <button type="button" class="ley ley-comercio" data-capa="comercio" aria-pressed="true">Comercios y talleres</button>
+        </div>
+        <figcaption>
+          <h3>La isla, con nombres de Ibiza</h3>
+          <p>16 zonas, 77 calles y 146 códigos postales con su nombre de aquí: Av. d'Espanya, Platja d'en Bossa, el Polígono Montecristo. Es el mismo mapa que ven las emergencias en el CAD. Pasa por encima de un punto para ver qué es.</p>
+        </figcaption>
+      </figure>
+
+      <div class="objetos">
+        <div class="objeto">
+          <div class="dni" aria-hidden="true">
+            <div class="dni-cab"><span>Ibiza Roleplay</span><span>Documento nacional de identidad</span></div>
+            <img class="dni-foto" src="img/portada/dni-foto.jpg" alt="" width="240" height="272">
+            <dl class="dni-datos">
+              <div class="dni-nombre"><dt>Nombre</dt><dd>Roc Puig</dd></div>
+              <div><dt>Nacimiento</dt><dd>14/03/1998</dd></div>
+              <div><dt>Nacionalidad</dt><dd>Española</dd></div>
+              <div><dt>Carnet</dt><dd>B</dd></div>
+              <div class="dni-num"><dt>DNI</dt><dd>48213957T</dd></div>
+            </dl>
+          </div>
+          <h3>Tu DNI</h3>
+          <p>Lo sacas con <code>/crear-dni</code>: DNI, o NIE si tu personaje viene de fuera, con letra de control de verdad, carnets y licencias. La Guardia Civil lo consulta desde su MDT y tus datos clínicos solo los ve el SAMU.</p>
+        </div>
+
+        <div class="objeto">
+          <div class="matricula" aria-hidden="true"><span class="matricula-pais">E</span><span class="matricula-num">IBZ 482</span></div>
+          <h3>Tu matrícula</h3>
+          <p>Tres letras y tres números a nombre de tu DNI. Si te para la Guardia Civil, su MDT le dice si el coche está en regla.</p>
+        </div>
+
+        <div class="objeto">
+          <div class="aviso112" aria-hidden="true">
+            <div class="aviso112-cab"><span class="aviso112-num">#128</span><span class="aviso112-tipo">🚗 Accidente de tráfico</span><span class="aviso112-estado">Abierto</span><span class="aviso112-hora">hace 2 min</span></div>
+            <p class="aviso112-lugar">📍 Av. d'Espanya · CP 215, Eivissa Centro</p>
+            <p class="aviso112-texto">Dos coches chocados en el cruce, uno echa humo.</p>
+            <p class="aviso112-llama">Llama: Roc Puig · llamada del juego</p>
+            <div class="aviso112-chips"><span class="policia">Guardia Civil · 340 m</span><span class="sanitarios">SAMU · 610 m</span></div>
+          </div>
+          <h3>Tu llamada al 112</h3>
+          <p>Llamas desde el juego o la consola y el aviso aparece así en el CAD, con la calle, el código postal y las unidades libres más cercanas.</p>
         </div>
       </div>
     </section>
 
-    <section id="mas" aria-labelledby="mas-t">
-      <div class="caja">
-        <div class="seccion-cab revela">
-          <p class="etiqueta">Descubre más</p>
-          <h2 id="mas-t">Antes de entrar</h2>
-          <p class="sub">Conoce a la gente detrás del servidor, cómo se juega de verdad y qué hacer si te han baneado.</p>
-        </div>
-        <div class="mosaico revela-grupo">
-          <article class="mosaico-pieza mosaico-ancha" aria-labelledby="mos-rol">
-            <img src="img/rol-escena.webp" alt="Dos personajes conversando en el interior de una casa" loading="lazy" width="1200" height="700">
-            <div class="mosaico-texto">
-              <p class="etiqueta">El rol</p>
-              <h3 id="mos-rol">Así se juega en Ibiza.</h3>
-              <p>Cómo roleamos, la economía, los negocios y los cuerpos de emergencias de la isla.</p>
-              <div class="mosaico-enlaces"><a class="boton boton-principal" href="nuestro-roleplay/">Ver cómo es el rol <span aria-hidden="true">›</span></a><a class="enlace-pildora" href="tu-personaje/">Tu personaje <span aria-hidden="true">›</span></a></div>
-            </div>
-          </article>
-          <article class="mosaico-pieza " aria-labelledby="mos-nos">
-            <img src="img/18.webp" alt="Restaurante Pancake House al atardecer" loading="lazy" width="1200" height="700">
-            <div class="mosaico-texto">
-              <p class="etiqueta">Nosotros</p>
-              <h3 id="mos-nos">Una isla, un servidor.</h3>
-              <p>Cómo nació Ibiza Roleplay en 2021, qué nos mueve y cómo trabaja el staff.</p>
-              <div class="mosaico-enlaces"><a class="enlace-pildora" href="conocenos/">Conocer la comunidad <span aria-hidden="true">›</span></a></div>
-            </div>
-          </article>
-          <article class="mosaico-pieza " aria-labelledby="mos-ban">
-            <img src="img/policia-local.webp" alt="Agente de la Policía Local junto a su patrulla" loading="lazy" width="1200" height="700">
-            <div class="mosaico-texto">
-              <p class="etiqueta">Ayuda</p>
-              <h3 id="mos-ban">¿Te han baneado?</h3>
-              <p>Cuéntanos tu caso con el formulario y el staff lo revisará con calma.</p>
-              <div class="mosaico-enlaces"><a class="enlace-pildora" href="desbaneos/">Solicitar desbaneo <span aria-hidden="true">›</span></a></div>
-            </div>
-          </article>
-        </div>
-      </div>
+    <section class="empezar" aria-labelledby="empezar-t">
+      <h2 id="empezar-t">Para empezar hoy</h2>
+      <ol>
+        <li><span>Entra al</span> Discord</li>
+        <li><span>Escribe</span> /verificar</li>
+        <li><span>Y luego</span> /crear-dni</li>
+      </ol>
+      <p><a class="enlace" href="primer-dia/">Guía del primer día, paso a paso</a></p>
     </section>
 
-    <section id="faq" aria-labelledby="faq-t">
-      <div class="caja">
-        <div class="seccion-cab revela">
-          <p class="etiqueta">Dudas</p>
-          <h2 id="faq-t">Preguntas frecuentes</h2>
-        </div>
-        <div class="faq revela-grupo">
-          <div class="faq-item">
-            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-roblox" id="faq-roblox-b">¿Necesito una cuenta de Roblox?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
-            <div class="faq-panel" id="faq-roblox" role="region" aria-labelledby="faq-roblox-b"><p>Sí. Con <code class="chip">/verificar</code> vinculas tu cuenta de Discord con la de Roblox, y es lo que te deja jugar en el servidor y usar la economía.</p></div>
-          </div>
-          <div class="faq-item">
-            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-personajes" id="faq-personajes-b">¿Cuántos personajes puedo tener?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
-            <div class="faq-panel" id="faq-personajes" role="region" aria-labelledby="faq-personajes-b"><p>Uno por persona. Si quieres empezar con otro, el staff tiene que hacerte un <dfn><abbr title="Character Kill">CK</abbr></dfn> (<em>Character Kill</em>, la muerte definitiva del personaje): pierdes ese personaje y también se borra su cuenta de Instagram del rol (la de <code>/ig</code>). Después puedes crear un personaje nuevo desde cero.</p></div>
-          </div>
-          <div class="faq-item">
-            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-cad" id="faq-cad-b">¿Qué son el CAD, los MDT y la Consola? ¿Cómo entro?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
-            <div class="faq-panel" id="faq-cad" role="region" aria-labelledby="faq-cad-b"><p>El <dfn><abbr title="Computer-Aided Dispatch">CAD</abbr></dfn> es la central donde se reciben y reparten los avisos de emergencia. Los <dfn><abbr title="Mobile Data Terminal">MDT</abbr></dfn> son los terminales de cada cuerpo (Guardia Civil, Policía Local, SAMU y Bombers) para consultar fichas, multas y registros. La <dfn>Consola</dfn> es la herramienta de rol del servidor para el resto de jugadores.</p><p><span class="pendiente">[TEXTO DEL STAFF: cómo se accede a cada uno]</span></p></div>
-          </div>
-          <div class="faq-item">
-            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-donde" id="faq-donde-b">¿Dónde se juega?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
-            <div class="faq-panel" id="faq-donde" role="region" aria-labelledby="faq-donde-b"><p>En un servidor privado de ER:LC (<em>Emergency Response: Liberty County</em>), dentro de Roblox. El Discord es el centro de todo lo demás: normas, aperturas del servidor, soporte y comandos.</p></div>
-          </div>
-          <div class="faq-item">
-            <h3><button class="faq-boton" type="button" aria-expanded="true" aria-controls="faq-desbaneo" id="faq-desbaneo-b">¿Qué hago si me han baneado?<svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></button></h3>
-            <div class="faq-panel" id="faq-desbaneo" role="region" aria-labelledby="faq-desbaneo-b"><p>Pide un <dfn>desbaneo</dfn>, es decir, que el staff revise tu baneo y valore levantarlo. Rellena el <a class="enlace" href="desbaneos/">formulario de solicitud de desbaneo</a> una sola vez y espera la respuesta.</p></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="discord" aria-labelledby="discord-t">
-      <div class="caja">
-        <div class="llamada revela">
-          <p class="etiqueta">Únete</p>
-          <h2 id="discord-t">¿Te vienes a Ibiza?</h2>
-          <p class="sub">Coge el vuelo y ven a la isla. Te esperamos en el Discord.</p>
-          <div class="botones">
-            <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg>Entrar al Discord</a>
-          </div>
-        </div>
+    <section class="cierre" aria-labelledby="cierre-t">
+      <img src="img/portada/atardecer.jpg" alt="" width="1600" height="900" loading="lazy">
+      <div>
+        <h2 id="cierre-t">Nos vemos en la isla</h2>
+        <a class="boton boton-claro" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Entrar al Discord</a>
       </div>
     </section>
   </main>
 
-  <footer>
+  <footer class="pie">
     <div class="caja">
       <div class="pie-columnas">
         <div class="pie-marca">
           <a class="marca" href="./"><img class="marca-logo" src="assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
           <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
         </div>
-        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="tu-personaje/">Tu personaje</a></li><li><a href="concesionario/">Concesionario</a></li><li><a href="viviendas/">Viviendas</a></li></ul></nav>
-        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="primer-dia/">Tu primer día</a></li><li><a href="desbaneos/">Solicitar desbaneo</a></li><li><a href="contacto/">Contacto</a></li><li><a href="privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="conocenos/">Conócenos</a></li><li><a href="nuestro-roleplay/">Nuestro roleplay</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="primer-dia/">Tu primer día</a></li><li><a href="normas/">Normas</a></li><li><a href="desbaneos/">Solicitar desbaneo</a></li><li><a href="contacto/">Contacto</a></li><li><a href="privacidad/">Privacidad</a></li></ul></nav>
         <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
         <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
       </div>
@@ -308,7 +194,6 @@
     </div>
   </footer>
 
-  <script src="assets/sitio.js?v=20261215a" defer></script>
-  <script src="assets/estado.js?v=20261215a" defer></script>
+  <script src="assets/portada.js?v=1" defer></script>
 </body>
 </html>

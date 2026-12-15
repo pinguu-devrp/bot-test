@@ -1,8 +1,16 @@
 /* Ibiza Roleplay · web pública
-   Noche en Ibiza: fondo azul noche, acento coral de atardecer y turquesa de mar.
+   «Ibiza al atardecer»: los colores del logo y una sola familia para titulares (Archivo, estrecha y
+   gruesa, en mayúsculas) con Inter para el texto. Las reglas del final («Estilo definitivo») mandan.
    Sin dependencias externas: las fuentes van en assets/fuentes (licencias en LICENCIAS.txt).
    La CSP no permite style="" ni <script> dentro del HTML: todo el estilo vive aquí. */
 
+@font-face {
+  font-family: "Titular";
+  src: url("fuentes/archivo.woff2") format("woff2");
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+}
 @font-face {
   font-family: "Bricolage Grotesque";
   src: url("fuentes/bricolage-grotesque.woff2") format("woff2");
@@ -23,32 +31,36 @@
 }
 
 :root {
-  --fondo: #0b1017;
-  --sup-1: #121a24;
-  --sup-2: #172230;
-  --sup-3: #1d2a3a;
-  --borde: #1e2a38;
-  --borde-2: #2b3a4c;
-  --texto: #eaf0f6;
-  --texto-2: #9fb0c3;
-  --texto-3: #8a9cb1;
-  --coral: #ff8a5b;
-  --coral-hover: #ff9f78;
-  --coral-suave: rgba(255, 138, 91, .12);
-  --coral-tinta: #1d0f08;
-  --turquesa: #46d6c3;
-  --turquesa-suave: rgba(70, 214, 195, .12);
-  --rojo: #ff6b6b;
+  /* Colores del logo: el azul marino de la cinta de abajo, el atardecer de la de arriba (naranja) y
+     el mar de dentro de las letras (turquesa). Los nombres antiguos (--coral…) se mantienen para no
+     tocar cada regla: ahora son el naranja del logo. */
+  --fondo: #0c1b2a;
+  --sup-1: #10243a;
+  --sup-2: #152d47;
+  --sup-3: #1b3753;
+  --borde: rgba(195, 206, 214, .13);
+  --borde-2: rgba(195, 206, 214, .24);
+  --texto: #f7f2ea;
+  --texto-2: #c3ced6;
+  --texto-3: #9cadbb;
+  --coral: #ee7d33;
+  --coral-hover: #f59a5b;
+  --coral-suave: rgba(238, 125, 51, .13);
+  --coral-tinta: #0c1b2a;
+  --cinta: #b8432b;
+  --turquesa: #6cc8c6;
+  --turquesa-suave: rgba(108, 200, 198, .13);
+  --rojo: #e5604a;
   --amarillo: #f5c451;
-  --radio: 18px;
-  --radio-s: 12px;
-  --sombra: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 20px 40px -24px rgba(0, 0, 0, .6);
-  --sombra-alta: 0 1px 0 rgba(255, 255, 255, .04) inset, 0 28px 56px -28px rgba(0, 0, 0, .75);
+  --radio: 6px;
+  --radio-s: 4px;
+  --sombra: none;
+  --sombra-alta: 0 30px 60px -30px rgba(0, 0, 0, .7);
   --fuente: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-  --titulo: "Bricolage Grotesque", "Inter", system-ui, sans-serif;
-  --mono: "JetBrains Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
-  --ancho: 72rem;
-  --cabecera: 4.25rem;
+  --titulo: "Titular", "Arial Narrow", sans-serif;
+  --mono: "Inter", system-ui, sans-serif;
+  --ancho: 76rem;
+  --cabecera: 4.5rem;
   color-scheme: dark;
 }
 
@@ -667,3 +679,121 @@ footer .marca-logo { width: 4rem; height: 4rem; }
 .hero-pausa .barra-pausa, .hero-pausa .triangulo { fill: currentColor; stroke: none; }
 .hero-sonido[aria-pressed="false"] { border-color: rgba(255, 138, 91, .55); }
 @media (max-width: 47.99rem) { .hero-mandos { bottom: .9rem; } .hero-trailer { padding-bottom: 5rem; } }
+
+/* Normas: una tabla por tipo de sentencia */
+.normas-grupo { margin-top: 3rem; max-width: 52rem; }
+.normas-grupo h2 { display: flex; align-items: baseline; gap: .6rem; }
+.normas-cuenta { font-size: .9rem; color: var(--texto-3); font-weight: 500; }
+.normas-grupo > p { color: var(--texto-2); margin-top: .5rem; max-width: 44rem; }
+.normas-tabla { margin-top: 1rem; overflow-x: auto; border: 1px solid var(--borde); border-radius: var(--radio-s); }
+.normas-tabla table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.normas-tabla th, .normas-tabla td { padding: .6rem .9rem; text-align: left; vertical-align: top; border-top: 1px solid var(--borde); }
+.normas-tabla thead th { border-top: 0; background: var(--sup-1); color: var(--texto-3); font-weight: 600; font-size: .85rem; }
+.normas-tabla tbody th { color: var(--coral); font-variant-numeric: tabular-nums; white-space: nowrap; width: 4.5rem; font-weight: 600; }
+.normas-tabla td { color: var(--texto); }
+.normas-tabla td + td { color: var(--texto-2); white-space: nowrap; }
+
+
+/* ==========================================================================
+   Estilo definitivo («Ibiza al atardecer», el mismo de la portada). Va al final para mandar sobre
+   lo anterior sin reescribir cada página.
+   ========================================================================== */
+h1, h2 { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; text-transform: uppercase; letter-spacing: -.005em; line-height: .9; }
+h2 { font-size: clamp(2.2rem, 6vw, 3.6rem); }
+h3, h4 { font-family: var(--fuente); font-weight: 700; letter-spacing: -.01em; }
+.pagina-cab { padding: 3rem 0 3.5rem; border-bottom: 0; }
+.pagina-cab h1 { font-size: clamp(3rem, 13vw, 7.5rem); font-stretch: 62%; font-weight: 900; letter-spacing: 0; line-height: .86; }
+.pagina-cab h1 span, .hero h1 span { color: inherit; }
+.pagina-cab .sub { margin-top: 1.25rem; font-size: clamp(1.05rem, 1.6vw, 1.25rem); color: var(--texto-2); }
+.pagina-cab::after { content: ""; display: block; width: min(100% - 2.5rem, var(--ancho) - 4rem); height: 4px; margin: 3rem auto 0; background: linear-gradient(90deg, var(--cinta), var(--coral) 60%, transparent); }
+
+/* Etiquetas sobre los títulos: texto normal, sin mayúsculas ni punto luminoso. */
+.etiqueta { font-size: .95rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--turquesa); }
+.etiqueta::before { display: none; }
+.tarjeta-tag, .miembro .cargo, .cifras-fuente { letter-spacing: 0; text-transform: none; font-size: .9rem; }
+
+/* Botones rectos, como los de la portada. */
+.boton { border-radius: var(--radio-s); border-width: 2px; }
+.boton-principal { background: var(--coral); border-color: var(--coral); color: var(--fondo); }
+.boton-principal:hover { background: var(--texto); border-color: var(--texto); }
+.boton:not(.boton-principal):hover { border-color: var(--texto); background: transparent; }
+.boton-personaje { border-color: rgba(108, 200, 198, .5); background: transparent; color: var(--turquesa); }
+.boton-personaje:hover { border-color: var(--turquesa); background: var(--turquesa-suave); }
+.boton-menu { border-radius: var(--radio-s); background: transparent; }
+:focus-visible { outline-color: var(--coral); border-radius: 2px; }
+::selection { background: var(--coral); color: var(--fondo); }
+
+/* Cabecera: la marca en Archivo y el menú en texto, sin cajas. */
+.barra { background: rgba(12, 27, 42, .92); border-bottom: 1px solid var(--borde); }
+.marca { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.35rem; text-transform: uppercase; letter-spacing: 0; }
+.marca-logo { width: 2.5rem; height: 2.5rem; }
+.navegacion a { padding: 0 .7rem; border-radius: 0; color: var(--texto-2); }
+.navegacion a:hover { background: none; color: var(--texto); text-decoration: underline; text-underline-offset: .35em; }
+.navegacion a[aria-current="page"] { background: none; color: var(--texto); box-shadow: inset 0 -2px 0 var(--coral); }
+.migas a:hover, footer li a:hover, .cifras-nombre a:hover { color: var(--turquesa); }
+
+/* Superficies: planas, con borde fino; nada de brillos ni sombras flotantes. */
+.tarjeta, .paso, .faq-item, .miembro, .cuerpo, .formulario, .mini, .foto { border-radius: var(--radio); box-shadow: none; }
+.tarjeta-enlace:hover, .tarjeta-enlace:focus-within { transform: none; border-color: var(--coral); }
+.tarjeta-icono { border-radius: var(--radio-s); background: transparent; }
+.llamada { border-radius: var(--radio); text-align: left; background: linear-gradient(120deg, rgba(184, 67, 43, .25), rgba(238, 125, 51, .08) 45%, transparent 70%), var(--sup-1); }
+.llamada::before, .llamada::after { display: none; }
+.llamada .sub { margin-left: 0; }
+.llamada .botones { justify-content: flex-start; }
+.paso-num { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 2.2rem; line-height: 1; letter-spacing: 0; }
+.chip { border-radius: var(--radio-s); font-family: var(--fuente); }
+code, kbd { font-family: var(--fuente); font-weight: 600; color: var(--turquesa); }
+.linea time { font-family: var(--fuente); font-weight: 600; }
+.error-num { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.4rem; letter-spacing: 0; }
+input, select, textarea { border-radius: var(--radio-s); }
+input:focus-visible, select:focus-visible, textarea:focus-visible { outline-color: var(--coral); }
+
+/* Catálogos: tarjetas rectas, precio en Archivo. */
+.cat-tarjeta { border-radius: var(--radio); box-shadow: none; }
+.cat-precio { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.5rem; color: var(--coral); }
+.cat-estado { border-radius: var(--radio-s); letter-spacing: 0; }
+.cat-grupo-titulo { font-size: clamp(1.6rem, 4vw, 2.2rem); }
+.normas-tabla { border-radius: var(--radio); }
+.normas-tabla tbody th { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.05rem; }
+
+/* Pie: el mismo azul, separado por la cinta del logo. */
+footer { background: var(--fondo); border-top: 0; position: relative; }
+footer::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; background: linear-gradient(90deg, var(--cinta), var(--coral) 50%, var(--turquesa)); }
+footer h2 { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.15rem; letter-spacing: 0; text-transform: uppercase; }
+footer .marca-logo { width: 3.5rem; height: 3.5rem; }
+/* Las etiquetas sobre cada título repetían lo que dice el título: no se enseñan. */
+.etiqueta { display: none; }
+h1 span:not(.oculto) { color: inherit; }
+
+/* Nuestro roleplay: el dinero, con un extracto de CaixaBalear en papel claro. */
+.dinero { display: grid; gap: 2.5rem; align-items: center; }
+@media (min-width: 60rem) { .dinero { grid-template-columns: 5fr 6fr; gap: 4rem; } }
+.dinero-nota { font-size: .9rem; color: var(--turquesa) !important; }
+.extracto { margin: 0; background: var(--texto); color: var(--fondo); border-radius: var(--radio-s); padding: 1.25rem 1.5rem 1rem; transform: rotate(-1deg); box-shadow: var(--sombra-alta); }
+.extracto figcaption { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding-bottom: .75rem; border-bottom: 2px solid var(--fondo); }
+.extracto figcaption strong { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: 1.6rem; text-transform: uppercase; }
+.extracto figcaption span { font-size: .85rem; color: #4a5866; }
+.extracto ol { list-style: none; margin: 0; padding: 0; }
+.extracto li { display: grid; grid-template-columns: 2.6rem 1fr auto; gap: .75rem; padding: .7rem 0; border-bottom: 1px dashed #b9c2ca; font-size: .95rem; line-height: 1.35; }
+.extracto li:last-child { border-bottom: 0; }
+.extracto li > span:first-child { color: #6a7784; font-size: .85rem; }
+.extracto b { font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--cinta); }
+.extracto b.mas { color: #1f6f6d; }
+.extracto code { color: var(--fondo); }
+@media (prefers-reduced-motion: reduce) { .extracto { transform: none; } }
+.ilegales h2 { color: var(--texto-2); }
+.semana-cifras li { background: var(--sup-1); }
+.semana-cifras strong { font-stretch: 75%; font-weight: 800; }
+.semana-jugadores { margin-top: 1.5rem; color: var(--texto-2); }
+.semana-jugadores strong { color: var(--texto); }
+.semana-jugadores[hidden] { display: none; }
+
+/* Normas: resumen por bloques, cada norma con su título y una frase. */
+.normas-lista { display: grid; gap: 0; margin: 1.25rem 0 0; padding: 0; list-style: none; border-top: 1px solid var(--borde); }
+@media (min-width: 52rem) { .normas-lista { grid-template-columns: 1fr 1fr; column-gap: 2.5rem; } }
+.normas-lista li { padding: 1rem 0; border-bottom: 1px solid var(--borde); }
+.normas-lista strong { display: block; font-size: 1.05rem; color: var(--texto); }
+.normas-lista p { margin: .3rem 0 0; color: var(--texto-2); line-height: 1.55; }
+.normas-grupo { max-width: none; }
+.normas-grupo:first-child { margin-top: 0; }
+.normas-pie { margin-top: 3rem; color: var(--texto-2); max-width: 44rem; }

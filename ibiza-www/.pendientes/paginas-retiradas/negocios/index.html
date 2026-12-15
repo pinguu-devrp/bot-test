@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="es" class="sin-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0c1b2a">
+  <title>Locales y negocios · Ibiza Roleplay</title>
+  <meta name="description" content="Los 31 locales de Ibiza Roleplay (ER:LC) para montar tu negocio: zona, tipo, precio y si están libres.">
+  <link rel="canonical" href="https://www.ibizaroleplayerlc.com/negocios/">
+  <meta property="og:title" content="Locales y negocios · Ibiza Roleplay">
+  <meta property="og:description" content="Los 31 locales de Ibiza Roleplay (ER:LC) para montar tu negocio: zona, tipo, precio y si están libres.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://www.ibizaroleplayerlc.com/negocios/">
+  <meta property="og:image" content="https://www.ibizaroleplayerlc.com/img/portada-guardia-civil.webp">
+  <meta property="og:site_name" content="Ibiza Roleplay">
+  <meta property="og:locale" content="es_ES">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preload" href="../assets/fuentes/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="icon" href="../assets/logo.png">
+  <link rel="stylesheet" href="../assets/estilos.css?v=20261215f">
+</head>
+<body>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+
+  <header class="barra">
+    <div class="caja">
+      <a class="marca" href="../" aria-label="Ibiza RP, ir al inicio"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
+      <nav class="navegacion" id="navegacion" aria-label="Principal"><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../concesionario/">Concesionario</a></li><li><a href="../viviendas/">Viviendas</a></li><li><a href="../negocios/" aria-current="page">Negocios</a></li></ul></nav>
+      <div class="barra-acciones">
+        <a class="boton boton-personaje" href="../tu-personaje/"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M13 19a4 4 0 0 0-8 0" /><path d="M16 10h2" /><path d="M16 14h2" /><circle cx="9" cy="12" r="3" /><rect x="2" y="5" width="20" height="14" rx="2" /></svg><span class="barra-personaje-texto">Tu personaje</span><span class="oculto"> (panel del jugador)</span></a>
+        <a class="boton boton-principal" href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" /><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1" /></svg><span class="barra-discord-texto">Entrar al Discord</span><span class="oculto"> (abre el servidor de Discord en otra pestaña)</span></a>
+        <button class="boton-menu" type="button" aria-expanded="false" aria-controls="navegacion" aria-label="Abrir menú"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 5h16" /><path d="M4 12h16" /><path d="M4 19h16" /></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <main id="contenido">
+    <div class="pagina-cab">
+      <div class="caja">
+        <nav class="migas" aria-label="Migas de pan"><ol><li><a href="../">Inicio</a></li><li aria-current="page">Negocios</li></ol></nav>
+        <h1>Monta tu <span>negocio</span></h1>
+        <p class="sub">Los locales de la isla, lo que cuestan y cómo se lleva una empresa.</p>
+      </div>
+    </div>
+    <section aria-label="Catálogo de locales">
+      <div class="caja" data-catalogo="locales" data-api="/api/locales">
+        <div class="prosa">
+          <p>Hay 31 locales repartidos por la isla: restaurantes, cafeterías, talleres, gasolineras, tiendas y hasta un cine. Cada uno se compra de una vez o se alquila por semanas, y el tipo de negocio va con el local. Aquí solo decimos si está libre; nunca qué empresa lo lleva ni de quién es.</p>
+          <h2>Cómo funciona una empresa</h2>
+          <ul>
+            <li><strong>Se abre con <code>/crear-empresa</code></strong> en el Discord: eliges el local, el nombre y si lo compras o lo alquilas. Si tu negocio no necesita local, también se puede.</li>
+            <li><strong>Fichar abre el negocio.</strong> Mientras haya alguien de servicio, la empresa cuenta como abierta y la caja va sumando cada hora; cuantos más trabajáis a la vez, más entra.</li>
+            <li><strong>Cerrada también rinde, pero poco.</strong> Sin nadie fichado entra un ingreso pequeño, y si pasan cuatro días sin abrir se congela hasta que alguien vuelva.</li>
+            <li><strong>Los sueldos se pagan el domingo por la noche</strong>, según las horas que haya echado cada uno esa semana.</li>
+            <li><strong>El alquiler se cobra cada semana</strong> del banco del dueño. Si no hay saldo, hay recargo, y al tercer impago se pierde el local.</li>
+          </ul>
+        </div>
+        <div class="cat-filtros">
+          <label>Buscar <input type="search" name="buscar" maxlength="40" placeholder="Nombre, zona o tipo" autocomplete="off"></label>
+          <label>Zona <select name="zona"><option value="">Todas</option></select></label>
+          <label>Tipo <select name="tipo"><option value="">Todos</option></select></label>
+          <label class="cat-check"><input type="checkbox" name="libres"> Solo los libres</label>
+        </div>
+        <p class="cat-resumen" aria-live="polite">Cargando los locales…</p>
+        <div class="cat-lista"><noscript><p class="cat-vacio">Para ver los locales hace falta JavaScript. También los tienes en el Discord con <code>/crear-empresa</code>.</p></noscript></div>
+      </div>
+    </section>
+  
+  </main>
+
+  <footer>
+    <div class="caja">
+      <div class="pie-columnas">
+        <div class="pie-marca">
+          <a class="marca" href="../"><img class="marca-logo" src="../assets/logo-96.png" alt="" width="96" height="96"><span>Ibiza RP</span></a>
+          <p>Comunidad de roleplay serio en español para ER:LC, ambientada en Ibiza.</p>
+        </div>
+        <nav aria-labelledby="pie-servidor"><h2 id="pie-servidor">Servidor</h2><ul><li><a href="../conocenos/">Conócenos</a></li><li><a href="../nuestro-roleplay/">Nuestro roleplay</a></li><li><a href="../tu-personaje/">Tu personaje</a></li><li><a href="../concesionario/">Concesionario</a></li><li><a href="../viviendas/">Viviendas</a></li><li><a href="../negocios/">Negocios</a></li></ul></nav>
+        <nav aria-labelledby="pie-ayuda"><h2 id="pie-ayuda">Ayuda</h2><ul><li><a href="../primer-dia/">Tu primer día</a></li><li><a href="../normas/">Normas</a></li><li><a href="../desbaneos/">Solicitar desbaneo</a></li><li><a href="../contacto/">Contacto</a></li><li><a href="../privacidad/">Privacidad</a></li></ul></nav>
+        <nav aria-labelledby="pie-servicios"><h2 id="pie-servicios">Servicios</h2><ul><li><a href="https://app.ibizaroleplayerlc.com/emergencias/">Emergencias (CAD y MDT)</a></li><li><a href="https://app.ibizaroleplayerlc.com/consola/">Consola de rol</a></li></ul></nav>
+        <nav aria-labelledby="pie-comunidad"><h2 id="pie-comunidad">Comunidad</h2><ul><li><a href="https://discord.gg/QFgEHgJyag" target="_blank" rel="noopener noreferrer">Discord</a></li><li><a href="https://www.tiktok.com/@ibizaroleplayerlc" target="_blank" rel="noopener noreferrer">TikTok</a></li><li><a href="https://www.youtube.com/@IbizaRoleplay" target="_blank" rel="noopener noreferrer">YouTube</a></li><li><a href="https://www.instagram.com/ibizaaroleplay/" target="_blank" rel="noopener noreferrer">Instagram</a></li><li><a href="mailto:ibizaroleplayerlc@gmail.com">ibizaroleplayerlc@gmail.com</a></li></ul></nav>
+      </div>
+      <div class="pie-legal">
+        <p>© 2026 Ibiza Roleplay · Todos los derechos reservados.</p>
+        <p>Ibiza Roleplay es una comunidad independiente. No está afiliada, patrocinada ni respaldada por Roblox Corporation ni por los creadores de Emergency Response: Liberty County.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="../assets/sitio.js?v=20261215f" defer></script>
+  <script src="../assets/catalogos.js?v=20261215f" defer></script>
+</body>
+</html>

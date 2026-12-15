@@ -1,4 +1,4 @@
-/* Concesionario y viviendas: leen la API del bot (/api/concesionario, /api/viviendas) y pintan
+/* Concesionario, viviendas y locales: leen la API del bot (/api/concesionario, /api/viviendas, /api/locales) y pintan
    con textContent; nada de HTML que venga de fuera. */
 (function () {
   'use strict';
@@ -33,6 +33,8 @@
     return svg;
   }
   var ICO_COCHE = ['M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2', 'M9 17h6', 'M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z', 'M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z'];
+  var ICO_LOCAL = ['M2 7h20l-2-4H4z', 'M4 7v13h16V7', 'M10 20v-6h4v6', 'M2 7a3 3 0 0 0 5 2 3 3 0 0 0 5 0 3 3 0 0 0 5 0 3 3 0 0 0 5-2'];
+  var TAMANO_LOCAL = { pequeno: 'Local pequeño', mediano: 'Local mediano', grande: 'Local grande' };
   var ICO_CASA = ['M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8', 'M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z'];
 
   function valor(nombre) {
@@ -88,6 +90,22 @@
     return li;
   }
 
+  function tarjetaLocal(l) {
+    var li = el('li', 'cat-tarjeta cat-casa');
+    var media = el('div', 'cat-media');
+    media.appendChild(icono(ICO_LOCAL));
+    media.appendChild(el('span', 'cat-numero', TAMANO_LOCAL[l.tamano] || 'Local'));
+    li.appendChild(media);
+    var cuerpo = el('div', 'cat-cuerpo');
+    cuerpo.appendChild(el('span', 'cat-estado cat-estado-' + (l.libre ? 'libre' : 'ocupada'), l.libre ? 'Libre' : 'Ocupado'));
+    cuerpo.appendChild(el('h3', null, l.nombre));
+    cuerpo.appendChild(el('p', 'cat-zona', l.zona + ' · ' + l.tipo));
+    cuerpo.appendChild(el('p', 'cat-precio', precio(l.compra)));
+    cuerpo.appendChild(el('p', 'cat-alquiler', 'o ' + precio(l.alquiler) + ' / semana de alquiler'));
+    li.appendChild(cuerpo);
+    return li;
+  }
+
   function pintar() {
     if (!datos) return;
     var q = clave(buscar ? buscar.value : '');
@@ -111,6 +129,21 @@
       }
       total = coches.length;
       resumen.textContent = total === datos.coches.length ? total + ' modelos a la venta' : total + ' de ' + datos.coches.length + ' modelos';
+    } else if (tipo === 'locales') {
+      var zonaL = valor('zona');
+      var tipoL = valor('tipo');
+      var soloLibresL = valor('libres');
+      var locales = datos.locales.filter(function (l) {
+        return (!zonaL || l.zona === zonaL) && (!tipoL || l.tipo === tipoL) && (!soloLibresL || l.libre) &&
+          (!q || clave(l.nombre + ' ' + l.zona + ' ' + l.tipo).indexOf(q) !== -1);
+      });
+      datos.zonas.forEach(function (z) {
+        var de = locales.filter(function (l) { return l.zona === z; });
+        if (de.length) grupos.push({ titulo: z, filas: de.map(tarjetaLocal) });
+      });
+      total = locales.length;
+      var libresL = datos.locales.filter(function (l) { return l.libre; }).length;
+      resumen.textContent = total + ' de ' + datos.locales.length + ' locales · ' + libresL + ' libres';
     } else {
       var zona = valor('zona');
       var tam = valor('tamano');
@@ -149,6 +182,11 @@
       datos = j;
       if (tipo === 'concesionario') rellenar('gama', j.gamas);
       else rellenar('zona', j.zonas);
+      if (tipo === 'locales') {
+        var tipos = [];
+        j.locales.forEach(function (l) { if (tipos.indexOf(l.tipo) === -1) tipos.push(l.tipo); });
+        rellenar('tipo', tipos.sort(function (a, b) { return a.localeCompare(b, 'es'); }));
+      }
       raiz.classList.add('cargado');
       pintar();
     })

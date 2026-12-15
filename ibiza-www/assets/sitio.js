@@ -223,6 +223,12 @@
         var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
         var miles = function (n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.'); };
         semana.hidden = false;
+        var jug = semana.querySelector('.semana-jugadores');
+        if (jug && j.jugadores && isFinite(j.jugadores.media) && isFinite(j.jugadores.pico) && j.jugadores.pico > 0) {
+          jug.querySelector('[data-jugadores="media"]').textContent = miles(Math.round(j.jugadores.media));
+          jug.querySelector('[data-jugadores="pico"]').textContent = miles(Math.round(j.jugadores.pico));
+          jug.hidden = false;
+        }
         Array.prototype.forEach.call(semana.querySelectorAll('[data-semana-dato]'), function (el) {
           var fin = Number(j[el.getAttribute('data-semana-dato')]);
           if (!isFinite(fin) || fin < 0) fin = 0;
