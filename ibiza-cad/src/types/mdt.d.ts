@@ -61,6 +61,15 @@ interface EstadoMdt {
 }
 
 /** Informe en una lista (inicio de Informes o ficha de la persona). */
+/** Cuerpo de policía que firmó un informe (solo los de policía). */
+type CuerpoPolicialMdt = 'GUARDIA_CIVIL' | 'POLICIA_LOCAL';
+interface CuerpoInformeMdt {
+  clave: CuerpoPolicialMdt;
+  /** «GC» o «PL». */
+  corto: string;
+  nombre: string;
+}
+
 interface InformeResumenMdt {
   id: string;
   tipo: TipoInformeMdt;
@@ -69,6 +78,8 @@ interface InformeResumenMdt {
   fecha: number;
   titulo: string;
   autor: string;
+  /** Cuerpo que lo firmó (solo informes de policía). */
+  cuerpo: CuerpoInformeMdt | null;
   resumen: string;
   /** Estado de la validación judicial, si el informe la necesita. */
   validacion: EstadoValidacionMdt | null;
@@ -158,6 +169,8 @@ interface InformeMdt {
   documento: string;
   emoji: string;
   cabecera: string;
+  /** Cuerpo que lo firmó (solo informes de policía). */
+  cuerpo: CuerpoInformeMdt | null;
   /** Cuándo ocurrieron los hechos, si se sabe. */
   fechaHechos: number | null;
   etiquetaAutor: string;
@@ -257,7 +270,7 @@ interface MdtApi {
   crearInspeccion(datos: { id: string; local: string; resultado: ResultadoInspeccionMdt; dias: number; notas: string }): Promise<RespuestaMdt<InspeccionMdt>>;
   /** Informes: opciones de los formularios, listas, un informe y firmar uno nuevo. */
   opciones(): Promise<RespuestaMdt<OpcionesInformesMdt>>;
-  informes(ambito: AmbitoInformeMdt, persona: string | null, modulo?: ModuloInformeMdt): Promise<RespuestaMdt<InformeResumenMdt[]>>;
+  informes(ambito: AmbitoInformeMdt, persona: string | null, modulo?: ModuloInformeMdt, cuerpo?: CuerpoPolicialMdt): Promise<RespuestaMdt<InformeResumenMdt[]>>;
   informe(id: string): Promise<RespuestaMdt<InformeMdt>>;
   crearInforme(datos: NuevoInformeMdt): Promise<RespuestaMdt<InformeCreadoMdt>>;
   cerrarSesion(): Promise<void>;

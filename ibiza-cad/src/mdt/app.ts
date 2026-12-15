@@ -1,6 +1,6 @@
 /**
  * Interfaz del portal de emergencias (Ibiza Roleplay) y de sus MDT. La misma página sirve el portal
- * (`/emergencias/`) y el MDT de cada servicio (`/emergencias/guardia-civil/`, `/samu/` y
+ * (`/emergencias/`) y el MDT de cada servicio (`/emergencias/policia/`, `/samu/` y
  * `/bombers/`): sabe cuál es por la dirección. Dentro de cada MDT, páginas con su ruta (`#/`,
  * `#/personas`, `#/persona/<id>`, `#/informes`, `#/informe/<id>`, `#/nuevo/<plantilla>`…) y barra
  * de navegación abajo, en un marco de tablet.
@@ -129,7 +129,7 @@ function icono(nombre: string, clase = 'icono'): SVGSVGElement {
 // Aplicación (por la dirección)
 // ---------------------------------------------------------------------------
 
-type App = 'portal' | 'guardia-civil' | 'samu' | 'bombers';
+type App = 'portal' | 'policia' | 'samu' | 'bombers';
 type Pagina = 'inicio' | 'personas' | 'persona' | 'vehiculos' | 'atestados' | 'denuncias' | 'agente' | 'pacientes' | 'paciente' | 'locales' | 'informes' | 'informe' | 'nuevo';
 type Servicio = 'sanitarios' | 'bomberos';
 
@@ -155,11 +155,11 @@ const INFORMES = { pagina: 'informes', texto: 'Informes', icono: 'informe' } as 
 
 const APPS: Record<App, ConfigApp> = {
   portal: { titulo: 'Emergencias', etiqueta: 'Emergencias · Ibiza Roleplay', franja: 'franja-emergencias', servicio: '', secciones: [], ambito: null, tipos: [], puede: () => true },
-  'guardia-civil': {
-    titulo: 'Guardia Civil · MDT',
-    etiqueta: 'Guardia Civil · Terminal de datos',
+  'policia': {
+    titulo: 'Policía · MDT',
+    etiqueta: 'Policía · Terminal de datos',
     franja: 'franja-gc',
-    servicio: 'de la Guardia Civil',
+    servicio: 'de la Policía',
     secciones: [
       INICIO,
       { pagina: 'personas', texto: 'Personas', icono: 'persona' },
@@ -195,7 +195,7 @@ const APPS: Record<App, ConfigApp> = {
 };
 
 const APP: App = (() => {
-  const m = /\/(guardia-civil|samu|bombers)\/?$/.exec(location.pathname);
+  const m = /\/(policia|samu|bombers)\/?$/.exec(location.pathname);
   return m ? (m[1] as App) : 'portal';
 })();
 const CONFIG = APPS[APP];
@@ -274,7 +274,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
 /** ¿Tiene esta aplicación esa página? (las fichas van con su búsqueda). */
 function tienePagina(p: Pagina): boolean {
-  if (p === 'persona' || p === 'agente') return APP === 'guardia-civil';
+  if (p === 'persona' || p === 'agente') return APP === 'policia';
   if (p === 'paciente') return APP === 'samu';
   return CONFIG.secciones.some((s) => s.pagina === p);
 }
@@ -291,7 +291,7 @@ function rutaActual(): Ruta {
   if ((p0 === 'personas' || p0 === 'pacientes') && tienePagina(p0)) return { pagina: p0, q };
   if (p0 === 'locales' && tienePagina(p0)) return { pagina: p0, q, revisar: new URLSearchParams(consulta).get('f') === 'revisar' };
   if (p0 === 'atestados' && tienePagina(p0)) return { pagina: p0, v: new URLSearchParams(consulta).get('v') === 'arrestos' ? 'arrestos' : 'multas' };
-  if ((p0 === 'denuncias' || p0 === 'requisitorias') && APP === 'guardia-civil') {
+  if ((p0 === 'denuncias' || p0 === 'requisitorias') && APP === 'policia') {
     const params = new URLSearchParams(consulta);
     const v = p0 === 'requisitorias' ? 'ordenes' : params.get('v');
     return { pagina: 'denuncias', v: v === 'ordenes' ? 'ordenes' : v === 'validacion' && estadoActual.validar ? 'validacion' : 'denuncias', todas: params.get('todas') === '1' };
@@ -477,7 +477,7 @@ function paginaPortal(): HTMLElement[] {
   };
   if (a.cad) rejilla.append(app('app-cad', 'mapa', 'CAD', 'Mapa en directo con las unidades y los avisos.', `${RAIZ}cad/`, true));
   else if (a.cadProximamente) rejilla.append(cadProximamente());
-  if (a.guardiaCivil) rejilla.append(app('app-gc', 'escudo', 'Guardia Civil', 'Fichas de personas y matrículas.', `${RAIZ}guardia-civil/`));
+  if (a.guardiaCivil) rejilla.append(app('app-gc', 'escudo', 'Policía', 'Guardia Civil y Policía Local: fichas, matrículas e informes.', `${RAIZ}policia/`));
   if (a.samu) rejilla.append(app('app-samu', 'cruz', 'SAMU', 'Avisos sanitarios y fichas de pacientes.', `${RAIZ}samu/`));
   if (a.bombers) rejilla.append(app('app-bombers', 'llama', 'Bombers', 'Incendios, rescates y locales.', `${RAIZ}bombers/`));
   return [cabecera, rejilla, notaRegistro()];
@@ -871,7 +871,7 @@ function segmentos(items: { texto: string; hash: string; activo: boolean }[]): H
 
 /** Nombre de un agente: un enlace a su ficha técnica si se sabe su id (`#/agente/:id`). */
 function enlaceAgente(nombre: string, id: string | null, clase = 'enlace'): HTMLElement {
-  if (!id || APP !== 'guardia-civil') return h('span', '', nombre);
+  if (!id || APP !== 'policia') return h('span', '', nombre);
   const a = h('a', clase, nombre);
   a.href = `#/agente/${id}`;
   return a;
@@ -1171,7 +1171,7 @@ function formOrden(fija: PersonaElegida | null, alEmitir: () => void, cancelar: 
   if (fija) caja.append(grupo('Persona', h('p', 'persona-fija', `${fija.nombre} · ${fija.documento}`)));
   else if (sel) caja.append(grupo('Persona', sel.el));
   caja.append(
-    grupo('Motivo', el, 'La verá toda la Guardia Civil y se avisará en su canal. No se puede editar: solo anular.'),
+    grupo('Motivo', el, 'La verá toda la Policía y se avisará en su canal. No se puede editar: solo anular.'),
     grupo('Documento (imagen)', archivo, 'PNG, JPEG o WebP. Si pesa mucho, se reduce sola.'),
     previa,
     aviso,
@@ -1958,7 +1958,7 @@ const TIPO_INFORME: Record<TipoInformeMdt, { nuevo: string; corto: string; perso
 const MODULO_DE_TIPO: Partial<Record<TipoInformeMdt, ModuloInformeMdt>> = { multa: 'atestados', arresto: 'atestados', denuncia: 'denuncias', parte: 'informes' };
 
 const QUIEN_FIRMA: Record<AmbitoInformeMdt, string> = {
-  guardiaCivil: 'los agentes de la Guardia Civil',
+  guardiaCivil: 'los agentes de Policía',
   samu: 'los sanitarios del SAMU',
   bombers: 'los bomberos',
 };
@@ -1968,7 +1968,22 @@ let cacheOpciones: OpcionesInformesMdt | null = null;
 /** Informe recién firmado: su página lo anuncia una sola vez. */
 let recienCreado: InformeCreadoMdt | null = null;
 /** Listas de cada pestaña vistas hace poco (30 s): alternar Multas/Arrestos no vuelve a consultar. */
-const cacheModulos = new Map<ModuloInformeMdt, { lista: InformeResumenMdt[]; at: number }>();
+const cacheModulos = new Map<string, { lista: InformeResumenMdt[]; at: number }>();
+/** Cuerpo elegido en las pestañas de la Policía (`null` = los dos). Se mantiene al cambiar de pestaña. */
+let filtroCuerpo: CuerpoPolicialMdt | null = null;
+const CUERPOS_FILTRO: { clave: CuerpoPolicialMdt | null; texto: string }[] = [
+  { clave: null, texto: 'Todos' },
+  { clave: 'GUARDIA_CIVIL', texto: 'Guardia Civil' },
+  { clave: 'POLICIA_LOCAL', texto: 'Policía Local' },
+];
+
+/** Distintivo GC/PL de un informe de policía. */
+function insigniaCuerpo(c: CuerpoInformeMdt | null): HTMLSpanElement | null {
+  if (!c) return null;
+  const s = h('span', `cuerpo cuerpo-${c.clave === 'POLICIA_LOCAL' ? 'pl' : 'gc'}`, c.corto);
+  s.title = c.nombre;
+  return s;
+}
 /** Pestaña a la que vuelve un informe abierto («‹ Atestados») y la que se marca en la barra. */
 let volverA: { hash: string; texto: string; seccion: Pagina } = { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
 
@@ -1982,7 +1997,7 @@ async function asegurarOpciones(): Promise<OpcionesInformesMdt | null> {
 
 /** Dónde se ve cada plantilla (y qué se marca en la barra). */
 function destinoDeTipo(tipo: TipoInformeMdt): { hash: string; texto: string; seccion: Pagina } {
-  if (APP !== 'guardia-civil') return { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
+  if (APP !== 'policia') return { hash: '#/informes', texto: 'Informes', seccion: 'informes' };
   if (tipo === 'multa') return { hash: '#/atestados?v=multas', texto: 'Atestados', seccion: 'atestados' };
   if (tipo === 'arresto') return { hash: '#/atestados?v=arrestos', texto: 'Atestados', seccion: 'atestados' };
   if (tipo === 'denuncia') return { hash: '#/denuncias', texto: 'Denuncias', seccion: 'denuncias' };
@@ -2004,7 +2019,13 @@ function botonNuevo(tipo: TipoInformeMdt, consulta = '', primario = true, texto 
 function filasInformes(lista: InformeResumenMdt[]): HTMLUListElement {
   const ul = h('ul', 'filas');
   for (const r of lista) {
-    const marca = r.validacion ? h('span', `estado val-${r.validacion}`, r.validacion === 'pendiente' ? 'A validar' : r.validacion === 'aprobada' ? 'Validada' : 'Rectificada') : null;
+    const validacion = r.validacion ? h('span', `estado val-${r.validacion}`, r.validacion === 'pendiente' ? 'A validar' : r.validacion === 'aprobada' ? 'Validada' : 'Rectificada') : null;
+    const cuerpo = insigniaCuerpo(r.cuerpo);
+    let marca: HTMLElement | null = validacion ?? cuerpo;
+    if (validacion && cuerpo) {
+      marca = h('span', 'marcas');
+      marca.append(cuerpo, validacion);
+    }
     ul.append(fila(r.numero, `${TIPO_INFORME[r.tipo].corto} nº ${r.numero}/${r.anio} · ${r.titulo}`, `${r.resumen} · ${r.autor} · ${cuando(r.fecha)}`, marca, () => ir(`#/informe/${r.id}`)));
   }
   return ul;
@@ -2033,16 +2054,36 @@ async function cargarInformes(caja: HTMLElement, persona: string | null, titulo:
 
 /** Informes de una pestaña de la Guardia Civil, filtrados por plantilla: UNA consulta por pestaña, no por cada selector. */
 async function cargarInformesDe(caja: HTMLElement, modulo: ModuloInformeMdt, tipos: TipoInformeMdt[], titulo: string, vacio: string): Promise<void> {
-  const guardada = cacheModulos.get(modulo);
+  const cuerpo = filtroCuerpo;
+  const clave = `${modulo}|${cuerpo ?? ''}`;
+  const guardada = cacheModulos.get(clave);
   let res: RespuestaMdt<InformeResumenMdt[]>;
   if (guardada && Date.now() - guardada.at < 30_000) {
     res = { ok: true, datos: guardada.lista };
   } else {
-    res = await window.mdt.informes('guardiaCivil', null, modulo);
-    if (res.ok) cacheModulos.set(modulo, { lista: res.datos, at: Date.now() });
+    res = await window.mdt.informes('guardiaCivil', null, modulo, cuerpo ?? undefined);
+    if (res.ok) cacheModulos.set(clave, { lista: res.datos, at: Date.now() });
   }
-  if (!caja.isConnected) return;
+  if (!caja.isConnected || cuerpo !== filtroCuerpo) return; // otra página u otro filtro ya en marcha
   pintarInformes(caja, res.ok ? { ok: true, datos: res.datos.filter((r) => tipos.includes(r.tipo)) } : res, titulo, vacio, null);
+  // Filtro por cuerpo, bajo el título de la tarjeta.
+  const filtro = h('div', 'segmentos filtro-cuerpo');
+  filtro.setAttribute('role', 'group');
+  filtro.setAttribute('aria-label', 'Cuerpo');
+  for (const op of CUERPOS_FILTRO) {
+    const activo = op.clave === filtroCuerpo;
+    const b = h('button', `segmento${activo ? ' activo' : ''}`, op.texto);
+    b.type = 'button';
+    b.setAttribute('aria-pressed', String(activo));
+    b.addEventListener('click', () => {
+      if (op.clave === filtroCuerpo) return;
+      filtroCuerpo = op.clave;
+      caja.replaceChildren(tituloTarjeta(titulo, 'informe'), mensaje('Cargando…', 'mensaje tenue'));
+      void cargarInformesDe(caja, modulo, tipos, titulo, vacio);
+    });
+    filtro.append(b);
+  }
+  caja.firstElementChild?.after(filtro);
 }
 
 /** Tarjeta de informes de una ficha (Guardia Civil) o historial clínico de un paciente (SAMU). */
@@ -2117,14 +2158,14 @@ async function paginaDenuncias(v: 'denuncias' | 'ordenes' | 'validacion', todas:
 }
 
 function paginaInformes(): HTMLElement[] {
-  const gc = APP === 'guardia-civil';
+  const gc = APP === 'policia';
   if (gc) volverA = destinoDeTipo('parte');
   const texto = gc
     ? 'Documentación interna: partes de servicio e incidencias.'
     : APP === 'samu'
       ? 'Informes de asistencia sanitaria. Son secreto médico: solo los ve el SAMU.'
       : 'Partes de intervención: incendios, rescates y accidentes.';
-  const pista = gc ? 'Partes de servicio e incidencias de la Guardia Civil.' : APP === 'samu' ? 'También desde la ficha del paciente o desde un aviso del inicio.' : 'También desde un aviso del inicio.';
+  const pista = gc ? 'Partes de servicio e incidencias de la Policía.' : APP === 'samu' ? 'También desde la ficha del paciente o desde un aviso del inicio.' : 'También desde un aviso del inicio.';
   const tipos: TipoInformeMdt[] = gc ? ['parte'] : CONFIG.tipos;
   const piezas: HTMLElement[] = [encabezado(CONFIG.etiqueta, 'Informes', texto), tarjetaRedactar(tipos, pista, soloFirman())];
   const lista = tarjeta();
@@ -2150,7 +2191,7 @@ function datoSujeto(r: InformeMdt): HTMLElement {
   const valor = s.documento ? `${s.nombre} · ${s.documento}` : s.nombre;
   const d = h('div', 'dato');
   d.append(h('span', 'dato-etiqueta', r.etiquetaSujeto));
-  const destino = s.id ? (APP === 'guardia-civil' ? `#/persona/${s.id}` : APP === 'samu' ? `#/paciente/${s.id}` : null) : null;
+  const destino = s.id ? (APP === 'policia' ? `#/persona/${s.id}` : APP === 'samu' ? `#/paciente/${s.id}` : null) : null;
   if (destino) {
     const a = h('a', 'dato-valor enlace', valor);
     a.href = destino;
@@ -2235,7 +2276,10 @@ async function paginaInforme(id: string): Promise<HTMLElement[]> {
   const doc = tarjeta('documento');
   const cab = h('div', 'documento-cabecera');
   const titulos = h('div', 'documento-titulos');
-  titulos.append(h('p', 'etiqueta', r.cabecera), h('h1', 'documento-titulo', `${r.emoji} ${r.documento}`), h('p', 'documento-num', `nº ${r.numero}/${r.anio}`));
+  const cabInforme = h('p', 'etiqueta', r.cabecera);
+  const distintivo = insigniaCuerpo(r.cuerpo);
+  if (distintivo) cabInforme.append(document.createTextNode(' '), distintivo);
+  titulos.append(cabInforme, h('h1', 'documento-titulo', `${r.emoji} ${r.documento}`), h('p', 'documento-num', `nº ${r.numero}/${r.anio}`));
   cab.append(titulos);
   const rejilla = h('div', 'datos');
   if (r.sujeto) rejilla.append(datoSujeto(r));
@@ -2596,7 +2640,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     return [volverInformes(), cabecera, t];
   }
   const inicial = personaId ? await personaConocida(personaId) : null;
-  const gc = APP === 'guardia-civil';
+  const gc = APP === 'policia';
 
   // El mismo id para todos los intentos de este formulario: reenviarlo no duplica el informe.
   const id = uuid4();
@@ -2844,7 +2888,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     const traslado = selector(op.traslados);
     const lesiones = areaTexto(300, 'Lesiones y diagnóstico');
     const tratamiento = areaTexto(300, 'Tratamiento aplicado (opcional)');
-    const parte = casilla('Comunicar parte de lesiones a la Guardia Civil (agresiones, armas, tráfico…). Solo le llega quién, cuándo, la gravedad y el motivo.');
+    const parte = casilla('Comunicar parte de lesiones a la Policía (agresiones, armas, tráfico…). Solo le llega quién, cuándo, la gravedad y el motivo.');
     const rejilla1 = h('div', 'rejilla-campos');
     rejilla1.append(grupo('Motivo', motivo), grupo('Gravedad', gravedad));
     const rejilla2 = h('div', 'rejilla-campos');
@@ -2911,7 +2955,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       samu.el,
       grupo('Actuación', actuacion.el),
       grupo('Unidades que intervienen', companeros, 'Opcional'),
-      mensaje('Si la causa es intencionada, el parte se manda también a la Guardia Civil para que lo investigue.', 'mensaje nota'),
+      mensaje('Si la causa es intencionada, el parte se manda también a la Policía para que lo investigue.', 'mensaje nota'),
     );
     recoger = () => {
       const a = avisoValor();

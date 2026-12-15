@@ -5,6 +5,7 @@ import {
   avisosLimpios,
   creadoLimpio,
   esUuid,
+  esCuerpo,
   etiquetasRespuesta,
   fichaLimpia,
   informeLimpio,
@@ -77,7 +78,7 @@ function olvidarSesion(): void {
 const ERRORES: Record<string, string> = {
   'codigo-invalido': 'Código no válido o caducado. Pide otro con /consola codigo.',
   'sesion-invalida': 'Tu sesión ha caducado o se ha cerrado. Entra de nuevo con un código.',
-  'sin-permiso': 'Emergencias es solo para la Guardia Civil, el SAMU, Bombers, jueces, fiscales y staff.',
+  'sin-permiso': 'Emergencias es solo para la Policía, el SAMU, Bombers, jueces, fiscales y staff.',
   'no-autorizado': 'Falta el código de acceso.',
   'demasiadas-sesiones': 'Ya tienes Emergencias abierto en otros dos sitios.',
   'demasiados intentos': 'Demasiados intentos fallidos. Espera unos minutos.',
@@ -296,9 +297,9 @@ const api: MdtApi = {
       ? pedir('mdt:inspeccion:crear', { id: d.id, local: d.local, resultado: d.resultado, dias: d.dias, notas: d.notas }, unaInspeccion, false, ERRORES_FIRMA)
       : { ok: false, error: 'Formulario no válido.' },
   opciones: async () => pedir('mdt:opciones', {}, opcionesLimpias),
-  informes: async (ambito, persona, modulo) =>
-    AMBITOS.includes(ambito) && (persona === null || esUuid(persona)) && (modulo === undefined || MODULOS.includes(modulo))
-      ? pedir('mdt:informes', { ambito, persona, ...(modulo ? { modulo } : {}) }, informesLimpios)
+  informes: async (ambito, persona, modulo, cuerpo) =>
+    AMBITOS.includes(ambito) && (persona === null || esUuid(persona)) && (modulo === undefined || MODULOS.includes(modulo)) && (cuerpo === undefined || esCuerpo(cuerpo))
+      ? pedir('mdt:informes', { ambito, persona, ...(modulo ? { modulo } : {}), ...(cuerpo ? { cuerpo } : {}) }, informesLimpios)
       : { ok: false, error: 'Consulta no válida.' },
   informe: async (id) => (esUuid(id) ? pedir('mdt:informe', { id }, informeLimpio) : { ok: false, error: 'Informe no válido.' }),
   crearInforme: async (datos) => (esUuid(datos?.id) ? pedir('mdt:informe:crear', datos, creadoLimpio, false, ERRORES_FIRMA) : { ok: false, error: 'Formulario no válido.' }),

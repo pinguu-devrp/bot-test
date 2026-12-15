@@ -1927,3 +1927,21 @@ textarea.campo {
     scroll-behavior: auto !important;
   }
 }
+
+/* Distintivo del cuerpo en los informes de policía (GC = Guardia Civil, PL = Policía Local). */
+.cuerpo {
+  display: inline-block;
+  padding: 1px 7px;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #fff;
+  vertical-align: middle;
+}
+.cuerpo-gc { background: #1b7a4a; }
+.cuerpo-pl { background: #1f4e9c; }
+.marcas { display: inline-flex; gap: 6px; align-items: center; }
+.filtro-cuerpo { margin: 0 0 10px; }
+button.segmento { font: inherit; font-size: 0.85em; border: 0; background: none; cursor: pointer; }
+button.segmento.activo { background: rgba(59, 130, 246, 0.16); }

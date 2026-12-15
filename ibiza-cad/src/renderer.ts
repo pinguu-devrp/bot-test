@@ -23,10 +23,11 @@ const COLOR: Record<string, string> = {
   mdt: '#a855f7',
 };
 /** Puntos de interés que se ven también con el mapa entero (el resto, al acercarse). */
-const ESENCIALES = new Set<TipoLugarCad>(['comisaria', 'hospital', 'bomberos', 'carcel', 'aerodromo', 'ayuntamiento']);
+const ESENCIALES = new Set<TipoLugarCad>(['comisaria', 'central112', 'hospital', 'bomberos', 'carcel', 'aerodromo', 'ayuntamiento']);
 /** Icono y color de cada tipo de punto de interés. */
 const LUGAR: Record<TipoLugarCad, { icono: string; color: string }> = {
   comisaria: { icono: '👮', color: '#3b82f6' },
+  central112: { icono: '📞', color: '#f5c451' },
   hospital: { icono: '🏥', color: '#e5484d' },
   bomberos: { icono: '🚒', color: '#f2622b' },
   ayuntamiento: { icono: '🏛️', color: '#e2a43b' },

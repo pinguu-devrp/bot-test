@@ -11,6 +11,7 @@ type EstadoErlc = 'ok' | 'apagado' | 'limitado' | 'sin-api' | 'error';
 /** Qué es un punto de interés (icono y color en el mapa). */
 type TipoLugarCad =
   | 'comisaria'
+  | 'central112'
   | 'hospital'
   | 'bomberos'
   | 'ayuntamiento'

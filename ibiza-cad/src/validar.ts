@@ -15,7 +15,7 @@ const SERVICIOS: readonly ServicioCad[] = ['policia', 'bomberos'];
 const ESTADOS_AVISO: readonly EstadoAvisoCad[] = ['abierto', 'atendido', 'cerrado'];
 const ESTADOS_ERLC: readonly EstadoErlc[] = ['ok', 'apagado', 'limitado', 'sin-api', 'error'];
 const TIPOS_LUGAR: readonly TipoLugarCad[] = [
-  'comisaria', 'hospital', 'bomberos', 'ayuntamiento', 'juzgado', 'carcel', 'aerodromo', 'puerto', 'banco', 'joyeria', 'concesionario', 'armeria', 'gasolinera', 'lugar',
+  'comisaria', 'central112', 'hospital', 'bomberos', 'ayuntamiento', 'juzgado', 'carcel', 'aerodromo', 'puerto', 'banco', 'joyeria', 'concesionario', 'armeria', 'gasolinera', 'lugar',
 ];
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -567,6 +567,16 @@ export function enlaceSeguro(v: string): boolean {
   }
 }
 
+const CUERPOS: readonly CuerpoPolicialMdt[] = ['GUARDIA_CIVIL', 'POLICIA_LOCAL'];
+export const esCuerpo = (v: unknown): v is CuerpoPolicialMdt => CUERPOS.includes(v as CuerpoPolicialMdt);
+
+/** Distintivo del cuerpo: `null` si no viene o no es válido (no tumba el informe). */
+export function cuerpoLimpio(v: unknown): CuerpoInformeMdt | null {
+  if (typeof v !== 'object' || v === null) return null;
+  const c = v as Record<string, unknown>;
+  return esCuerpo(c.clave) && texto(c.corto, 4) && texto(c.nombre, 30) ? { clave: c.clave, corto: c.corto, nombre: c.nombre } : null;
+}
+
 export function informesLimpios(d: unknown): InformeResumenMdt[] | null {
   if (!Array.isArray(d)) return null;
   return lista(d, 50, (r) =>
@@ -579,6 +589,7 @@ export function informesLimpios(d: unknown): InformeResumenMdt[] | null {
           fecha: r.fecha,
           titulo: r.titulo,
           autor: r.autor,
+          cuerpo: cuerpoLimpio(r.cuerpo),
           resumen: r.resumen,
           validacion: ESTADOS_VALIDACION.includes(r.validacion as EstadoValidacionMdt) ? (r.validacion as EstadoValidacionMdt) : null,
         }
@@ -642,6 +653,7 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     documento: x.documento,
     emoji: x.emoji,
     cabecera: x.cabecera,
+    cuerpo: cuerpoLimpio(x.cuerpo),
     fechaHechos: typeof x.fechaHechos === 'number' ? x.fechaHechos : null,
     etiquetaAutor: x.etiquetaAutor,
     autor: x.autor,
