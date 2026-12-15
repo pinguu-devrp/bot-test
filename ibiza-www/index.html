@@ -19,7 +19,7 @@
   <link rel="preload" href="assets/fuentes/bricolage-grotesque.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fuentes/inter.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="icon" href="assets/logo.png">
-  <link rel="stylesheet" href="assets/estilos.css?v=20261214d">
+  <link rel="stylesheet" href="assets/estilos.css?v=20261215a">
 </head>
 <body>
   <a class="saltar" href="#contenido">Saltar al contenido</a>
@@ -38,7 +38,14 @@
 
   <main id="contenido">
     <p class="novedad">Nuevo: entra con tu cuenta de Discord y mira tu personaje desde el móvil. <a href="tu-personaje/">Ver el panel <span aria-hidden="true">›</span></a></p>
-    <section class="hero" aria-labelledby="titulo">
+    <section class="hero hero-trailer" aria-labelledby="titulo">
+      <div class="hero-fondo" data-trailer="video/trailer.mp4" data-trailer-movil="video/trailer-movil.mp4" aria-hidden="true">
+        <video muted playsinline loop preload="none"></video>
+      </div>
+      <div class="hero-mandos" hidden>
+        <button class="hero-boton hero-sonido" type="button" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z" /><path class="onda" d="M16 9a5 5 0 0 1 0 6" /><path class="onda" d="M19.364 18.364a9 9 0 0 0 0-12.728" /><path class="cruz" d="m22 9-6 6" /><path class="cruz" d="m16 9 6 6" /></svg><span>Activar sonido</span></button>
+        <button class="hero-boton hero-pausa" type="button" aria-pressed="false" aria-label="Pausar el tráiler"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect class="barra-pausa" x="14" y="4" width="4" height="16" rx="1" /><rect class="barra-pausa" x="6" y="4" width="4" height="16" rx="1" /><path class="triangulo" d="M6 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L7.5 3.64A1 1 0 0 0 6 4.5z" /></svg></button>
+      </div>
       <div class="caja">
         <div>
           <p class="etiqueta">ER:LC · Comunidad de rol en español</p>
@@ -301,7 +308,7 @@
     </div>
   </footer>
 
-  <script src="assets/sitio.js?v=20261214d" defer></script>
-  <script src="assets/estado.js?v=20261214d" defer></script>
+  <script src="assets/sitio.js?v=20261215a" defer></script>
+  <script src="assets/estado.js?v=20261215a" defer></script>
 </body>
 </html>

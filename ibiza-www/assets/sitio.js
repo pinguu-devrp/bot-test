@@ -243,4 +243,47 @@
       })
       .catch(function () {});
   }
+
+  // Tráiler de la portada: arranca en silencio (los navegadores no dejan sonido sin un gesto) y el
+  // botón «Activar sonido» lo enciende. Sin vídeo con ahorro de datos, red lenta o movimiento reducido.
+  var trailer = document.querySelector('[data-trailer]');
+  if (trailer) (function () {
+    var v = trailer.querySelector('video');
+    var mandos = document.querySelector('.hero-mandos');
+    var bSonido = mandos && mandos.querySelector('.hero-sonido');
+    var bPausa = mandos && mandos.querySelector('.hero-pausa');
+    var con = navigator.connection || {};
+    var quieto = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!v || !mandos || con.saveData || /(^|-)2g$/.test(con.effectiveType || '') || quieto) return;
+    var movil = window.matchMedia('(max-width: 47.99rem)').matches;
+    var src = trailer.getAttribute(movil ? 'data-trailer-movil' : 'data-trailer') || '';
+    if (!/^[\w\/.-]+\.mp4$/.test(src)) return;
+    var pausadoAMano = false;
+    var visible = true;
+    v.src = src;
+    v.volume = 0.7;
+    function jugar() { if (!pausadoAMano && visible) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } }
+    v.addEventListener('playing', function () { trailer.classList.add('con-video'); mandos.hidden = false; }, { once: true });
+    bSonido.addEventListener('click', function () {
+      var activar = v.muted;
+      v.muted = !activar;
+      bSonido.setAttribute('aria-pressed', String(activar));
+      bSonido.querySelector('span').textContent = activar ? 'Silenciar' : 'Activar sonido';
+      if (activar && v.paused) { pausadoAMano = false; bPausa.setAttribute('aria-pressed', 'false'); bPausa.setAttribute('aria-label', 'Pausar el tráiler'); jugar(); }
+    });
+    bPausa.addEventListener('click', function () {
+      pausadoAMano = !v.paused ? true : false;
+      if (pausadoAMano) v.pause(); else jugar();
+      bPausa.setAttribute('aria-pressed', String(pausadoAMano));
+      bPausa.setAttribute('aria-label', pausadoAMano ? 'Reanudar el tráiler' : 'Pausar el tráiler');
+    });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (e) {
+        visible = e[0].isIntersecting;
+        if (visible) jugar(); else v.pause();
+      }, { threshold: 0.15 }).observe(trailer);
+    }
+    document.addEventListener('visibilitychange', function () { if (document.hidden) v.pause(); else jugar(); });
+    jugar();
+  })();
 })();
