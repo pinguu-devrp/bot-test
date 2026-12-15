@@ -2,7 +2,7 @@
 
 Estado de la mejora de la web pública, al día para que cualquiera (Claude o Antigravity) siga donde se quedó. Reglas en `.agent/rules/ibiza-rp.md`; en Antigravity, ejecuta el flujo `/seguir-web`.
 
-Última actualización: 2026-12-16 (Claude).
+Última actualización: 2026-12-16 madrugada (Claude).
 
 ## Prompt de trabajo
 
@@ -17,15 +17,16 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
 - Fuera las etiquetas `.etiqueta` de encima de los títulos (Conócenos, Nuestro roleplay).
 - Idea 5 (en parte): anclas en Normas (`#basico`, `#como-se-rolea`, `#lo-que-no-se-hace`, `#delitos`, `#morir-y-volver`, `#en-el-servidor`) y enlaces desde la FAQ y desde «Y cuando cae la noche».
 - Idea 8: en Contacto, «Cómo saber que somos nosotros» (canales únicos, el otro «Ibiza RP» de FiveM, nunca se pide contraseña).
+- Idea 10: «Y ahora, ¿quién vas a ser?» en Tu primer día, con tres fotos a Nuestro roleplay (web 5215b44, bot c38ce1b).
+- Idea 7: descripción y JSON-LD con «ER:LC (Roblox)» y «español» (5215b44).
+- Idea 3 (estática): `/novedades/` con los cambios desde el 20-nov, enlace en el pie y en el sitemap (web 01a073a, bot 548dd56). Arreglado de paso un fallo que rompía el cierre del pie.
 - Idea 1: ya se cumplía; la portada no enseña nada si el bot no tiene dato, y la semana solo sale con pico > 0.
 
 ## Siguiente
-1. Idea 10: selector «¿Qué quieres ser?» al principio de Tu primer día (emergencias / civil y negocios / ilegal) con enlaces a las secciones de Nuestro roleplay y a los pasos. Sin backend.
-2. Idea 7: repasar `<title>`, descripción, Open Graph y JSON-LD para que digan «ER:LC», «Roblox» y «España».
-3. Idea 3: `/novedades/` en HTML. Fuente: el changelog público de jugadores (skill `changelog-ibiza-rp`). Primera versión estática; después, tabla en Prisma servida por el bot.
-4. Idea 6: anclas copiables por norma (`#metagaming`, etc.) y un filtro de texto en JS externo.
-5. Idea 4 (bot): estado de mis desbaneos en Tu personaje (guardar cada solicitud con estado y devolverla en `/api/personaje`). Requiere esquema nuevo: db-push con copia previa al desplegar.
-6. Idea 9 (bot, con cuidado): ranking de horas voluntario desde los JoinLogs (`/api/actividad`), solo quien lo active.
+1. Novedades: al cambiar algo para jugadores, añadir su línea arriba en `novedades/index.html` (fecha real del commit, solo lo que nota el jugador). Más adelante, tabla en Prisma servida por el bot.
+2. Idea 6: anclas copiables por norma (`#metagaming`, etc.) y un filtro de texto en JS externo.
+3. Idea 4 (bot): estado de mis desbaneos en Tu personaje (guardar cada solicitud con estado y devolverla en `/api/personaje`). Requiere esquema nuevo: db-push con copia previa al desplegar.
+4. Idea 9 (bot, con cuidado): ranking de horas voluntario desde los JoinLogs (`/api/actividad`), solo quien lo active.
 
 ## Esperando a Aleix (no inventar)
 - Idea 2: ¿se puede publicar en la web el código del servidor privado de ER:LC con botón de copiar? (el bot ya lo sabe por `JoinKey`). Es decisión suya.
