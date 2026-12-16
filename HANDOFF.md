@@ -2,7 +2,7 @@
 
 Documento único de traspaso (sustituye como punto de entrada a `TRASPASO-WEB.md`, que sigue valiendo como historial). Reglas obligatorias: `.agent/rules/ibiza-rp.md`.
 
-Actualizado: 2026-12-16 por la mañana, por Claude. Las tareas 1 a 4 del bloque están hechas (ver TRASPASO-WEB.md); lo siguiente es la cola 5-11.
+Actualizado: 2026-12-16 por la mañana, por Claude. Las tareas 1 a 4 y la cola 5-11 están hechas (ver TRASPASO-WEB.md). Queda: decisiones de Aleix y el despliegue.
 
 ## ESTADO ACTUAL
 

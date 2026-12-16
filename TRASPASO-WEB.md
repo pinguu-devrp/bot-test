@@ -26,14 +26,23 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
 - Tarea 3 (16-dic): más contraste y foco visible en los tres caminos de Tu primer día; Novedades ya cumplía (contraste mínimo 6,3:1, sin scroll lateral a 375 px) (web 3dfca26, bot 0b152d5). Gemini lo dejó a medias sin commit; revisado y cerrado por Claude.
 - Tarea 4 (16-dic): repaso de enlaces de todas las páginas: ningún href ni src roto y el pie igual en todas (Tu personaje no lleva pie a propósito). Sin cambios.
 - Revisión de los commits de Gemini (7280086 y 1757202): correctos; buscador probado (tildes, mayúsculas, sin resultados y campo vacío) y sin scroll lateral.
+- Cola 5-11 (16-dic, Claude):
+  - 5 Textos: repaso de tildes y frases de anuncio en todas las páginas; nada que corregir (las frases genéricas solo quedan en `vista-previa.html`, que no se sirve).
+  - 6 Imágenes: tamaño fijo en las 4 fotos de la tira de cuerpos y carga diferida de la foto del DNI de la portada (web fd9a12e, bot 96ed782). Pesan más de 300 KB: `img/1.webp` (336 KB) y `img/16.webp` (316 KB); los vídeos (`trailer.mp4` 18 MB, `trailer-movil.mp4` 9 MB, `policia-local.mp4` 5,7 MB, `hospital.mp4` 2,8 MB) ya no se cargan con ahorro de datos o movimiento reducido. Sin recomprimir: falta ffmpeg.
+  - 7 Página 404 con atajos a Tu primer día, Normas, Novedades y Desbaneos (web bcb10c5, bot 3a20283).
+  - 8 Teclado: menú del móvil (Escape cierra y devuelve el foco), FAQ con botones `aria-expanded`, tira de cuerpos enfocable y caminos con foco visible. Nada que arreglar.
+  - 9 Impresión: `@media print` en `estilos.css`; Normas sale en blanco y negro, sin cabecera, pie, buscador ni «#» (web bcb10c5, bot 3a20283).
+  - 10 Novedades: todo es de cara al jugador; añadido el 16-dic (buscador y enlaces por norma) (web 1eedb44, bot 05d18c4).
+  - 11 CSS sin uso: 74 clases de `estilos.css` no salen en ninguna página servida, pero varias son de las páginas retiradas en `.pendientes/` (concesionario, viviendas, negocios). No se quita nada hasta que Aleix decida si esas páginas vuelven.
 
 ## Siguiente
-0. Cola de la noche (solo web), de la 5 a la 11: textos, imágenes con tamaño y lazy, 404 útil, teclado de punta a punta, impresión de Normas, Novedades sin cosas internas, CSS/JS sin uso.
 1. Novedades: al cambiar algo para jugadores, añadir su línea arriba en `novedades/index.html` (fecha real del commit, solo lo que nota el jugador). Más adelante, tabla en Prisma servida por el bot.
 2. Idea 4 (bot): estado de mis desbaneos en Tu personaje (guardar cada solicitud con estado y devolverla en `/api/personaje`). Requiere esquema nuevo: db-push con copia previa al desplegar.
 3. Idea 9 (bot, con cuidado): ranking de horas voluntario desde los JoinLogs (`/api/actividad`), solo quien lo active.
 
 ## Esperando a Aleix (no inventar)
+- ¿Vuelven las páginas retiradas (concesionario, viviendas, negocios)? Si no, se puede limpiar el CSS que solo usan ellas.
+- ¿Recortar o recomprimir el tráiler (18 MB)? Hace falta ffmpeg y decir qué recorte.
 - Idea 2: ¿se puede publicar en la web el código del servidor privado de ER:LC con botón de copiar? (el bot ya lo sabe por `JoinKey`). Es decisión suya.
 - 7 capturas de Tu primer día; foto de la Brigada Municipal; foto del DNI de Roc.
 - Nombres del equipo y frases de jugadores para Conócenos.
