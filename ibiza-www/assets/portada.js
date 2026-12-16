@@ -9,7 +9,7 @@
     var v = fondo.querySelector('video');
     var movil = window.matchMedia('(max-width: 47.99rem)').matches;
     var src = fondo.getAttribute(movil ? 'data-trailer-movil' : 'data-trailer') || '';
-    if (v && /^[\w\/.-]+\.mp4$/.test(src)) {
+    if (v && /^[\w\/.-]+\.mp4(\?v=\w+)?$/.test(src)) {
       var visible = true;
       var jugar = function () { if (visible && !document.hidden) { var p = v.play(); if (p && p.catch) p.catch(function () {}); } };
       v.src = src;
