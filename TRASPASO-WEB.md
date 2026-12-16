@@ -33,7 +33,7 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
   - 8 Teclado: menú del móvil (Escape cierra y devuelve el foco), FAQ con botones `aria-expanded`, tira de cuerpos enfocable y caminos con foco visible. Nada que arreglar.
   - 9 Impresión: `@media print` en `estilos.css`; Normas sale en blanco y negro, sin cabecera, pie, buscador ni «#» (web bcb10c5, bot 3a20283).
   - 10 Novedades: todo es de cara al jugador; añadido el 16-dic (buscador y enlaces por norma) (web 1eedb44, bot 05d18c4).
-  - Tráiler (16-dic, pedido por Aleix): solo cinemáticas, desde que sale el logo; fuera las pantallas del MDT y el juego con HUD. De 87 a 54 s; `trailer.mp4` 18→10,8 MB y `trailer-movil.mp4` 9→6 MB, con `?v=2` (web f2eb859, bot 995b680). Hecho con el ffmpeg de CapCut (sin libx264, codificado con NVENC).
+  - Tráiler (16-dic, pedido por Aleix): solo cinemáticas, desde que sale el logo; fuera las pantallas del MDT y el juego con HUD. Sin el plano final del «15 de noviembre». De 87 a 47 s; `trailer.mp4` 18→9,6 MB y `trailer-movil.mp4` 9→5,4 MB, con `?v=3` (web f2eb859, bot 995b680). Hecho con el ffmpeg de CapCut (sin libx264, codificado con NVENC).
   - 11 CSS sin uso: 74 clases de `estilos.css` no salen en ninguna página servida, pero varias son de las páginas retiradas en `.pendientes/` (concesionario, viviendas, negocios). No se quita nada hasta que Aleix decida si esas páginas vuelven.
 
 ## Siguiente
