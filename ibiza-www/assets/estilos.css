@@ -906,3 +906,24 @@ h1 span:not(.oculto) { color: inherit; }
 .novedad-dia li { color: var(--texto-2); line-height: 1.55; }
 .novedad-dia li strong { color: var(--texto); }
 @media (max-width: 47.99rem) { .novedad-dia { grid-template-columns: 1fr; gap: .75rem; } }
+
+/* 404: atajos a lo que más se busca */
+.error-atajos { margin-top: 2.5rem; padding-top: 1.5rem; border-top: 1px solid var(--borde); max-width: 36rem; }
+.error-atajos p { color: var(--texto-2); margin-bottom: .6rem; }
+.error-atajos ul { display: flex; flex-wrap: wrap; gap: .4rem 1.5rem; list-style: none; padding: 0; margin: 0; }
+.error-atajos a { display: inline-block; padding: .35rem 0; color: var(--texto); text-decoration: underline; text-decoration-color: var(--coral); text-underline-offset: .25em; }
+.error-atajos a:hover { color: var(--coral); }
+
+/* Impresión: hoja limpia, sobre todo para Normas */
+@media print {
+  .barra, footer, .saltar, .migas, .normas-buscar, .normas-vacio, .norma-ancla, .boton, .portada-video, .fondo-vivo, video { display: none !important; }
+  html, body { background: #fff !important; color: #000 !important; }
+  body * { color: #000 !important; background: transparent !important; box-shadow: none !important; text-shadow: none !important; }
+  .pagina-cab { padding: 0 0 1rem !important; min-height: 0 !important; }
+  .normas-grupo { break-inside: auto; margin-top: 1.5rem !important; }
+  .normas-grupo h2 { break-after: avoid; }
+  .normas-lista li { break-inside: avoid; border-color: #bbb !important; }
+  .normas-lista li[hidden], .normas-grupo[hidden] { display: block !important; }
+  .zs-mapa { break-inside: avoid; }
+  a { text-decoration: none !important; }
+}
