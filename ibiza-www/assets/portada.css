@@ -307,6 +307,6 @@ section + section { margin-top: clamp(5rem, 12vw, 9rem); }
   .solo-cab { grid-column: 1 / -1; }
   .objetos { margin-top: 2.5rem; gap: 3.25rem; }
 }
-.dni-foto { object-position: 70% 85%; }
+.dni-foto { object-position: 50% 50%; }
 .en-vivo .punto { position: relative; top: -.1em; }
 .tira li:hover a::before, .tira li:focus-within a::before { background: linear-gradient(0deg, rgba(12, 27, 42, .96) 0%, rgba(12, 27, 42, .8) 30%, rgba(12, 27, 42, 0) 70%); }

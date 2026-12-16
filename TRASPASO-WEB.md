@@ -44,6 +44,6 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
 ## Esperando a Aleix (no inventar)
 - Páginas retiradas (concesionario, viviendas, negocios): VOLVERÁN cuando Aleix pase capturas. No tocar su CSS.
 - Idea 2: ¿se puede publicar en la web el código del servidor privado de ER:LC con botón de copiar? (el bot ya lo sabe por `JoinKey`). Es decisión suya.
-- 7 capturas de Tu primer día; foto de la Brigada Municipal; foto del DNI de Roc.
+- 7 capturas de Tu primer día; foto de la Brigada Municipal.
 - Nombres del equipo y frases de jugadores para Conócenos.
 - Despliegue en la VM a medias: `git pull` + recrear `bot` y `cloudflared`, logs, y variables del panel (`DISCORD_CLIENT_SECRET`, `PANEL_SESSION_SECRET`, `PUBLIC_WEB_ORIGINS`).
