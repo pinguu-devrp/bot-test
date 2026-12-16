@@ -2,7 +2,7 @@
 
 Estado de la mejora de la web pública, al día para que cualquiera (Claude o Antigravity) siga donde se quedó. Reglas en `.agent/rules/ibiza-rp.md`; en Antigravity, ejecuta el flujo `/seguir-web`.
 
-Última actualización: 2026-12-16 madrugada (Claude).
+Última actualización: 2026-12-16 mañana (Claude, revisando lo de Gemini).
 
 ## Prompt de trabajo
 
@@ -22,12 +22,16 @@ Trabaja tarea a tarea de la lista «Siguiente», de arriba abajo. Cada tarea: ca
 - Idea 3 (estática): `/novedades/` con los cambios desde el 20-nov, enlace en el pie y en el sitemap (web 01a073a, bot 548dd56). Arreglado de paso un fallo que rompía el cierre del pie.
 - Idea 1: ya se cumplía; la portada no enseña nada si el bot no tiene dato, y la semana solo sale con pico > 0.
 - Tarea 1 (noche 16-dic): enlaces directos copiables «#» por norma en `/normas/` (`#microfono`, `#multicuentas`, `#metagaming`, `#dm-vdm`, `#robos-policia`, `#zonas-seguras-norma`…) (web 7280086, bot 34427aa).
+- Tarea 2 (noche 16-dic): buscador por texto con etiqueta visible en `/normas/` y lógica en `assets/sitio.js` (web 1757202, bot 1c8e221).
+- Tarea 3 (16-dic): más contraste y foco visible en los tres caminos de Tu primer día; Novedades ya cumplía (contraste mínimo 6,3:1, sin scroll lateral a 375 px) (web 3dfca26, bot 0b152d5). Gemini lo dejó a medias sin commit; revisado y cerrado por Claude.
+- Tarea 4 (16-dic): repaso de enlaces de todas las páginas: ningún href ni src roto y el pie igual en todas (Tu personaje no lleva pie a propósito). Sin cambios.
+- Revisión de los commits de Gemini (7280086 y 1757202): correctos; buscador probado (tildes, mayúsculas, sin resultados y campo vacío) y sin scroll lateral.
 
 ## Siguiente
+0. Cola de la noche (solo web), de la 5 a la 11: textos, imágenes con tamaño y lazy, 404 útil, teclado de punta a punta, impresión de Normas, Novedades sin cosas internas, CSS/JS sin uso.
 1. Novedades: al cambiar algo para jugadores, añadir su línea arriba en `novedades/index.html` (fecha real del commit, solo lo que nota el jugador). Más adelante, tabla en Prisma servida por el bot.
-2. Idea 6: anclas copiables por norma (`#metagaming`, etc.) y un filtro de texto en JS externo.
-3. Idea 4 (bot): estado de mis desbaneos en Tu personaje (guardar cada solicitud con estado y devolverla en `/api/personaje`). Requiere esquema nuevo: db-push con copia previa al desplegar.
-4. Idea 9 (bot, con cuidado): ranking de horas voluntario desde los JoinLogs (`/api/actividad`), solo quien lo active.
+2. Idea 4 (bot): estado de mis desbaneos en Tu personaje (guardar cada solicitud con estado y devolverla en `/api/personaje`). Requiere esquema nuevo: db-push con copia previa al desplegar.
+3. Idea 9 (bot, con cuidado): ranking de horas voluntario desde los JoinLogs (`/api/actividad`), solo quien lo active.
 
 ## Esperando a Aleix (no inventar)
 - Idea 2: ¿se puede publicar en la web el código del servidor privado de ER:LC con botón de copiar? (el bot ya lo sabe por `JoinKey`). Es decisión suya.

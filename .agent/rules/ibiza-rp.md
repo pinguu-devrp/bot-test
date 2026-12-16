@@ -31,3 +31,10 @@ Proyecto de Aleix (owner de Ibiza RP, servidor de rol serio de ER:LC en Roblox, 
 - Textos concretos: comandos reales (`/verificar`, `/crear-dni`, `/collect`, `/catalogo`…), sitios de la isla (Can Misses, Vara de Rey, Ses Salines, Sant Antoni), cuerpos reales (Guardia Civil, Policía Local, SAMU 061, Bombers, Brigada Municipal).
 - Fotos del juego (`img/`, `img/fotos/`) antes que iconos.
 - No inventes datos (precios, cifras, nombres del staff, horarios): si falta, deja un comentario HTML `<!-- PENDIENTE: … -->` y apúntalo en `TRASPASO-WEB.md`.
+
+## ESTILO DE EJECUCIÓN (MODO CLAUDE COWORK)
+- **Planifica antes de editar:** antes de modificar ningún archivo, analiza la arquitectura afectada, enumera los cambios exactos y valida que no rompes contratos ni tests existentes.
+- **Rigor y precisión:** tipado estricto, modularidad limpia y cero cambios cosméticos innecesarios. Si detectas una inconsistencia en `TRASPASO-WEB.md` o en el código, repórtala y corrígela con criterio.
+- **Commits atómicos y verificados:** cada tarea cerrada, un commit local descriptivo; ejecuta los tests (mínimo los 1050 existentes) y comprueba `git status` antes de pasar al siguiente punto.
+- **Autonomía controlada:** no pidas confirmación para pasos intermedios seguros dentro del alcance de `TRASPASO-WEB.md`; ejecuta de principio a fin y deja un informe claro al terminar.
+- **Límites estrictos:** PROHIBIDO `git push`, `git merge` a `main`, comandos SSH/SCP/Docker contra la VM, cambios en Cloudflare y leer/escribir `.env` o `bot.env`.
