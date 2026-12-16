@@ -882,13 +882,19 @@ h1 span:not(.oculto) { color: inherit; }
 .caminos-lista { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 4px; margin: 2rem 0 0; padding: 0; list-style: none; border-radius: var(--radio); overflow: hidden; }
 .caminos-lista a { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 22rem; padding: 1.25rem; overflow: hidden; isolation: isolate; color: var(--texto); text-decoration: none; }
 .caminos-lista img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; transition: transform .6s cubic-bezier(.2, .7, .2, 1); }
-.caminos-lista a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(12, 27, 42, .94) 0%, rgba(12, 27, 42, .55) 45%, rgba(12, 27, 42, 0) 75%); }
+.caminos-lista a::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgba(12, 27, 42, .96) 0%, rgba(12, 27, 42, .86) 44%, rgba(12, 27, 42, .35) 72%, rgba(12, 27, 42, 0) 92%); }
 .camino-nombre { font-family: var(--titulo); font-stretch: 75%; font-weight: 800; font-size: clamp(1.5rem, 2.4vw, 2.1rem); line-height: .95; text-transform: uppercase; }
-.camino-texto { margin-top: .5rem; max-width: 24rem; color: var(--texto-2); font-size: .98rem; line-height: 1.45; }
+.camino-texto { margin-top: .5rem; max-width: 24rem; color: var(--texto); font-size: .98rem; line-height: 1.45; }
+.camino-nombre, .camino-texto { text-shadow: 0 1px 10px rgba(12, 27, 42, .9); }
+.camino-texto code { padding: .05rem .35rem; border-radius: var(--radio-s); background: rgba(12, 27, 42, .88); text-shadow: none; }
 .caminos-lista a:hover img, .caminos-lista a:focus-visible img { transform: scale(1.04); }
-.caminos-lista a:hover .camino-nombre { color: var(--coral); }
-.caminos-lista a:focus-visible { outline: 3px solid var(--coral); outline-offset: -3px; }
-@media (max-width: 47.99rem) { .caminos-lista { grid-template-columns: 1fr; } .caminos-lista a { min-height: 15rem; } }
+.caminos-lista a:hover .camino-nombre, .caminos-lista a:focus-visible .camino-nombre { color: var(--coral); }
+.caminos-lista a:focus-visible { outline: 3px solid var(--coral); outline-offset: -3px; box-shadow: inset 0 0 0 5px var(--fondo); }
+@media (max-width: 47.99rem) {
+  .caminos-lista { grid-template-columns: 1fr; }
+  .caminos-lista a { min-height: 15rem; }
+  .caminos-lista a::before { background: linear-gradient(0deg, rgba(12, 27, 42, .96) 0%, rgba(12, 27, 42, .88) 58%, rgba(12, 27, 42, .38) 82%, rgba(12, 27, 42, .1) 100%); }
+}
 @media (prefers-reduced-motion: reduce) { .caminos-lista img { transition: none; } }
 
 /* Novedades: registro por fechas. */
