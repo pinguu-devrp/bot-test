@@ -329,6 +329,26 @@ export function imagenOrdenLimpia(d: unknown): ImagenOrdenMdt | null {
   return { mime: x.mime as ImagenOrdenMdt['mime'], datos: x.datos };
 }
 
+const PENAS = ['calabozo', 'prision', 'prision_permanente'] as const;
+/** Delito del catálogo del bot con los datos del Código Penal (importe, pena, puntos…); lo que falte, se ignora. */
+const delitoCatalogoLimpio = (l: Record<string, unknown>): DelitoMdt | null => {
+  const base = delitoLimpio(l);
+  if (!base) return null;
+  const pena = PENAS.find((p) => p === l.pena) ?? null;
+  return {
+    ...base,
+    capitulo: numeroONulo(l.capitulo, 1, 99) ? (l.capitulo as number | null) : null,
+    importeMin: numeroONulo(l.importeMin, 0, 1e9) ? (l.importeMin as number | null) : null,
+    importeMax: numeroONulo(l.importeMax, 0, 1e9) ? (l.importeMax as number | null) : null,
+    porUnidad: l.porUnidad === true,
+    pena,
+    puntos: numeroONulo(l.puntos, 0, 12) ? (l.puntos as number | null) : null,
+    fianza: l.fianza === true,
+    prevalece: Array.isArray(l.prevalece) ? l.prevalece.slice(0, 20).filter((c): c is string => texto(c, 40)) : [],
+    nota: textoONulo(l.nota, 300) ? (l.nota as string | null) : null,
+  };
+};
+
 const delitoLimpio = (l: Record<string, unknown>): DelitoMdt | null =>
   texto(l.codigo, 40) && texto(l.gravedad, 20) && textoONulo(l.articulo, 20) && texto(l.descripcion, 80) ? { codigo: l.codigo, gravedad: l.gravedad, articulo: l.articulo, descripcion: l.descripcion } : null;
 
@@ -667,6 +687,7 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     lineas,
     multa,
     validacion,
+    tieneFoto: x.tieneFoto === true,
   };
 }
 
@@ -681,7 +702,7 @@ export function opcionesLimpias(d: unknown): OpcionesInformesMdt | null {
   // Plazos de las inspecciones (días enteros de 1 a 90); un bot antiguo no los manda.
   const p = typeof x.plazosInspeccion === 'object' && x.plazosInspeccion !== null ? (x.plazosInspeccion as Record<string, unknown>) : {};
   const dias = (v: unknown) => (Array.isArray(v) ? v.slice(0, 10).filter((n): n is number => Number.isInteger(n) && numero(n, 1, 90)) : []);
-  const delitos = lista(x.delitos, 60, delitoLimpio);
+  const delitos = lista(x.delitos, 400, delitoCatalogoLimpio);
   const etiquetas = lista(x.etiquetas, 20, (e) =>
     texto(e.clave, 40) && texto(e.etiqueta, 40) && TONOS.includes(e.tono as EtiquetaCiudadanoMdt['tono']) ? { clave: e.clave, etiqueta: e.etiqueta, tono: e.tono as EtiquetaCiudadanoMdt['tono'] } : null,
   );

@@ -93,6 +93,20 @@ interface DelitoMdt {
   gravedad: string;
   articulo: string | null;
   descripcion: string;
+  /** Código Penal: sanción económica base o rango (euros), si el artículo fija alguna. */
+  capitulo?: number | null;
+  importeMin?: number | null;
+  importeMax?: number | null;
+  /** El importe es por unidad (señal, víctima…). */
+  porUnidad?: boolean;
+  pena?: 'calabozo' | 'prision' | 'prision_permanente' | null;
+  /** Puntos que se retiran del carné. */
+  puntos?: number | null;
+  /** Con fianza (art. 31). */
+  fianza?: boolean;
+  /** Artículos a los que este prevalece (no se acumulan con él). */
+  prevalece?: string[];
+  nota?: string | null;
 }
 
 /** Validación judicial de un informe grave. */
@@ -189,6 +203,8 @@ interface InformeMdt {
   multa: { importe: number; estado: 'pendiente' | 'pagada'; pagado: number | null; descuentoHasta: number | null } | null;
   /** Validación judicial (arrestos y denuncias graves), o `null` si no la necesita. */
   validacion: ValidacionMdt | null;
+  /** La foto del detenido está guardada como archivo (se pide aparte con `fotoInforme`). */
+  tieneFoto: boolean;
 }
 
 interface OpcionInformeMdt {
@@ -250,6 +266,8 @@ interface MdtApi {
   cerrarOrden(id: string, accion: 'ejecutar' | 'anular', nota: string): Promise<RespuestaMdt<OrdenJudicialMdt>>;
   /** La imagen de una orden, a demanda. */
   imagenOrden(id: string): Promise<RespuestaMdt<ImagenOrdenMdt>>;
+  /** Foto del detenido de un arresto (archivo), a demanda. */
+  fotoInforme(id: string): Promise<RespuestaMdt<ImagenOrdenMdt>>;
   /** Ficha técnica de un agente (por el id de su DNI). */
   agente(id: string): Promise<RespuestaMdt<AgenteMdt>>;
   /** Pone o quita una etiqueta de la ficha de un ciudadano; devuelve las que tiene ahora. */

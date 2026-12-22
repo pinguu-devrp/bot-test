@@ -1236,6 +1236,36 @@ function visorImagenOrden(o: OrdenJudicialMdt): HTMLElement {
   return caja;
 }
 
+/** Visor de la foto de un detenido (archivo): se pide al abrirlo y se guarda mientras dure la sesión. */
+const cacheFotosInforme = new Map<string, string>();
+function visorFotoInforme(r: InformeMdt): HTMLElement {
+  const caja = h('div', 'orden-visor');
+  const boton = botonAccion('Ver foto del detenido', '', async () => {
+    boton.disabled = true;
+    let url = cacheFotosInforme.get(r.id) ?? null;
+    if (!url) {
+      const res = await window.mdt.fotoInforme(r.id);
+      url = res.ok ? urlDeImagen(res.datos) : null;
+      if (!url) {
+        caja.append(mensaje(res.ok ? 'No se ha podido abrir la imagen.' : res.error, 'mensaje error'));
+        boton.disabled = false;
+        return;
+      }
+      cacheFotosInforme.set(r.id, url);
+    }
+    const img = h('img', 'orden-imagen');
+    img.alt = 'Foto del detenido';
+    img.src = url;
+    const abrir = h('a', 'enlace', 'Abrir a tamaño completo');
+    abrir.href = url;
+    abrir.target = '_blank';
+    abrir.rel = 'noopener noreferrer';
+    caja.replaceChildren(img, abrir);
+  });
+  caja.append(boton);
+  return caja;
+}
+
 /** Formulario para cerrar una orden: nota opcional y confirmar. Al ejecutarla queda tu TIP y la hora. */
 function formCierre(o: OrdenJudicialMdt, accion: 'ejecutar' | 'anular', alCerrar: () => void, cancelar: () => void): HTMLElement {
   const caja = h('div', 'formulario-corto');
@@ -1431,7 +1461,7 @@ async function seccionOrdenes(todas: boolean): Promise<HTMLElement[]> {
  * escribe a mano y cuenta como «sin clasificar» (pasa por un juez). Avisa en directo de si la tipificación
  * irá a validación judicial.
  */
-function lineasDelitos(catalogo: DelitoMdt[], iniciales: DelitoMdt[] = []): { el: HTMLElement; leer(): { codigo: string; articulo: string; descripcion: string }[] | string } {
+function lineasDelitos(catalogo: DelitoMdt[], iniciales: DelitoMdt[] = [], alCambiar: () => void = () => {}): { el: HTMLElement; seleccion(): DelitoMdt[]; leer(): { codigo: string; articulo: string; descripcion: string }[] | string } {
   const OTRO = 'otro';
   const el = h('div', 'lineas-delitos');
   const nota = h('p', 'mensaje nota');
@@ -1450,16 +1480,27 @@ function lineasDelitos(catalogo: DelitoMdt[], iniciales: DelitoMdt[] = []): { el
     }
     const revisa = max === 'grave' || max === 'muy_grave' || max === 'sin_clasificar';
     nota.textContent = `Gravedad máxima: ${GRAVEDAD[max] ?? max}.${revisa ? ' ⚖️ Un juez o fiscal revisará la tipificación (no cambia lo ya aplicado).' : ''}`;
+    alCambiar();
   };
 
   const nueva = (inicial?: DelitoMdt) => {
     if (filas.length >= 10) return;
     const linea = h('div', 'linea-delito');
     const sel = h('select', 'campo');
+    // Agrupado por capítulo del Código Penal; escribir «Art. 3» en la lista salta a ese artículo.
+    let grupoActual: HTMLOptGroupElement | null = null;
+    let capituloActual: number | null | undefined;
     for (const d of catalogo) {
-      const o = h('option', '', `${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion} (${GRAVEDAD[d.gravedad] ?? d.gravedad})`);
+      if (d.capitulo != null && d.capitulo !== capituloActual) {
+        grupoActual = document.createElement('optgroup');
+        grupoActual.label = `Cap. ${d.capitulo} · ${CAPITULOS_PENAL[d.capitulo] ?? ''}`.trim();
+        sel.append(grupoActual);
+      }
+      capituloActual = d.capitulo;
+      const sancion = sancionDelito(d);
+      const o = h('option', '', `${d.articulo ? `${d.articulo} · ` : ''}${d.descripcion}${sancion ? ` — ${sancion}` : ''} (${GRAVEDAD[d.gravedad] ?? d.gravedad})`);
       o.value = d.codigo;
-      sel.append(o);
+      (grupoActual ?? sel).append(o);
     }
     const otro = h('option', '', '— Otro delito (escribir) —');
     otro.value = OTRO;
@@ -1513,6 +1554,7 @@ function lineasDelitos(catalogo: DelitoMdt[], iniciales: DelitoMdt[] = []): { el
 
   return {
     el,
+    seleccion: () => filas.flatMap((f) => catalogo.filter((c) => c.codigo === f.sel.value)),
     leer: () => {
       const salida: { codigo: string; articulo: string; descripcion: string }[] = [];
       for (const [n, f] of filas.entries()) {
@@ -2475,6 +2517,7 @@ async function paginaInforme(id: string): Promise<HTMLElement[]> {
   if (r.aviso !== null) rejilla.append(dato('Aviso del CAD', `nº ${r.aviso}`));
   const lineas = h('div', 'lineas-informe');
   for (const l of r.lineas) lineas.append(lineaInforme(l));
+  if (r.tieneFoto) lineas.append(visorFotoInforme(r));
   doc.append(cab, rejilla, lineas, h('p', 'documento-pie', 'Registrado en el MDT · no se puede modificar ni borrar'));
   piezas.push(doc);
   if (r.validacion) piezas.push(tarjetaValidacionInforme(r.validacion));
@@ -2668,27 +2711,135 @@ function selectorPersona(inicial: PersonaElegida | null, samu: boolean, alElegir
   return { el, valor: () => elegida, desconocido: () => !!sinIdentificar?.input.checked };
 }
 
+const CAPITULOS_PENAL: Record<number, string> = {
+  1: 'Leyes de circulación',
+  2: 'Agresiones, disturbios y conductas erróneas',
+  3: 'Hurtos y asaltos',
+  4: 'Armas de fuego y su porte',
+  5: 'Narcóticos y su consumo',
+  6: 'Homicidios, secuestros y extorsiones',
+  7: 'Documentos y licencias',
+  8: 'Contra el Estado',
+  9: 'Del Estado (funcionarios públicos)',
+  10: 'Contra el sistema judicial',
+  11: 'Delitos informáticos',
+  12: 'Contra el medio ambiente',
+};
+const PENA_TEXTO = { calabozo: 'calabozo', prision: 'prisión', prision_permanente: 'prisión permanente revisable' } as const;
+
+/** Importe del Código Penal de un artículo: «2.500 €», «20.000 € a 50.000 €», «800 € c/u»; `null` si no fija ninguno. */
+function importeDelito(d: DelitoMdt): string | null {
+  if (d.importeMin == null) return null;
+  const max = d.importeMax ?? d.importeMin;
+  const base = d.importeMin === max ? euros(d.importeMin) : `${euros(d.importeMin)} a ${euros(max)}`;
+  return d.porUnidad ? `${base} c/u` : base;
+}
+
+/** «2.000 € + calabozo» (lo que castiga el artículo), o «» si no dice nada. */
+function sancionDelito(d: DelitoMdt): string {
+  return [importeDelito(d), d.pena ? PENA_TEXTO[d.pena] : null].filter(Boolean).join(' + ');
+}
+
+/** Importe que se rellena solo al elegir el artículo: el fijo, o el mínimo del rango. */
+const importeSugerido = (d: DelitoMdt): number | null => d.importeMin ?? null;
+
+/** Lo que el Código Penal dice de un artículo, en una línea de ayuda bajo la línea del formulario. */
+function ayudaDelito(d: DelitoMdt): string {
+  const partes: string[] = [];
+  if (d.pena) partes.push(`Lleva ${PENA_TEXTO[d.pena]}: pon los minutos tú, el Código no los fija.`);
+  if (d.importeMin != null && d.importeMax != null && d.importeMax !== d.importeMin) partes.push(`El importe va de ${euros(d.importeMin)} a ${euros(d.importeMax)}.`);
+  if (d.puntos) partes.push(`Retira ${d.puntos} punto${d.puntos === 1 ? '' : 's'} del carné.`);
+  if (d.fianza) partes.push('Con fianza.');
+  if (d.nota) partes.push(d.nota);
+  return partes.join(' ');
+}
+
+/** «Art. 3.3», «art 3.3» o «3.3» → «3.3». */
+const numeroArticulo = (v: string): string => v.trim().replace(/^art(\.|ículo|iculo)?\s*/i, '').trim();
+
 interface FilaArticulo {
   articulo: HTMLInputElement;
   descripcion: HTMLInputElement;
   importe: HTMLInputElement | null;
+  /** Artículo del Código Penal elegido (o reconocido por lo escrito); `null` si la línea es libre. */
+  delito: DelitoMdt | null;
 }
 
 /** Líneas de artículos (infracciones con importe, o delitos), de 1 a 10. */
-function lineasArticulos(conImporte: boolean, alCambiar: () => void): { el: HTMLElement; filas: FilaArticulo[] } {
+let contadorListas = 0;
+function lineasArticulos(conImporte: boolean, alCambiar: () => void, catalogo: DelitoMdt[] = []): { el: HTMLElement; filas: FilaArticulo[] } {
   const el = h('div', 'lineas-articulos');
+  // Listas de sugerencias del Código Penal: al elegir (o escribir entero) un artículo o su nombre, la línea se rellena sola.
+  const idLista = `penal-${++contadorListas}`;
+  if (catalogo.length > 0) {
+    const porArticulo = h('datalist');
+    porArticulo.id = `${idLista}-art`;
+    const porNombre = h('datalist');
+    porNombre.id = `${idLista}-nom`;
+    for (const d of catalogo) {
+      const a = h('option');
+      a.value = d.articulo ?? d.codigo;
+      a.label = `${d.descripcion}${sancionDelito(d) ? ` — ${sancionDelito(d)}` : ''}`;
+      porArticulo.append(a);
+      const n = h('option');
+      n.value = d.descripcion;
+      n.label = `${d.articulo ?? d.codigo}${sancionDelito(d) ? ` — ${sancionDelito(d)}` : ''}`;
+      porNombre.append(n);
+    }
+    el.append(porArticulo, porNombre);
+  }
   const filas: FilaArticulo[] = [];
   const anadir = h('button', 'boton');
   anadir.type = 'button';
   anadir.append(icono('mas'), document.createTextNode(conImporte ? 'Añadir infracción' : 'Añadir delito'));
   const nueva = () => {
     if (filas.length >= 10) return;
+    const caja = h('div', 'linea-articulo-caja');
     const linea = h('div', `linea-articulo${conImporte ? '' : ' sin-importe'}`);
+    const ayuda = h('p', 'campo-ayuda');
     const f: FilaArticulo = {
       articulo: entrada(20, 'Art. 12'),
       descripcion: entrada(80, conImporte ? 'Exceso de velocidad' : 'Robo con violencia'),
       importe: conImporte ? campoNumero(0, 1_000_000_000, 'Importe (€)') : null,
+      delito: null,
     };
+    let importeAuto = false;
+    if (catalogo.length > 0) {
+      f.articulo.setAttribute('list', `${idLista}-art`);
+      f.descripcion.setAttribute('list', `${idLista}-nom`);
+    }
+    /** Rellena la línea con un artículo del Código Penal; el importe solo si está vacío o lo puso el propio formulario. */
+    const rellenar = (d: DelitoMdt) => {
+      f.delito = d;
+      f.articulo.value = d.articulo ?? d.codigo;
+      f.descripcion.value = d.descripcion;
+      if (f.importe) {
+        const sugerido = importeSugerido(d);
+        if (sugerido !== null && (f.importe.value.trim() === '' || importeAuto)) {
+          f.importe.value = String(sugerido);
+          importeAuto = true;
+        }
+        f.importe.placeholder = d.importeMin != null && d.importeMax != null && d.importeMax !== d.importeMin ? `${d.importeMin} – ${d.importeMax}` : 'Importe (€)';
+      }
+      ayuda.textContent = ayudaDelito(d);
+      alCambiar();
+    };
+    f.articulo.addEventListener('input', () => {
+      const d = catalogo.find((c) => c.codigo === numeroArticulo(f.articulo.value) || c.articulo === f.articulo.value.trim());
+      if (d) rellenar(d);
+      else if (f.delito) {
+        f.delito = null;
+        ayuda.textContent = '';
+      }
+    });
+    f.descripcion.addEventListener('input', () => {
+      const t = f.descripcion.value.trim().toLowerCase();
+      const d = t.length >= 4 ? catalogo.find((c) => c.descripcion.toLowerCase() === t) : undefined;
+      if (d && d !== f.delito) rellenar(d);
+    });
+    f.importe?.addEventListener('input', () => {
+      importeAuto = false;
+    });
     const quitar = h('button', 'boton-icono quitar', '✕');
     quitar.type = 'button';
     quitar.title = 'Quitar esta línea';
@@ -2696,14 +2847,15 @@ function lineasArticulos(conImporte: boolean, alCambiar: () => void): { el: HTML
     quitar.addEventListener('click', () => {
       if (filas.length === 1) return;
       filas.splice(filas.indexOf(f), 1);
-      linea.remove();
+      caja.remove();
       anadir.disabled = false;
       alCambiar();
     });
     linea.append(f.articulo, f.descripcion, ...(f.importe ? [f.importe] : []), quitar);
     for (const i of [f.articulo, f.descripcion, f.importe]) i?.addEventListener('input', alCambiar);
+    caja.append(linea, ayuda);
     filas.push(f);
-    el.insertBefore(linea, anadir);
+    el.insertBefore(caja, anadir);
     anadir.disabled = filas.length >= 10;
   };
   anadir.addEventListener('click', () => {
@@ -2716,14 +2868,16 @@ function lineasArticulos(conImporte: boolean, alCambiar: () => void): { el: HTML
 }
 
 /** Lee las líneas de artículos; devuelve el mensaje de error si alguna no vale. */
-function leerArticulos(filas: FilaArticulo[], que: string): { articulo: string; descripcion: string; importe: number | null }[] | string {
-  const salida: { articulo: string; descripcion: string; importe: number | null }[] = [];
+function leerArticulos(filas: FilaArticulo[], que: string): { codigo?: string; articulo: string; descripcion: string; importe: number | null }[] | string {
+  const salida: { codigo?: string; articulo: string; descripcion: string; importe: number | null }[] = [];
   for (const [n, f] of filas.entries()) {
     const descripcion = f.descripcion.value.trim();
     if (!descripcion) return `Escribe ${que} de la línea ${n + 1}.`;
     const importe = f.importe ? enteroDe(f.importe) : null;
     if (f.importe && importe === null) return `El importe de la línea ${n + 1} tiene que ser un número entero de euros.`;
-    salida.push({ articulo: f.articulo.value.trim(), descripcion, importe });
+    // Con el artículo del Código Penal sin tocar, se manda su clave; si el agente lo cambió a mano, va como línea libre.
+    const delito = f.delito && f.articulo.value.trim() === (f.delito.articulo ?? f.delito.codigo) ? f.delito : null;
+    salida.push({ ...(delito ? { codigo: delito.codigo } : {}), articulo: f.articulo.value.trim(), descripcion, importe });
   }
   return salida;
 }
@@ -2916,11 +3070,11 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     const lineas = lineasArticulos(true, () => {
       const suma = lineas.filas.reduce((s, f) => s + (f.importe ? (enteroDe(f.importe, 0) ?? 0) : 0), 0);
       total.textContent = `Total: ${euros(suma)}`;
-    });
+    }, op.delitos);
     const diligencias = areaTexto(500, 'Diligencias practicadas: medición, identificación, comprobaciones, declaración del infractor…', true);
     cuerpo.append(
       tituloTarjeta('Infracciones', 'libro'),
-      mensaje('Artículo, infracción e importe, una por línea. El total se suma solo.', 'mensaje nota'),
+      mensaje('Elige el artículo del Código Penal (o escribe su número o su nombre) y se rellenan solos la infracción y el importe, que puedes cambiar. El total se suma solo.', 'mensaje nota'),
       lineas.el,
       total,
       h('div', 'separador'),
@@ -2944,16 +3098,45 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
         ...comun,
         aviso: a,
         persona: p,
-        infracciones: infracciones.map((i) => ({ articulo: i.articulo, descripcion: i.descripcion, importe: i.importe ?? 0 })),
+        infracciones: infracciones.map((i) => ({ ...(i.codigo ? { codigo: i.codigo } : {}), articulo: i.articulo, descripcion: i.descripcion, importe: i.importe ?? 0 })),
         matricula: vehiculo!.valor(),
         diligencias: diligencias.area.value,
       };
     };
   } else if (tipo === 'arresto') {
-    const delitos = lineasDelitos(op.delitos);
+    const avisoCondena = mensaje('', 'mensaje nota');
+    let multaManual = false;
+    let reclusionManual = false;
+    let listo = false; // la lista de delitos avisa ya al crearse, antes de que existan los demás campos
+    /** Con los delitos elegidos, rellena solo la multa (suma de los artículos, sin los que otro prevalece) y dónde cumple. */
+    const sugerirCondena = () => {
+      if (!listo) return;
+      const elegidos = delitos.seleccion();
+      if (elegidos.length === 0) return;
+      const cubierto = (d: DelitoMdt) => elegidos.some((o) => o !== d && o.codigo !== d.codigo && (o.prevalece ?? []).includes(d.codigo));
+      const aplican = elegidos.filter((d) => !cubierto(d));
+      const suma = aplican.reduce((s, d) => s + (d.importeMin ?? 0), 0);
+      const penas = aplican.map((d) => d.pena).filter(Boolean);
+      const pena = penas.includes('prision_permanente') || penas.includes('prision') ? 'prision' : penas.includes('calabozo') ? 'calabozo' : null;
+      if (!multaManual) multa.value = suma > 0 ? String(suma) : '';
+      if (!reclusionManual && pena && [...reclusion.options].some((o) => o.value === pena)) reclusion.value = pena;
+      const partes = [`Código Penal: multa sugerida ${euros(suma)}${aplican.some((d) => d.importeMax != null && d.importeMax !== d.importeMin) ? ' (mínimo de los rangos)' : ''}`];
+      if (pena) partes.push(`pena: ${pena === 'prision' ? 'prisión' : 'calabozo'}; los minutos los pones tú (el Código no los fija)`);
+      if (elegidos.length !== aplican.length) partes.push('se han quitado los artículos que otro prevalece');
+      avisoCondena.textContent = `${partes.join(' · ')}. Puedes cambiar la multa.`;
+    };
+    const delitos = lineasDelitos(op.delitos, [], () => sugerirCondena());
     const multa = campoNumero(0, 1_000_000_000, '0');
     const minutos = campoNumero(0, 1440, '0');
     const reclusion = selector(op.reclusiones);
+    listo = true;
+    sugerirCondena();
+    multa.addEventListener('input', () => {
+      multaManual = true;
+    });
+    reclusion.addEventListener('change', () => {
+      reclusionManual = true;
+    });
     const derechos = casilla('Se le han leído sus derechos');
     const abogado = casilla('Ha pedido abogado');
     const intervenido = areaTexto(300, 'Armas, dinero, sustancias… (opcional)');
@@ -2961,6 +3144,37 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     const pruebas = Array.from({ length: 5 }, () => entrada(300, 'https://…'));
     const cajaPruebas = h('div', 'pruebas');
     cajaPruebas.append(...pruebas);
+    // Foto del detenido (obligatoria): un enlace o un archivo (si pesa mucho, se reduce sola).
+    const fotoEnlace = entrada(300, 'https://… (enlace a la foto)');
+    const fotoArchivo = h('input', 'campo');
+    fotoArchivo.type = 'file';
+    fotoArchivo.accept = 'image/png,image/jpeg,image/webp';
+    const fotoPrevia = h('div', 'previa-imagen');
+    const fotoAviso = mensaje('', 'mensaje error');
+    let foto: ImagenOrdenMdt | null = null;
+    let fotoPreparando = false;
+    fotoArchivo.addEventListener('change', async () => {
+      foto = null;
+      fotoPrevia.replaceChildren();
+      fotoAviso.textContent = '';
+      const f = fotoArchivo.files?.[0];
+      if (!f) return;
+      fotoPreparando = true;
+      fotoPrevia.replaceChildren(mensaje('Preparando la imagen…', 'mensaje tenue'));
+      const res = await prepararImagen(f);
+      fotoPreparando = false;
+      if (typeof res === 'string') {
+        fotoAviso.textContent = res;
+        fotoPrevia.replaceChildren();
+        return;
+      }
+      foto = res;
+      const url = urlDeImagen(res);
+      const kb = Math.round((res.datos.length * 3) / 4 / 1000);
+      fotoPrevia.replaceChildren(...(url ? [Object.assign(h('img', 'orden-imagen'), { src: url, alt: 'Vista previa de la foto del detenido' })] : []), mensaje(`Foto lista (${kb} KB).`, 'mensaje nota'));
+    });
+    const cajaFoto = h('div', 'pruebas');
+    cajaFoto.append(fotoArchivo, fotoPrevia, fotoAviso, mensaje('o, en lugar de subir el archivo:', 'mensaje tenue'), fotoEnlace);
     const condena = h('div', 'rejilla-campos');
     condena.append(grupo('Multa (€)', multa, '0 si no hay'), grupo('Minutos de cárcel', minutos, '0 si no hay (máx. 1440)'), grupo('Dónde cumple', reclusion));
     cuerpo.append(
@@ -2969,6 +3183,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       h('div', 'separador'),
       tituloTarjeta('Condena', 'orden'),
       condena,
+      avisoCondena,
       mensaje('La condena se aplica al firmar. Sin multa ni cárcel queda detenido a disposición judicial, sin condena.', 'mensaje nota'),
       h('div', 'separador'),
       derechos.el,
@@ -2976,6 +3191,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       grupo('Objetos intervenidos', intervenido.el),
       grupo('Diligencias practicadas', diligencias.el),
       grupo('Agentes que intervienen', companeros, 'Opcional'),
+      grupo('Foto del detenido', cajaFoto, `Obligatoria: sube el archivo (PNG, JPEG o WebP) o pega un enlace https de: ${op.webs.join(', ')}`),
       grupo('Pruebas (enlaces)', cajaPruebas, `Opcional. Solo https de: ${op.webs.join(', ')}`),
     );
     recoger = () => {
@@ -2993,6 +3209,21 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       if (min === null || min > 1440) return 'Los minutos de cárcel van de 0 a 1440.';
       if (!derechos.input.checked) return 'Marca que se le han leído sus derechos: sin eso no hay arresto.';
       if (!diligencias.area.value.trim()) return 'Escribe las diligencias practicadas.';
+      if (fotoPreparando) return 'Espera a que termine de prepararse la foto del detenido.';
+      const enlaceFoto = fotoEnlace.value.trim();
+      let fotoEnviada: { mime: ImagenOrdenMdt['mime']; datos: string } | { enlace: string };
+      if (foto) fotoEnviada = { mime: foto.mime, datos: foto.datos };
+      else if (enlaceFoto) {
+        let host = '';
+        try {
+          const u = new URL(enlaceFoto);
+          host = u.protocol === 'https:' ? u.hostname.toLowerCase() : '';
+        } catch {
+          host = '';
+        }
+        if (!op.webs.includes(host)) return 'El enlace de la foto no es un https de una web permitida: sube el archivo o usa una de las webs de la lista.';
+        fotoEnviada = { enlace: enlaceFoto };
+      } else return 'Falta la foto del detenido: sube el archivo o pega un enlace.';
       const enlaces = pruebas.map((i) => i.value.trim()).filter(Boolean);
       for (const [n, url] of enlaces.entries()) {
         let host = '';
@@ -3018,6 +3249,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
         intervenido: intervenido.area.value,
         diligencias: diligencias.area.value,
         pruebas: enlaces,
+        foto: fotoEnviada,
       };
     };
   } else if (tipo === 'denuncia') {

@@ -269,6 +269,7 @@ const api: MdtApi = {
       ? pedir('mdt:orden:cerrar', { id, accion, nota }, unaOrden, false, ERRORES_FIRMA)
       : { ok: false, error: 'Formulario no válido.' },
   imagenOrden: async (id) => (esUuid(id) ? pedir('mdt:orden:imagen', { id }, imagenOrdenLimpia, false, { 'no-existe': 'Esta orden no tiene imagen.' }) : { ok: false, error: 'Orden no válida.' }),
+  fotoInforme: async (id) => (esUuid(id) ? pedir('mdt:informe:foto', { id }, imagenOrdenLimpia, false, { 'no-existe': 'Este arresto no tiene foto guardada.' }) : { ok: false, error: 'Informe no válido.' }),
   agente: async (id) => (esUuid(id) ? pedir('mdt:agente', { id }, agenteLimpio, false, { 'no-existe': 'Ese agente ya no tiene DNI.' }) : { ok: false, error: 'Agente no válido.' }),
   etiquetar: async (persona, etiqueta, accion) =>
     esUuid(persona) && texto(etiqueta, 40) && etiqueta.length > 0 && (accion === 'poner' || accion === 'quitar')
