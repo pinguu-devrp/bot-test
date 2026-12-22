@@ -237,6 +237,7 @@ let estadoActual: EstadoMdt = {
   validar: false,
   inspeccionar: false,
   staff: false,
+  moderarMultas: false,
 };
 /** Últimas búsquedas: al volver de una ficha se ve lo mismo sin repetir la consulta. */
 const cachePersonas = { q: '', lista: null as PersonaMdt[] | null, error: '' };
@@ -728,7 +729,7 @@ function dato(etiqueta: string, valor: string): HTMLElement {
   return d;
 }
 
-function filaMulta(m: MultaMdt): HTMLLIElement {
+function filaMulta(m: MultaMdt, fichaId: string): HTMLLIElement {
   const li = h('li', `multa ${m.estado}`);
   const cab = h('div', 'multa-cabecera');
   const reclusion = m.reclusion === 'ninguna' ? '' : ` · ${m.reclusion === 'prision' ? 'Prisión' : 'Calabozo'} ${m.minutos} min`;
@@ -741,6 +742,191 @@ function filaMulta(m: MultaMdt): HTMLLIElement {
   // Pronto pago: lo que pagó si fue con descuento, o hasta cuándo puede pagarla así.
   if (m.estado === 'pagada' && m.pagado !== null && m.pagado < m.importe) li.append(h('p', 'fila-detalle', `Pagó ${euros(m.pagado)} con pronto pago`));
   if (m.estado === 'pendiente' && m.descuentoHasta !== null) li.append(h('p', 'fila-detalle', `Puede pagarla con descuento hasta ${hasta(m.descuentoHasta)}`));
+
+  if (estadoActual.moderarMultas && m.id) {
+    const barra = h('div', 'acciones');
+    barra.style.marginTop = '0.55rem';
+    const bEditar = h('button', 'boton', 'Editar');
+    bEditar.type = 'button';
+    const bEliminar = h('button', 'boton', 'Eliminar');
+    bEliminar.type = 'button';
+    barra.append(bEditar, bEliminar);
+
+    const panel = h('div');
+    li.append(barra, panel);
+
+    const cerrarPanel = () => {
+      panel.replaceChildren();
+    };
+
+    bEditar.addEventListener('click', () => {
+      if (panel.dataset.modo === 'editar') {
+        delete panel.dataset.modo;
+        cerrarPanel();
+        return;
+      }
+      panel.dataset.modo = 'editar';
+      const form = h('form', 'formulario-corto');
+      form.style.marginTop = '0.6rem';
+      const err = h('p', 'mensaje error');
+      err.hidden = true;
+
+      const imp = h('input', 'campo');
+      imp.type = 'number';
+      imp.min = '0';
+      imp.step = '1';
+      imp.value = String(m.importe);
+      imp.placeholder = 'Importe (€)';
+
+      const mins = h('input', 'campo');
+      mins.type = 'number';
+      mins.min = '0';
+      mins.max = '1440';
+      mins.step = '1';
+      mins.value = String(m.minutos);
+      mins.placeholder = 'Minutos cárcel';
+
+      const rec = h('select', 'campo');
+      for (const [val, txt] of [
+        ['ninguna', 'Sin cárcel'],
+        ['calabozo', 'Calabozo'],
+        ['prision', 'Prisión'],
+      ] as const) {
+        const opt = h('option', '', txt);
+        opt.value = val;
+        if (val === m.reclusion) opt.selected = true;
+        rec.append(opt);
+      }
+
+      const mot = h('input', 'campo');
+      mot.type = 'text';
+      mot.maxLength = 200;
+      mot.required = true;
+      mot.value = m.motivo;
+      mot.placeholder = 'Motivo de la multa o arresto';
+
+      const nota = h('input', 'campo');
+      nota.type = 'text';
+      nota.maxLength = 200;
+      nota.placeholder = 'Nota de moderación (opcional, va al log del staff)';
+
+      const rej = h('div', 'rejilla-campos');
+      rej.append(grupo('Importe (€)', imp), grupo('Minutos cárcel', mins), grupo('Reclusión', rec));
+
+      const bGuardar = h('button', 'boton primario', 'Guardar cambios');
+      bGuardar.type = 'submit';
+      const bCancelar = h('button', 'boton', 'Cancelar');
+      bCancelar.type = 'button';
+      bCancelar.addEventListener('click', () => {
+        delete panel.dataset.modo;
+        cerrarPanel();
+      });
+      const pie = h('div', 'acciones');
+      pie.append(bGuardar, bCancelar);
+
+      form.append(rej, grupo('Motivo', mot), grupo('Nota (staff)', nota), err, pie);
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        err.hidden = true;
+        const importe = Number(imp.value);
+        const minutos = Number(mins.value);
+        const reclusion = rec.value as 'ninguna' | 'calabozo' | 'prision';
+        const motivo = mot.value.trim();
+        if (!Number.isInteger(importe) || importe < 0) {
+          err.textContent = 'El importe debe ser un número entero mayor o igual que 0.';
+          err.hidden = false;
+          return;
+        }
+        if (!Number.isInteger(minutos) || minutos < 0 || minutos > 1440) {
+          err.textContent = 'Los minutos de cárcel deben estar entre 0 y 1440.';
+          err.hidden = false;
+          return;
+        }
+        if (importe === 0 && minutos === 0) {
+          err.textContent = 'Debe haber importe, tiempo de cárcel o ambos.';
+          err.hidden = false;
+          return;
+        }
+        if (!motivo) {
+          err.textContent = 'Escribe el motivo.';
+          err.hidden = false;
+          return;
+        }
+        bGuardar.disabled = true;
+        const res = await window.mdt.modificarMulta({
+          id: m.id,
+          importe,
+          minutos,
+          reclusion: minutos === 0 ? 'ninguna' : reclusion === 'ninguna' ? 'calabozo' : reclusion,
+          motivo,
+          nota: nota.value.trim() || undefined,
+        });
+        bGuardar.disabled = false;
+        if (!res.ok) {
+          err.textContent = res.error;
+          err.hidden = false;
+          return;
+        }
+        cacheFichas.set(fichaId, { ficha: res.datos, at: Date.now() });
+        void pintar();
+      });
+      panel.replaceChildren(form);
+    });
+
+    bEliminar.addEventListener('click', () => {
+      if (panel.dataset.modo === 'eliminar') {
+        delete panel.dataset.modo;
+        cerrarPanel();
+        return;
+      }
+      panel.dataset.modo = 'eliminar';
+      const form = h('form', 'formulario-corto');
+      form.style.marginTop = '0.6rem';
+      const err = h('p', 'mensaje error');
+      err.hidden = true;
+      const aviso = m.estado === 'pagada' && m.importe > 0 ? ' Esta multa ya estaba pagada: eliminarla no devuelve dinero automáticamente.' : '';
+      const nota = h('input', 'campo');
+      nota.type = 'text';
+      nota.maxLength = 200;
+      nota.required = true;
+      nota.placeholder = 'Motivo de la eliminación (obligatorio, va al log del staff)';
+
+      const bConf = h('button', 'boton primario', 'Sí, eliminar');
+      bConf.type = 'submit';
+      const bCancelar = h('button', 'boton', 'Cancelar');
+      bCancelar.type = 'button';
+      bCancelar.addEventListener('click', () => {
+        delete panel.dataset.modo;
+        cerrarPanel();
+      });
+      const pie = h('div', 'acciones');
+      pie.append(bConf, bCancelar);
+
+      form.append(mensaje(`¿Eliminar este registro del historial judicial? No se puede deshacer.${aviso}`, 'mensaje nota'), grupo('Motivo de eliminación', nota), err, pie);
+      form.addEventListener('submit', async (ev) => {
+        ev.preventDefault();
+        err.hidden = true;
+        const motivo = nota.value.trim();
+        if (!motivo) {
+          err.textContent = 'Indica el motivo de la eliminación.';
+          err.hidden = false;
+          return;
+        }
+        bConf.disabled = true;
+        const res = await window.mdt.eliminarMulta(m.id, motivo);
+        bConf.disabled = false;
+        if (!res.ok) {
+          err.textContent = res.error;
+          err.hidden = false;
+          return;
+        }
+        cacheFichas.set(fichaId, { ficha: res.datos, at: Date.now() });
+        void pintar();
+      });
+      panel.replaceChildren(form);
+    });
+  }
+
   return li;
 }
 
@@ -808,12 +994,12 @@ async function paginaPersona(id: string): Promise<HTMLElement[]> {
   const antecedentes = ficha.multas.filter((m) => m.reclusion !== 'ninguna');
   const tMultas = tarjeta();
   const ulMultas = h('ul', 'filas');
-  ulMultas.append(...multas.map(filaMulta));
+  ulMultas.append(...multas.map((m) => filaMulta(m, ficha.id)));
   const sinPagar = ficha.multasPendientes > 0 ? `${ficha.multasPendientes} sin pagar · ${euros(ficha.pendiente)}` : 'Al día';
   tMultas.append(tituloTarjeta('Multas', 'informe', sinPagar), multas.length > 0 ? ulMultas : mensaje('Sin multas.', 'mensaje tenue'));
   const tAntecedentes = tarjeta();
   const ulAnt = h('ul', 'filas');
-  ulAnt.append(...antecedentes.map(filaMulta));
+  ulAnt.append(...antecedentes.map((m) => filaMulta(m, ficha.id)));
   tAntecedentes.append(tituloTarjeta('Antecedentes', 'orden', 'Calabozo y prisión'), antecedentes.length > 0 ? ulAnt : mensaje('Sin antecedentes.', 'mensaje tenue'));
 
   // Coches comprados en el concesionario (a su nombre, con matrícula registrada).

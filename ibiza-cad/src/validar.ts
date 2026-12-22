@@ -179,6 +179,7 @@ function multaLimpia(m: Record<string, unknown>): MultaMdt | null {
     return null;
   }
   return {
+    id: esUuid(m.id) ? m.id : '',
     importe: m.importe,
     motivo: m.motivo,
     fecha: m.fecha,

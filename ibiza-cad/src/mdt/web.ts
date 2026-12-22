@@ -110,6 +110,7 @@ let etiquetar = false;
 let validar = false;
 let inspeccionar = false;
 let staff = false;
+let moderarMultas = false;
 
 let suscriptor: ((evento: EventoMdt) => void) | null = null;
 const anteriores: EventoMdt[] = [];
@@ -119,7 +120,7 @@ function emitir(evento: EventoMdt): void {
 }
 
 function estado(): EstadoMdt {
-  return { conexion, conSesion: !!sesion, nombre, apps, redactar, ordenes, etiquetar, validar, inspeccionar, staff };
+  return { conexion, conSesion: !!sesion, nombre, apps, redactar, ordenes, etiquetar, validar, inspeccionar, staff, moderarMultas };
 }
 
 function setConexion(nueva: EstadoConexionCad): void {
@@ -163,6 +164,7 @@ function conectar(auth: { code: string } | { session: string }): void {
     validar?: unknown;
     inspeccionar?: unknown;
     staff?: unknown;
+    moderarMultas?: unknown;
     sesion?: { token?: unknown; expiresAt?: unknown };
   }) => {
     nombre = texto(datos?.nombre, 80) ? datos.nombre : null;
@@ -176,6 +178,7 @@ function conectar(auth: { code: string } | { session: string }): void {
     validar = datos?.validar === true;
     inspeccionar = datos?.inspeccionar === true;
     staff = datos?.staff === true;
+    moderarMultas = datos?.moderarMultas === true;
     const nueva = datos?.sesion;
     if (nueva && texto(nueva.token, 200) && typeof nueva.expiresAt === 'number') {
       sesion = { token: nueva.token, expiresAt: nueva.expiresAt, servidor: servidor() };
@@ -274,6 +277,29 @@ const api: MdtApi = {
   aviso: async (numero) =>
     Number.isInteger(numero) && numero >= 1 && numero <= 999_999 ? pedir('mdt:aviso', { numero }, avisoMultaLimpio, false, { 'no-existe': 'Ese aviso del CAD no existe.' }) : { ok: false, error: 'Escribe el número del aviso.' },
   vehiculosPersona: async (persona) => (esUuid(persona) ? pedir('mdt:vehiculos-persona', { id: persona }, vehiculosPersonaLimpios) : { ok: false, error: 'Persona no válida.' }),
+  modificarMulta: async (d) =>
+    esUuid(d?.id) &&
+    Number.isInteger(d.importe) &&
+    d.importe >= 0 &&
+    Number.isInteger(d.minutos) &&
+    d.minutos >= 0 &&
+    d.minutos <= 1440 &&
+    (d.reclusion === 'ninguna' || d.reclusion === 'calabozo' || d.reclusion === 'prision') &&
+    texto(d.motivo, 200) &&
+    d.motivo.trim().length > 0 &&
+    (d.nota === undefined || texto(d.nota, 200))
+      ? pedir(
+          'mdt:multa:modificar',
+          { id: d.id, importe: d.importe, minutos: d.minutos, reclusion: d.reclusion, motivo: d.motivo.trim(), ...(d.nota?.trim() ? { nota: d.nota.trim() } : {}) },
+          fichaLimpia,
+          false,
+          ERRORES_FIRMA,
+        )
+      : { ok: false, error: 'Revisa los datos de la multa.' },
+  eliminarMulta: async (id, nota) =>
+    esUuid(id) && texto(nota, 200) && nota.trim().length > 0
+      ? pedir('mdt:multa:eliminar', { id, nota: nota.trim() }, fichaLimpia, false, ERRORES_FIRMA)
+      : { ok: false, error: 'Indica el motivo de la eliminación.' },
   validaciones: async (e) => pedir('mdt:validaciones', { estado: e === 'resueltas' ? 'resueltas' : 'pendientes' }, validacionesLimpias),
   resolverValidacion: async (d) =>
     esUuid(d?.id) && (d.decision === 'aprobar' || d.decision === 'rectificar') && texto(d.nota, 600) && (d.delitos === undefined || (Array.isArray(d.delitos) && d.delitos.length >= 1 && d.delitos.length <= 10))
@@ -315,6 +341,7 @@ const api: MdtApi = {
     validar = false;
     inspeccionar = false;
     staff = false;
+    moderarMultas = false;
     emitir({ tipo: 'estado', estado: estado() });
   },
   alEvento: (callback) => {

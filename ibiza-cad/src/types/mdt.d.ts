@@ -58,6 +58,8 @@ interface EstadoMdt {
   inspeccionar: boolean;
   /** Es staff. */
   staff: boolean;
+  /** Es Moderación o superior: puede editar y eliminar multas y arrestos desde la ficha. */
+  moderarMultas: boolean;
 }
 
 /** Informe en una lista (inicio de Informes o ficha de la persona). */
@@ -256,6 +258,17 @@ interface MdtApi {
   aviso(numero: number): Promise<RespuestaMdt<AvisoMultaMdt>>;
   /** Coches registrados a nombre de una persona. */
   vehiculosPersona(persona: string): Promise<RespuestaMdt<VehiculoPersonaMdt[]>>;
+  /** Moderación: modifica una multa o arresto y devuelve la ficha actualizada. */
+  modificarMulta(datos: {
+    id: string;
+    importe: number;
+    minutos: number;
+    reclusion: 'ninguna' | 'calabozo' | 'prision';
+    motivo: string;
+    nota?: string;
+  }): Promise<RespuestaMdt<FichaMdt>>;
+  /** Moderación: elimina una multa o arresto y devuelve la ficha actualizada. */
+  eliminarMulta(id: string, nota: string): Promise<RespuestaMdt<FichaMdt>>;
   /** Jueces y fiscales: cola de validación judicial y su decisión. */
   validaciones(estado: 'pendientes' | 'resueltas'): Promise<RespuestaMdt<ValidacionPendienteMdt[]>>;
   resolverValidacion(datos: { id: string; decision: 'aprobar' | 'rectificar'; nota: string; delitos?: { codigo: string; articulo: string; descripcion: string }[] }): Promise<RespuestaMdt<{ estado: 'aprobada' | 'rectificada' }>>;

@@ -123,6 +123,7 @@ interface EtiquetaCiudadanoMdt {
 }
 
 interface MultaMdt {
+  id: string;
   importe: number;
   motivo: string;
   fecha: number;
