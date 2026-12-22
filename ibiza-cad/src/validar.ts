@@ -613,6 +613,7 @@ export function informesLimpios(d: unknown): InformeResumenMdt[] | null {
           cuerpo: cuerpoLimpio(r.cuerpo),
           resumen: r.resumen,
           validacion: ESTADOS_VALIDACION.includes(r.validacion as EstadoValidacionMdt) ? (r.validacion as EstadoValidacionMdt) : null,
+          anulado: r.anulado === true,
         }
       : null,
   );
@@ -659,6 +660,12 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     validacion = validacionLimpia(x.validacion);
     if (!validacion) return null;
   }
+  let anulacion: InformeMdt['anulado'] = null;
+  if (x.anulado !== null && x.anulado !== undefined) {
+    const a = typeof x.anulado === 'object' ? (x.anulado as Record<string, unknown>) : null;
+    if (!a || !texto(a.motivo, 400) || !numero(a.fecha, 0, 1e15) || !booleano(a.condenaQuitada)) return null;
+    anulacion = { motivo: a.motivo, fecha: a.fecha, condenaQuitada: a.condenaQuitada };
+  }
   const lineas = lista(x.lineas, 30, (l) => {
     if (!texto(l.etiqueta, 40) || !texto(l.valor, 2000) || !booleano(l.enlaces)) return null;
     // Un enlace que no sea https no se pinta como enlace (ni se pinta).
@@ -688,6 +695,7 @@ export function informeLimpio(d: unknown): InformeMdt | null {
     multa,
     validacion,
     tieneFoto: x.tieneFoto === true,
+    anulado: anulacion,
   };
 }
 

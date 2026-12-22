@@ -85,6 +85,8 @@ interface InformeResumenMdt {
   resumen: string;
   /** Estado de la validación judicial, si el informe la necesita. */
   validacion: EstadoValidacionMdt | null;
+  /** Anulado por Moderación (el informe sigue, marcado). */
+  anulado?: boolean;
 }
 
 /** Delito de un arresto o una denuncia: la gravedad sale del catálogo del bot. */
@@ -205,6 +207,8 @@ interface InformeMdt {
   validacion: ValidacionMdt | null;
   /** La foto del detenido está guardada como archivo (se pide aparte con `fotoInforme`). */
   tieneFoto: boolean;
+  /** Anulación por Moderación, o `null` si sigue en vigor. */
+  anulado: { motivo: string; fecha: number; condenaQuitada: boolean } | null;
 }
 
 interface OpcionInformeMdt {
@@ -268,6 +272,8 @@ interface MdtApi {
   imagenOrden(id: string): Promise<RespuestaMdt<ImagenOrdenMdt>>;
   /** Foto del detenido de un arresto (archivo), a demanda. */
   fotoInforme(id: string): Promise<RespuestaMdt<ImagenOrdenMdt>>;
+  /** Anula un arresto (Moderación): se queda marcado y se quita su condena. */
+  anularInforme(id: string, nota: string): Promise<RespuestaMdt<InformeMdt>>;
   /** Ficha técnica de un agente (por el id de su DNI). */
   agente(id: string): Promise<RespuestaMdt<AgenteMdt>>;
   /** Pone o quita una etiqueta de la ficha de un ciudadano; devuelve las que tiene ahora. */

@@ -2249,8 +2249,9 @@ function filasInformes(lista: InformeResumenMdt[]): HTMLUListElement {
   for (const r of lista) {
     const validacion = r.validacion ? h('span', `estado val-${r.validacion}`, r.validacion === 'pendiente' ? 'A validar' : r.validacion === 'aprobada' ? 'Validada' : 'Rectificada') : null;
     const cuerpo = insigniaCuerpo(r.cuerpo);
-    let marca: HTMLElement | null = validacion ?? cuerpo;
-    if (validacion && cuerpo) {
+    const anulado = r.anulado ? h('span', 'estado val-rectificada', 'Anulado') : null;
+    let marca: HTMLElement | null = anulado ?? validacion ?? cuerpo;
+    if (!anulado && validacion && cuerpo) {
       marca = h('span', 'marcas');
       marca.append(cuerpo, validacion);
     }
@@ -2472,6 +2473,50 @@ function tarjetaMultaInforme(m: NonNullable<InformeMdt['multa']>): HTMLElement {
   return t;
 }
 
+/** Tarjeta de Moderación para anular un arresto: motivo obligatorio y confirmación. */
+function tarjetaAnular(r: InformeMdt): HTMLElement {
+  const t = tarjeta();
+  t.append(tituloTarjeta('Moderación', 'revision'));
+  const panel = h('div');
+  const abrir = botonAccion('Anular arresto', '', () => {
+    abrir.hidden = true;
+    const nota = h('input', 'campo');
+    nota.type = 'text';
+    nota.maxLength = 300;
+    nota.placeholder = 'Motivo de la anulación (obligatorio, mínimo 5 caracteres)';
+    const err = mensaje('', 'mensaje error');
+    err.hidden = true;
+    const conf = botonAccion('Sí, anular', 'primario', async () => {
+      err.hidden = true;
+      if (nota.value.trim().length < 5) {
+        err.textContent = 'Indica el motivo de la anulación.';
+        err.hidden = false;
+        return;
+      }
+      conf.disabled = true;
+      const res = await window.mdt.anularInforme(r.id, nota.value);
+      conf.disabled = false;
+      if (!res.ok) {
+        err.textContent = res.error;
+        err.hidden = false;
+        return;
+      }
+      cacheModulos.clear();
+      cacheFichas.clear();
+      void pintar();
+    });
+    const cancelar = botonAccion('Cancelar', '', () => {
+      panel.replaceChildren();
+      abrir.hidden = false;
+    });
+    const pie = h('div', 'acciones');
+    pie.append(conf, cancelar);
+    panel.append(mensaje('El informe no se borra: queda marcado como anulado y se quita su condena (multa y/o cárcel). No se puede deshacer.', 'mensaje nota'), grupo('Motivo', nota), err, pie);
+  });
+  t.append(abrir, panel);
+  return t;
+}
+
 async function paginaInforme(id: string): Promise<HTMLElement[]> {
   const res = await window.mdt.informe(id);
   if (!res.ok) {
@@ -2519,7 +2564,18 @@ async function paginaInforme(id: string): Promise<HTMLElement[]> {
   for (const l of r.lineas) lineas.append(lineaInforme(l));
   if (r.tieneFoto) lineas.append(visorFotoInforme(r));
   doc.append(cab, rejilla, lineas, h('p', 'documento-pie', 'Registrado en el MDT · no se puede modificar ni borrar'));
-  piezas.push(doc);
+  if (r.anulado) {
+    const aviso = tarjeta('tarjeta-alerta');
+    aviso.append(
+      tituloTarjeta('Arresto anulado', 'revision', fechaHora(r.anulado.fecha)),
+      h('p', 'fila-detalle', `Motivo: ${r.anulado.motivo}`),
+      mensaje(r.anulado.condenaQuitada ? 'Se quitó también su condena. El informe se conserva como registro.' : 'El informe se conserva como registro.', 'mensaje nota'),
+    );
+    piezas.push(doc, aviso);
+  } else {
+    piezas.push(doc);
+    if (estadoActual.moderarMultas && r.tipo === 'arresto') piezas.push(tarjetaAnular(r));
+  }
   if (r.validacion) piezas.push(tarjetaValidacionInforme(r.validacion));
   if (r.multa) piezas.push(tarjetaMultaInforme(r.multa));
   return piezas;
