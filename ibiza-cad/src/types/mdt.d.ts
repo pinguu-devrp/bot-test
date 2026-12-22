@@ -205,7 +205,7 @@ interface InformeMdt {
   multa: { importe: number; estado: 'pendiente' | 'pagada'; pagado: number | null; descuentoHasta: number | null } | null;
   /** Validación judicial (arrestos y denuncias graves), o `null` si no la necesita. */
   validacion: ValidacionMdt | null;
-  /** La foto del detenido está guardada como archivo (se pide aparte con `fotoInforme`). */
+  /** La foto del detenido o la evidencia de Bombers está guardada como archivo (se pide aparte con `fotoInforme`). */
   tieneFoto: boolean;
   /** Anulación por Moderación, o `null` si sigue en vigor. */
   anulado: { motivo: string; fecha: number; condenaQuitada: boolean } | null;

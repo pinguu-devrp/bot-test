@@ -1202,6 +1202,81 @@ async function prepararImagen(archivo: File): Promise<ImagenOrdenMdt | string> {
   }
 }
 
+/** Campo para subir una imagen, con vista previa. Si pesa mucho, se reduce sola. */
+function campoImagen(nombre: string): { el: HTMLElement; imagen(): ImagenOrdenMdt | null; preparando(): boolean } {
+  const archivo = h('input', 'campo');
+  archivo.type = 'file';
+  archivo.accept = 'image/png,image/jpeg,image/webp';
+  archivo.setAttribute('aria-label', nombre);
+  const previa = h('div', 'previa-imagen');
+  const aviso = mensaje('', 'mensaje error');
+  let imagen: ImagenOrdenMdt | null = null;
+  // Cada archivo elegido lleva su turno: si se cambia mientras se prepara otro, solo cuenta el último.
+  let turno = 0;
+  let preparando = false;
+  archivo.addEventListener('change', async () => {
+    const mio = ++turno;
+    imagen = null;
+    preparando = false;
+    previa.replaceChildren();
+    aviso.textContent = '';
+    const f = archivo.files?.[0];
+    if (!f) return;
+    preparando = true;
+    previa.replaceChildren(mensaje('Preparando la imagen…', 'mensaje tenue'));
+    const res = await prepararImagen(f);
+    if (mio !== turno) return;
+    preparando = false;
+    if (typeof res === 'string') {
+      aviso.textContent = res;
+      previa.replaceChildren();
+      return;
+    }
+    imagen = res;
+    const url = urlDeImagen(res);
+    const kb = Math.round((res.datos.length * 3) / 4 / 1000);
+    previa.replaceChildren(...(url ? [Object.assign(h('img', 'orden-imagen'), { src: url, alt: `Vista previa: ${nombre.toLowerCase()}` })] : []), mensaje(`Imagen lista (${kb} KB).`, 'mensaje nota'));
+  });
+  const el = h('div', 'pruebas');
+  el.append(archivo, previa, aviso);
+  return { el, imagen: () => imagen, preparando: () => preparando };
+}
+
+/** ¿Es un enlace https de una de las webs permitidas? (El bot lo vuelve a comprobar.) */
+function enlacePermitido(url: string, webs: readonly string[]): boolean {
+  try {
+    const u = new URL(url);
+    return u.protocol === 'https:' && webs.includes(u.hostname.toLowerCase());
+  } catch {
+    return false;
+  }
+}
+
+/** Cinco huecos para enlaces de pruebas. `leer` devuelve los enlaces o el mensaje de error. */
+function camposPruebas(webs: readonly string[]): { el: HTMLElement; leer(): string[] | string } {
+  const campos = Array.from({ length: 5 }, () => entrada(300, 'https://…'));
+  const el = h('div', 'pruebas');
+  el.append(...campos);
+  return {
+    el,
+    leer: () => {
+      const enlaces = campos.map((i) => i.value.trim()).filter(Boolean);
+      const malo = enlaces.findIndex((url) => !enlacePermitido(url, webs));
+      return malo === -1 ? enlaces : `La prueba ${malo + 1} no es un enlace https de una web permitida.`;
+    },
+  };
+}
+
+/** Placas de bomberos («BOM-01, BOM-07»), o el mensaje de error. El bot las vuelve a comprobar y las ordena. */
+function leerPlacas(texto: string): string[] | string {
+  const partes = texto.toUpperCase().replace(/\bBOM[\s-]+(?=\d)/g, 'BOM-').split(/[\s,;]+/).filter(Boolean);
+  if (partes.length === 0) return 'Pon las placas de los que habéis asistido, incluida la tuya.';
+  const mala = partes.find((p) => !/^BOM-?\d{2}$/.test(p));
+  if (mala) return `«${mala}» no es una placa válida: son BOM, un guion y dos números, como BOM-07.`;
+  const placas = [...new Set(partes.map((p) => `BOM-${p.slice(-2)}`))];
+  return placas.length > 20 ? 'Como mucho caben 20 placas en un parte.' : placas;
+}
+
 /** Visor de la imagen de una orden: se pide al abrirlo (las listas no la llevan) y se guarda mientras dure la sesión. */
 function visorImagenOrden(o: OrdenJudicialMdt): HTMLElement {
   const caja = h('div', 'orden-visor');
@@ -1236,11 +1311,12 @@ function visorImagenOrden(o: OrdenJudicialMdt): HTMLElement {
   return caja;
 }
 
-/** Visor de la foto de un detenido (archivo): se pide al abrirlo y se guarda mientras dure la sesión. */
+/** Visor de la foto de un detenido o de la evidencia de Bombers (archivo): se pide al abrirlo y se guarda mientras dure la sesión. */
 const cacheFotosInforme = new Map<string, string>();
 function visorFotoInforme(r: InformeMdt): HTMLElement {
   const caja = h('div', 'orden-visor');
-  const boton = botonAccion('Ver foto del detenido', '', async () => {
+  const nombre = r.tipo === 'arresto' ? 'Foto del detenido' : 'Evidencia';
+  const boton = botonAccion(r.tipo === 'arresto' ? 'Ver foto del detenido' : 'Ver la imagen de evidencia', '', async () => {
     boton.disabled = true;
     let url = cacheFotosInforme.get(r.id) ?? null;
     if (!url) {
@@ -1254,7 +1330,7 @@ function visorFotoInforme(r: InformeMdt): HTMLElement {
       cacheFotosInforme.set(r.id, url);
     }
     const img = h('img', 'orden-imagen');
-    img.alt = 'Foto del detenido';
+    img.alt = nombre;
     img.src = url;
     const abrir = h('a', 'enlace', 'Abrir a tamaño completo');
     abrir.href = url;
@@ -3047,7 +3123,7 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
   // Comunes a todas las plantillas.
   const lugar = entrada(120, 'Calle, código postal o sitio');
   const avisoCampo = campoNumero(1, 1_000_000_000, 'Opcional', aviso);
-  const companeros = entrada(120, tipo === 'intervencion' ? 'B-01, B-03' : tipo === 'asistencia' ? 'SAMU-02, SAMU-05' : 'GC-04, GC-07');
+  const companeros = entrada(120, tipo === 'asistencia' ? 'SAMU-02, SAMU-05' : 'GC-04, GC-07');
   const comunes = h('div', 'rejilla-campos');
   const estadoAviso = mensaje('', 'mensaje nota');
   estadoAviso.hidden = true;
@@ -3197,40 +3273,11 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     const abogado = casilla('Ha pedido abogado');
     const intervenido = areaTexto(300, 'Armas, dinero, sustancias… (opcional)');
     const diligencias = areaTexto(1000, 'Diligencias practicadas: relato de la intervención, identificación, registro, traslado…', true);
-    const pruebas = Array.from({ length: 5 }, () => entrada(300, 'https://…'));
-    const cajaPruebas = h('div', 'pruebas');
-    cajaPruebas.append(...pruebas);
+    const pruebas = camposPruebas(op.webs);
     // Foto del detenido (obligatoria): un enlace o un archivo (si pesa mucho, se reduce sola).
     const fotoEnlace = entrada(300, 'https://… (enlace a la foto)');
-    const fotoArchivo = h('input', 'campo');
-    fotoArchivo.type = 'file';
-    fotoArchivo.accept = 'image/png,image/jpeg,image/webp';
-    const fotoPrevia = h('div', 'previa-imagen');
-    const fotoAviso = mensaje('', 'mensaje error');
-    let foto: ImagenOrdenMdt | null = null;
-    let fotoPreparando = false;
-    fotoArchivo.addEventListener('change', async () => {
-      foto = null;
-      fotoPrevia.replaceChildren();
-      fotoAviso.textContent = '';
-      const f = fotoArchivo.files?.[0];
-      if (!f) return;
-      fotoPreparando = true;
-      fotoPrevia.replaceChildren(mensaje('Preparando la imagen…', 'mensaje tenue'));
-      const res = await prepararImagen(f);
-      fotoPreparando = false;
-      if (typeof res === 'string') {
-        fotoAviso.textContent = res;
-        fotoPrevia.replaceChildren();
-        return;
-      }
-      foto = res;
-      const url = urlDeImagen(res);
-      const kb = Math.round((res.datos.length * 3) / 4 / 1000);
-      fotoPrevia.replaceChildren(...(url ? [Object.assign(h('img', 'orden-imagen'), { src: url, alt: 'Vista previa de la foto del detenido' })] : []), mensaje(`Foto lista (${kb} KB).`, 'mensaje nota'));
-    });
-    const cajaFoto = h('div', 'pruebas');
-    cajaFoto.append(fotoArchivo, fotoPrevia, fotoAviso, mensaje('o, en lugar de subir el archivo:', 'mensaje tenue'), fotoEnlace);
+    const foto = campoImagen('Foto del detenido');
+    foto.el.append(mensaje('o, en lugar de subir el archivo:', 'mensaje tenue'), fotoEnlace);
     const condena = h('div', 'rejilla-campos');
     condena.append(grupo('Multa (€)', multa, '0 si no hay'), grupo('Minutos de cárcel', minutos, '0 si no hay (máx. 1440)'), grupo('Dónde cumple', reclusion));
     cuerpo.append(
@@ -3247,8 +3294,8 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       grupo('Objetos intervenidos', intervenido.el),
       grupo('Diligencias practicadas', diligencias.el),
       grupo('Agentes que intervienen', companeros, 'Opcional'),
-      grupo('Foto del detenido', cajaFoto, `Obligatoria: sube el archivo (PNG, JPEG o WebP) o pega un enlace https de: ${op.webs.join(', ')}`),
-      grupo('Pruebas (enlaces)', cajaPruebas, `Opcional. Solo https de: ${op.webs.join(', ')}`),
+      grupo('Foto del detenido', foto.el, `Obligatoria: sube el archivo (PNG, JPEG o WebP) o pega un enlace https de: ${op.webs.join(', ')}`),
+      grupo('Pruebas (enlaces)', pruebas.el, `Opcional. Solo https de: ${op.webs.join(', ')}`),
     );
     recoger = () => {
       const p = persona('Elige a la persona detenida.');
@@ -3265,32 +3312,17 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       if (min === null || min > 1440) return 'Los minutos de cárcel van de 0 a 1440.';
       if (!derechos.input.checked) return 'Marca que se le han leído sus derechos: sin eso no hay arresto.';
       if (!diligencias.area.value.trim()) return 'Escribe las diligencias practicadas.';
-      if (fotoPreparando) return 'Espera a que termine de prepararse la foto del detenido.';
+      if (foto.preparando()) return 'Espera a que termine de prepararse la foto del detenido.';
       const enlaceFoto = fotoEnlace.value.trim();
       let fotoEnviada: { mime: ImagenOrdenMdt['mime']; datos: string } | { enlace: string };
-      if (foto) fotoEnviada = { mime: foto.mime, datos: foto.datos };
+      const imagen = foto.imagen();
+      if (imagen) fotoEnviada = { mime: imagen.mime, datos: imagen.datos };
       else if (enlaceFoto) {
-        let host = '';
-        try {
-          const u = new URL(enlaceFoto);
-          host = u.protocol === 'https:' ? u.hostname.toLowerCase() : '';
-        } catch {
-          host = '';
-        }
-        if (!op.webs.includes(host)) return 'El enlace de la foto no es un https de una web permitida: sube el archivo o usa una de las webs de la lista.';
+        if (!enlacePermitido(enlaceFoto, op.webs)) return 'El enlace de la foto no es un https de una web permitida: sube el archivo o usa una de las webs de la lista.';
         fotoEnviada = { enlace: enlaceFoto };
       } else return 'Falta la foto del detenido: sube el archivo o pega un enlace.';
-      const enlaces = pruebas.map((i) => i.value.trim()).filter(Boolean);
-      for (const [n, url] of enlaces.entries()) {
-        let host = '';
-        try {
-          const u = new URL(url);
-          host = u.protocol === 'https:' ? u.hostname.toLowerCase() : '';
-        } catch {
-          host = '';
-        }
-        if (!op.webs.includes(host)) return `La prueba ${n + 1} no es un enlace https de una web permitida.`;
-      }
+      const enlaces = pruebas.leer();
+      if (typeof enlaces === 'string') return enlaces;
       return {
         tipo: 'arresto',
         ...comun,
@@ -3409,6 +3441,9 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
     const heridos = campoNumero(0, 99, '0');
     const samu = casilla('Los heridos los ha atendido el SAMU');
     const actuacion = areaTexto(1000, 'Qué habéis hecho: extinción, rescate, ventilación…');
+    const placas = entrada(200, 'BOM-01, BOM-07');
+    const evidencia = campoImagen('Imagen de evidencia');
+    const pruebas = camposPruebas(op.webs);
     // Locales del catálogo con su empresa (los mismos de la sección Locales).
     void window.mdt.locales('').then((res) => {
       if (!res.ok) return;
@@ -3428,7 +3463,9 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       rejilla2,
       samu.el,
       grupo('Actuación', actuacion.el),
-      grupo('Unidades que intervienen', companeros, 'Opcional'),
+      grupo('Placas de los asistentes', placas, 'Obligatorio. Todas las que habéis ido, incluida la tuya, separadas por comas'),
+      grupo('Evidencia (imagen)', evidencia.el, 'Opcional. Una imagen PNG, JPEG o WebP'),
+      grupo('Evidencia (enlaces)', pruebas.el, `Opcional. Solo https de: ${op.webs.join(', ')}`),
       mensaje('Si la causa es intencionada, el parte se manda también a la Policía para que lo investigue.', 'mensaje nota'),
     );
     recoger = () => {
@@ -3439,6 +3476,12 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
       const n = enteroDe(heridos, 0);
       if (n === null || n > 99) return 'Los heridos van de 0 a 99.';
       if (!actuacion.area.value.trim()) return 'Escribe la actuación.';
+      const asistentes = leerPlacas(placas.value);
+      if (typeof asistentes === 'string') return asistentes;
+      if (evidencia.preparando()) return 'Espera a que termine de prepararse la imagen de evidencia.';
+      const enlaces = pruebas.leer();
+      if (typeof enlaces === 'string') return enlaces;
+      const imagen = evidencia.imagen();
       return {
         tipo: 'intervencion',
         ...comun,
@@ -3450,6 +3493,9 @@ async function paginaNuevo(tipo: TipoInformeMdt, personaId: string | null, aviso
         heridos: n,
         atendidosSamu: samu.input.checked,
         actuacion: actuacion.area.value,
+        placas: asistentes.join(', '),
+        pruebas: enlaces,
+        archivo: imagen ? { mime: imagen.mime, datos: imagen.datos } : null,
       };
     };
   }
